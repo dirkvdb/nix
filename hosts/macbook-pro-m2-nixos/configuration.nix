@@ -2,7 +2,6 @@
   pkgs,
   inputs,
   config,
-  lib,
   unstablePkgs,
   ...
 }:
@@ -215,12 +214,6 @@ in
     hardware.asahi.enable = true;
     # Cross-build the kernel and Asahi boot packages on the x86_64 mini builder.
     hardware.asahi.pkgsSystem = "x86_64-linux";
-    # The cross-build package set only receives this overlay, not nixpkgs.overlays.
-    hardware.asahi.overlay = lib.composeExtensions inputs.apple-silicon.overlays.apple-silicon-overlay (
-      final: prev: {
-        avd-fw = final.callPackage "${inputs.nixpkgs-unstable}/pkgs/by-name/av/avd-fw/package.nix" { };
-      }
-    );
     hardware.asahi.avd.vaapi-support = true;
 
     # Swap fn and left ctrl keys on MacBook keyboard
@@ -316,6 +309,7 @@ in
       make-slack-great-again
       vulkan-tools
       brightnessctl
+      music-assistant-desktop
     ];
   };
 }

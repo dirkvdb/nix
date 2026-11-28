@@ -215,9 +215,6 @@
 
         hyprexpose = inputs.hyprexpose.packages.${prev.stdenv.hostPlatform.system}.default;
 
-        # nixos-apple-silicon uses this firmware package before it is available in 26.05.
-        avd-fw = (unstablePkgs prev.stdenv.hostPlatform.system).avd-fw;
-
         # Pin Sublime Merge to Build 2136
         sublime-merge = prev.callPackage (import
           "${inputs.nixpkgs}/pkgs/applications/version-management/sublime-merge/common.nix"
