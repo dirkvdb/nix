@@ -111,7 +111,8 @@ in
       ;
     nativeCheckInputs = [ nativePkgs.cacert ];
     nativeBuildInputs = guiNativeBuildInputs;
-    buildInputs = guiBuildInputs;
+    # Topq's aws-lc-sys requires a system AWS-LC for the Rust target.
+    buildInputs = guiBuildInputs ++ [ armPkgs.aws-lc ];
     env = nativeZstdEnv;
     postFixup = ''
       wrapProgram $out/bin/topq \
