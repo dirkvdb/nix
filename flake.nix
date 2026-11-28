@@ -164,25 +164,6 @@
 
       # Custom packages overlay
       overlay = final: prev: {
-        # Override aquamarine to 0.12.1 to fix split-node GPU render node fallback on Apple Silicon
-        # https://github.com/hyprwm/aquamarine/pull/291
-        # Remove this override once nixpkgs ships aquamarine >= 0.12
-        aquamarine =
-          if prev.stdenv.hostPlatform.isAarch64 && prev.stdenv.hostPlatform.isLinux then
-            assert prev.lib.versionOlder prev.aquamarine.version "0.12";
-            prev.aquamarine.overrideAttrs (old: {
-              version = "0.12.1";
-              patches = [ ];
-              src = prev.fetchFromGitHub {
-                owner = "hyprwm";
-                repo = "aquamarine";
-                tag = "v0.12.1";
-                hash = "sha256-cUQENbJn0PHQUttXame5+PbGGew+BckHZFTfpb8XGI8=";
-              };
-            })
-          else
-            prev.aquamarine;
-
         plymouth-theme-nixos = prev.callPackage ./pkgs/plymouth-theme-nixos { };
         freeimage = prev.callPackage ./pkgs/freeimage { };
         es-de = prev.callPackage ./pkgs/es-de { freeimage = final.freeimage; };

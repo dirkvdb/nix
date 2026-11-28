@@ -103,8 +103,6 @@ in
         audio.pipewire = {
           enable = true;
           airplay = false;
-          # pipewire 1.6.7 fixes a bug causing max volume on boot
-          package = unstablePkgs.pipewire;
         };
 
         network = {
@@ -224,17 +222,6 @@ in
       }
     );
     hardware.asahi.avd.vaapi-support = true;
-
-    assertions = [
-      {
-        assertion = lib.versionOlder pkgs.pipewire.version "1.6.7";
-        message = ''
-          nixpkgs pipewire (${pkgs.pipewire.version}) is now >= 1.6.7, which contains a fix for
-          max volume on boot. Remove the `local.system.audio.pipewire.package = unstablePkgs.pipewire`
-          override in hosts/macbook-pro-m2-nixos/configuration.nix.
-        '';
-      }
-    ];
 
     # Swap fn and left ctrl keys on MacBook keyboard
     # fnmode=2 Use function keys by default
