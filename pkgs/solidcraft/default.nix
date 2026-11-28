@@ -23,16 +23,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "solidcraft";
-  version = "0.46.2";
+  version = "0.51.2";
 
   src = fetchFromGitHub {
     owner = "tangency-labs";
     repo = "solidcraft";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-KE+7LzAB/QUaRNJZvsQutNNDrgubfBnPoA/WkTVbQzM=";
+    hash = "sha256-nZjv/4FoUeEh8wygN6rF+8m+BMkszxNiLWd/ONqAMvk=";
   };
 
-  cargoHash = "sha256-TK9N4WPJNP7OsXzuvir+E6NUNtc6WWNtS1677lEdggw=";
+  cargoHash = "sha256-DXLv9sUBsjWQ8VJooDws1kpV71PPokPdYODee48e35g=";
 
   nativeBuildInputs = [
     makeWrapper
