@@ -230,9 +230,7 @@
           nh.configurationName = "dell-workstation";
         };
 
-        # NVIDIA 595 does not support Linux 7.2's DRM atomic API changes yet.
-        # Use nixpkgs' current LTS kernel until a compatible driver is available.
-        kernel.useLatest = false;
+        kernel.useLatest = true;
 
         boot = {
           secureboot.enable = true;
