@@ -7,8 +7,6 @@
 let
   inherit (config.local) user;
   winboatEnabled = config.local.apps.winboat.enable or false;
-  proxyPacUrl = config.local.system.network.proxy.pacUrl;
-  proxyEnabled = proxyPacUrl != null;
   socksProxyUrl = config.local.services.vpnjumphost.socksProxyUrl;
   vpnjumphostEnabled = config.local.services.vpnjumphost.enable;
   mkUserHome = mkHome user.name;
@@ -86,18 +84,10 @@ in
         cluster = {
           hostname = "develop.marvin.vito.local";
           user = "vdboerd";
-          proxyCommand = lib.mkIf proxyEnabled "nc -x ${socksProxyUrl} -X 5 %h %p";
-          forwardAgent = true;
-          #   RemoteCommand = "fish";
-          #   RequestTTY = "yes";
-        };
-        clusterfs = {
-          hostname = "develop.marvin.vito.local";
-          proxyCommand = lib.mkIf proxyEnabled "nc -x ${socksProxyUrl} -X 5 %h %p";
-          user = "vdboerd";
           forwardAgent = true;
         };
-        "*.vito.be *.vito.local" = lib.mkIf vpnjumphostEnabled {
+        # SSH matches Host patterns against the requested alias, not HostName.
+        "cluster *.vito.be *.vito.local" = lib.mkIf vpnjumphostEnabled {
           proxyCommand = "nc -x 127.0.0.1:1080 -X 5 %h %p";
         };
       };
