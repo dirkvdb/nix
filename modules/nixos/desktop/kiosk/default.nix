@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  unstablePkgs,
   config,
   ...
 }:
@@ -118,8 +117,6 @@ in
           XCURSOR_THEME = "transparent";
           XCURSOR_PATH = "${transparentCursorTheme}/share/icons";
         };
-      # Use cage from unstable; may have a fix for XWayland/bwrap issues.
-      package = unstablePkgs.cage;
     };
 
     environment.systemPackages = [ pkgs.es-de ];
