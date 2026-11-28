@@ -7,7 +7,7 @@
 }:
 let
   inherit (config.local) user;
-  isLinux = pkgs.stdenv.isLinux;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
   isDesktop = config.local.desktop.enable;
   bitwardenEnabled = config.local.apps.bitwarden.enable;
   mkUserHome = mkHome user.name;

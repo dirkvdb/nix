@@ -160,7 +160,7 @@ in
   options.local.apps.flea.enable = lib.mkEnableOption "Flea file manager";
 
   config =
-    lib.mkIf (cfg.enable && pkgs.stdenv.isLinux && (config.local.desktop.enable or false))
+    lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux && (config.local.desktop.enable or false))
       (mkUserHome {
         home.packages = [ pkgs.flea ];
 

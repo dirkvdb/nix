@@ -24,7 +24,7 @@ in
     };
   };
 
-  config = lib.mkIf (cfg.enable && !isHeadless && pkgs.stdenv.isLinux) (mkUserHome {
+  config = lib.mkIf (cfg.enable && !isHeadless && pkgs.stdenv.hostPlatform.isLinux) (mkUserHome {
     home.packages = [ pkgs.onlyoffice-desktopeditors ];
 
     xdg.mimeApps.defaultApplications = lib.genAttrs cfg.mimeTypes (

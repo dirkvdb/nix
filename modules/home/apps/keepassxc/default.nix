@@ -77,13 +77,13 @@ in
       enable = true;
     };
 
-    xdg.configFile = lib.mkIf pkgs.stdenv.isLinux {
+    xdg.configFile = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       "keepassxc/keepassxc.ini".text = keepassxcConfig;
     };
 
     # Systemd user service for KeePassXC with Secret Service
     # KeePassXC will register org.freedesktop.secrets on D-Bus once running
-    systemd.user.services.keepassxc = lib.mkIf pkgs.stdenv.isLinux {
+    systemd.user.services.keepassxc = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       Unit = {
         Description = "KeePassXC password manager with Secret Service";
         After = [

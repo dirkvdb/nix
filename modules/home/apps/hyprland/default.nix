@@ -10,7 +10,7 @@ let
   inherit (config.local) user;
   inherit (config.local) theme;
   inherit (config.lib.stylix) colors;
-  isLinux = pkgs.stdenv.isLinux;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
   isDesktop = config.local.desktop.enable;
   isHyprlandEnabled = config.local.desktop.hyprland.enable or false;
   isWaybarEnabled = config.local.desktop.waybar.enable or false;

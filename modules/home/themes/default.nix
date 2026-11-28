@@ -25,7 +25,7 @@ in
         recursive = true;
       };
     })
-    (lib.mkIf (pkgs.stdenv.isLinux && (config.local.desktop.enable or false)) (mkUserHome {
+    (lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && (config.local.desktop.enable or false)) (mkUserHome {
       # Upstream consumers hard-code this path rather than honoring XDG_STATE_HOME.
       home.file.".local/state/omarchy/current/theme/colors.toml".source = omarchyColors;
       home.file.".local/state/omarchy/current/theme.name".text = "charcoal-grove\n";

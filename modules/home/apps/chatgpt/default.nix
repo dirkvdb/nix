@@ -48,7 +48,7 @@ in
     enable = lib.mkEnableOption "ChatGPT desktop application";
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isLinux) (mkUserHome {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) (mkUserHome {
     home.packages = [ llmAgentsPkgs.chatgpt ];
 
     # ChatGPT and Codex share a writable config; preserve unrelated settings and comments.

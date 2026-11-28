@@ -7,7 +7,7 @@
 }:
 let
   inherit (config.local) user;
-  isLinux = pkgs.stdenv.isLinux;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
   isDesktop = config.local.desktop.enable or false;
   isHeadless = config.local.headless or false;
   isHyprlandEnabled = config.local.desktop.hyprland.enable or false;

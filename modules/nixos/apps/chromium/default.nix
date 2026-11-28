@@ -14,7 +14,7 @@ let
 in
 {
   config =
-    lib.mkIf (pkgs.stdenv.isLinux && isDesktop && (!isHeadless) && keepassEnabled && (!isStandalone))
+    lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && isDesktop && (!isHeadless) && keepassEnabled && (!isStandalone))
       {
         # KeePassXC native messaging host for Chromium:
         # install system-wide in /etc to avoid issues when $HOME/.config is symlinked/ephemeral.

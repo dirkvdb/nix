@@ -119,7 +119,7 @@ in
         home.packages = [
           pkgs.uv
         ]
-        ++ lib.optional (!config.local.headless && pkgs.stdenv.isLinux) llmAgentsPkgs.opencode2-desktop;
+        ++ lib.optional (!config.local.headless && pkgs.stdenv.hostPlatform.isLinux) llmAgentsPkgs.opencode2-desktop;
       })
     ]
   );

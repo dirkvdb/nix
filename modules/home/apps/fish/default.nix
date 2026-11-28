@@ -78,7 +78,7 @@ in
       '';
 
       shellAliases = {
-        cp = lib.mkIf pkgs.stdenv.isLinux "cpx";
+        cp = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "cpx";
       };
 
       shellAbbrs = {

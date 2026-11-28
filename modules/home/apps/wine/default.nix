@@ -31,7 +31,7 @@ in
     };
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isLinux && !isHeadless) (mkUserHome {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux && !isHeadless) (mkUserHome {
     home.packages = [
       cfg.package
       pkgs.winetricks

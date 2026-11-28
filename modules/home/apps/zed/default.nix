@@ -36,7 +36,7 @@ in
     package = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
       default =
-        if pkgs.stdenv.isDarwin || isHeadless then
+        if pkgs.stdenv.hostPlatform.isDarwin || isHeadless then
           null
         else if
           cfg.useLatestUpstream && !(lib.versionOlder zedPinnedVersion unstablePkgs.zed-editor.version)
@@ -132,7 +132,7 @@ in
         "groovy"
       ];
 
-      extraPackages = pkgs.lib.mkIf (!pkgs.stdenv.isDarwin) (
+      extraPackages = pkgs.lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) (
         with unstablePkgs;
         [
           nixd
@@ -284,23 +284,23 @@ in
             dark = "Charcoal Grove";
           };
           lsp = {
-            bash-language-server = lib.mkIf (!pkgs.stdenv.isDarwin) {
+            bash-language-server = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
                 path = "${unstablePkgs.bash-language-server}/bin/bash-language-server";
                 arguments = [ "start" ];
               };
             };
-            nixd = lib.mkIf (!pkgs.stdenv.isDarwin) {
+            nixd = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
                 path = "${unstablePkgs.nixd}/bin/nixd";
               };
             };
-            groovy = lib.mkIf (!pkgs.stdenv.isDarwin) {
+            groovy = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
                 path = "${unstablePkgs.groovy-language-server}/bin/groovy-language-server";
               };
             };
-            lua-language-server = lib.mkIf (!pkgs.stdenv.isDarwin) {
+            lua-language-server = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
                 path = "${unstablePkgs.lua-language-server}/bin/lua-language-server";
               };
@@ -317,7 +317,7 @@ in
                   };
                 };
               }
-              (lib.mkIf (!pkgs.stdenv.isDarwin) {
+              (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
                 binary = {
                   path = "${unstablePkgs.tombi}/bin/tombi";
                 };
@@ -394,7 +394,7 @@ in
               {
                 type = "custom";
               }
-              (lib.mkIf (!pkgs.stdenv.isDarwin) {
+              (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
                 command = "${llmAgentsPkgs.copilot-cli}/bin/copilot";
                 args = [
                   "--acp"

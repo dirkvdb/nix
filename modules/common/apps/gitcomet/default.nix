@@ -62,7 +62,7 @@ let
   };
   inherit (pkgs) gitcomet;
   package =
-    if pkgs.stdenv.isLinux then
+    if pkgs.stdenv.hostPlatform.isLinux then
       pkgs.symlinkJoin {
         name = "gitcomet-${gitcomet.version}";
         paths = [ gitcomet ];
@@ -89,11 +89,11 @@ in
         { config, lib, ... }:
         let
           appDir =
-            if pkgs.stdenv.isDarwin then
+            if pkgs.stdenv.hostPlatform.isDarwin then
               "${config.home.homeDirectory}/Library/Application Support/gitcomet"
             else
               "${config.xdg.dataHome}/gitcomet";
-          stateDir = if pkgs.stdenv.isDarwin then appDir else "${config.xdg.stateHome}/gitcomet";
+          stateDir = if pkgs.stdenv.hostPlatform.isDarwin then appDir else "${config.xdg.stateHome}/gitcomet";
         in
         {
           home.file."${appDir}/themes/charcoal-grove.json".source = theme;

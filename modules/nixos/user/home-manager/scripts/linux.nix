@@ -52,7 +52,7 @@ let
   cachePush = lib.optionalString (hostname == "mini" || nhConfigurationName == "dell-workstation") (
     if isStandalone then
       ''&& xilo push admin/nix "$HOME/.local/state/nix/profiles/home-manager"''
-    else if pkgs.stdenv.isDarwin then
+    else if pkgs.stdenv.hostPlatform.isDarwin then
       "&& xilo push admin/nix /run/current-system"
     else
       "&& /run/current-system/sw/bin/nixcfg-push-system"
@@ -60,7 +60,7 @@ let
   switchCommand =
     if isStandalone then
       "nix run home-manager/release-26.05 -- switch -b backup --flake ~/nix#${configName}${cachePush}"
-    else if pkgs.stdenv.isDarwin then
+    else if pkgs.stdenv.hostPlatform.isDarwin then
       "nh darwin switch ~/nix${nhHostArg}${cachePush}"
     else
       "nh os switch -j2 ~/nix${nhHostArg} && nixcfg-reload${cachePush}";
@@ -90,7 +90,7 @@ let
     done
 
     ${resetFlakeLock}
-    ${lib.optionalString (isStandalone || !pkgs.stdenv.isDarwin) "git -C ~/nix pull -r --autostash"}
+    ${lib.optionalString (isStandalone || !pkgs.stdenv.hostPlatform.isDarwin) "git -C ~/nix pull -r --autostash"}
     if [ "$commit" = true ]; then
       nix flake update --flake ~/nix --commit-lock-file
     fi
@@ -114,7 +114,7 @@ let
             out_link_args=(--out-link "$NIXCFG_UPDATE_OUT_LINK")
           fi
           nh ${
-            if pkgs.stdenv.isDarwin then "darwin" else "os"
+            if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "os"
           } "$action" -j2 "$update_flag" "''${out_link_args[@]}" ~/nix${nhHostArg}
           if [ "$action" = switch ]; then
             true ${cachePush}
@@ -683,7 +683,7 @@ in
         (pkgs.writeShellScriptBin "nixcfg-switch" switchCommand)
         updatePackage
       ]
-      ++ lib.optionals (pkgs.stdenv.isLinux && !isStandalone) linuxScripts;
+      ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && !isStandalone) linuxScripts;
     })
     (lib.optionalAttrs (lib.hasAttrByPath [ "boot" "kernelPackages" ] options) {
       # The scheduled upload runs this helper from the unactivated system build.

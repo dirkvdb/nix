@@ -52,7 +52,7 @@ let
   );
 
   # The base SilentSDDM package from the flake input (avoids infinite recursion)
-  silentBase = inputs.silent-sddm.packages.${pkgs.system}.default;
+  silentBase = inputs.silent-sddm.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   options.local.system.loginmanager.sddm = {

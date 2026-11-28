@@ -15,7 +15,7 @@ in
     enable = lib.mkEnableOption "Teams for Linux";
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isLinux) (mkUserHome {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) (mkUserHome {
     home.packages = [ pkgs.teams-for-linux ];
 
     xdg.configFile."teams-for-linux/config.json".text = builtins.toJSON {

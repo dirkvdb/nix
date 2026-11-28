@@ -123,7 +123,7 @@ in
           clipboard = "unnamedplus";
         };
 
-        vim.extraPackages = lib.optionals (pkgs.stdenv.isLinux && !isHeadless) [ pkgs.wl-clipboard ];
+        vim.extraPackages = lib.optionals (pkgs.stdenv.hostPlatform.isLinux && !isHeadless) [ pkgs.wl-clipboard ];
 
         vim.diagnostics = {
           enable = true;

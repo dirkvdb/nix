@@ -47,7 +47,7 @@ in
 
   config = mkUserHome {
     xdg.enable = true;
-    xdg.mimeApps.enable = !pkgs.stdenv.isDarwin;
+    xdg.mimeApps.enable = !pkgs.stdenv.hostPlatform.isDarwin;
 
     # Per-directory XDG config entries for dotfiles
     xdg.configFile."btop".source = ./dotfiles/btop;
@@ -78,14 +78,14 @@ in
         tabiew
 
       ])
-      ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.cpx ]
-      ++ lib.optionals (!pkgs.stdenv.isDarwin) (
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.cpx ]
+      ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) (
         with unstablePkgs;
         [
           ec
         ]
       )
-      ++ lib.optionals (!isHeadless && !pkgs.stdenv.isDarwin) (
+      ++ lib.optionals (!isHeadless && !pkgs.stdenv.hostPlatform.isDarwin) (
         with pkgs;
         [
           sqlitebrowser

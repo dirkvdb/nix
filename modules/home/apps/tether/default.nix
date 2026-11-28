@@ -15,7 +15,7 @@ in
     enable = lib.mkEnableOption "Tether iPhone integration";
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isLinux) (mkUserHome {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) (mkUserHome {
     home.packages = [ pkgs.tether ];
 
     systemd.user.services.tetherd = {

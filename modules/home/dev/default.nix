@@ -53,7 +53,7 @@ in
         tabulite
         ai-usagebar
       ]
-      ++ lib.optionals (pkgs.stdenv.isLinux && cfg.llmClis.enable) [
+      ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && cfg.llmClis.enable) [
         llmAgentsPkgs.codex
         llmAgentsPkgs.copilot-cli
       ];

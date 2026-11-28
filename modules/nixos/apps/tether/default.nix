@@ -8,7 +8,7 @@ let
   cfg = config.local.apps.tether;
 in
 {
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isLinux) {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) {
     # Tether needs BlueZ's experimental bearer API for iPhone notification
     # mirroring and Bluetooth message support.
     systemd.services.bluetooth.serviceConfig.ExecStart = lib.mkForce [
