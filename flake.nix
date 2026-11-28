@@ -59,10 +59,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    darwin = {
-      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    darwin.url = "github:nix-darwin/nix-darwin/master";
 
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
