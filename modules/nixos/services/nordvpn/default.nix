@@ -1,7 +1,7 @@
 {
   lib,
   config,
-  inputs,
+
   unstablePkgs,
   ...
 }:
@@ -10,18 +10,6 @@ let
   inherit (config.local) user;
 in
 {
-  imports = [
-    (
-      let
-        upstream = import "${inputs.nixpkgs-unstable}/nixos/modules/services/networking/nordvpn.nix" {
-          inherit config lib;
-          pkgs = unstablePkgs;
-        };
-      in
-      # The unstable module's manual page has no redirect in the 26.05 manual.
-      upstream // { meta = removeAttrs upstream.meta [ "doc" ]; }
-    )
-  ];
 
   options.local.services.nordvpn = {
     enable = lib.mkEnableOption "NordVPN service";

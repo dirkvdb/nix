@@ -36,16 +36,6 @@ let
     postBuild = ''
       wrapProgram $out/bin/prusa-slicer \
         --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : "${gstPluginPath}"
-
-      # Patch the desktop file to register the prusaslicer:// URL scheme handler.
-      # The upstream file uses %F (file paths only); switch to %u so xdg-open
-      # passes the full prusaslicer://open?file=... URL to the binary.
-      rm $out/share/applications/PrusaSlicer.desktop
-      sed \
-        -e 's|^MimeType=|MimeType=x-scheme-handler/prusaslicer;|' \
-        -e 's|^Exec=prusa-slicer %F|Exec=prusa-slicer %u|' \
-        ${prusaSlicerPatched}/share/applications/PrusaSlicer.desktop \
-        > $out/share/applications/PrusaSlicer.desktop
     '';
   };
 in

@@ -11,12 +11,14 @@
   cacert,
   imagemagick,
   alsa-lib,
+  aws-lc,
   fontconfig,
   freetype,
   libxkbcommon,
   libxcb,
   libX11,
   openssl,
+  sqlite,
   udev,
   vulkan-loader,
   wayland,
@@ -113,12 +115,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
   buildInputs = [
     alsa-lib
+    aws-lc
     fontconfig
     freetype
     libxkbcommon
     libxcb
     libX11
     openssl
+    sqlite
     udev
     vulkan-loader
     wayland

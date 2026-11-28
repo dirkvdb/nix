@@ -153,10 +153,12 @@ in
       inherit (buildPkgs) makeWrapper;
     }).overrideAttrs
       (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ buildPkgs.pkg-config ];
+        buildInputs = (old.buildInputs or [ ]) ++ [ armPkgs.sqlite ];
         # Bulk vendoring avoids a remote build and transfer for every unpacked crate.
         cargoDeps = nativePkgs.rustPlatform.fetchCargoVendor {
           inherit (old) pname version src;
-          hash = "sha256-oyMSYS6ickUekoFSa/z8hMsYpni6SUq9yiKXpwzK5jg=";
+          hash = "sha256-tNJZV7cndQpk6pemmRcM3pf2/AFfDiLcWCBiq+plOvc=";
         };
       });
 

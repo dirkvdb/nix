@@ -179,7 +179,7 @@
         };
         ssh = {
           enable = true;
-          disablePasswordAuth = true;
+          disablePasswordAuth = false;
         };
         fwupd.enable = true;
         eid.enable = true;

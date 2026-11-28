@@ -8,7 +8,8 @@ let
   inherit (nativePkgs) lib;
   buildPkgs = crossPkgs.buildPackages;
   upstream = inputs.map.packages.${nativePkgs.stdenv.hostPlatform.system}.default;
-  geoPkgs = import inputs.nixpkgs {
+  # Match upstream Map's Nixpkgs pin for the static pkgs-mod overlay.
+  geoPkgs = import inputs.map.inputs.nixpkgs {
     localSystem = nativePkgs.stdenv.hostPlatform.system;
     crossSystem = armPkgs.stdenv.hostPlatform.system;
     overlays = [

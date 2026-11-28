@@ -32,10 +32,7 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = config.boot.initrd.systemd.enable;
-        message = "local.system.boot.initrd-bluetooth requires boot.initrd.systemd.enable = true (graphical boot)";
-      }
+
       {
         assertion = config.hardware.bluetooth.enable;
         message = "local.system.boot.initrd-bluetooth requires hardware.bluetooth.enable = true";

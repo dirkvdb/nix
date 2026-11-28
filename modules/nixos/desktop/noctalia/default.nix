@@ -573,6 +573,9 @@ in
       # use the SOPS-rendered runtime copy to keep the calendar URL out of it.
       xdg.configFile."noctalia/config.toml".source = lib.mkForce noctaliaConfigLink;
 
+      # The local palette and settings own Noctalia's theme.
+      stylix.targets.noctalia.enable = false;
+
       programs.noctalia = {
         enable = true;
         package = noctaliaPackage;

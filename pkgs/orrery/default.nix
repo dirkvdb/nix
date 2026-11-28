@@ -10,9 +10,11 @@
   fontconfig,
   freetype,
   libdrm,
+  libgit2,
   libxcb,
   libxkbcommon,
   openssl,
+  sqlite,
   vulkan-loader,
   wayland,
   zlib,
@@ -48,9 +50,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
     fontconfig
     freetype
     libdrm
+    libgit2
     libxcb
     libxkbcommon
     openssl
+    sqlite
     vulkan-loader
     wayland
     zlib

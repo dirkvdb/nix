@@ -22,7 +22,7 @@ in
 
   config = lib.mkIf cfg.enable {
     boot.binfmt.emulatedSystems = [
-      "wasm32-wasi"
+      "wasm32-wasip1"
     ]
     ++ lib.optionals (!isArmLinux) [
       "x86_64-windows"

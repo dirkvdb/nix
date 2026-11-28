@@ -8,10 +8,10 @@
     DefaultLimitMEMLOCK = "infinity";
   };
 
-  systemd.user.extraConfig = ''
-    DefaultTimeoutStopSec=10s
-    DefaultLimitMEMLOCK=infinity
-  '';
+  systemd.user.settings.Manager = {
+    DefaultTimeoutStopSec = "10s";
+    DefaultLimitMEMLOCK = "infinity";
+  };
 
   documentation.man.cache.enable = false;
 }

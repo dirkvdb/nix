@@ -33,8 +33,7 @@ in
 
     (lib.mkIf cfg.graphical {
       boot.consoleLogLevel = 3;
-      boot.initrd.verbose = false;
-      boot.initrd.systemd.enable = true;
+
       boot.kernelParams = [
         "quiet"
         "intremap=on"

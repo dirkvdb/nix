@@ -2,7 +2,7 @@
   description = "nix system flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     rust-overlay = {
       url = "github:oxalica/rust-overlay/stable";
@@ -25,10 +25,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    map = {
-      url = "git+https://github.com/dirkvdb/map.git?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Map's static package overlay needs the Nixpkgs revision pinned by pkgs-mod.
+    map.url = "git+https://github.com/dirkvdb/map.git?ref=main";
 
     tabulite = {
       url = "github:dirkvdb/tabulite";
@@ -41,7 +39,7 @@
     };
 
     ai-usagebar = {
-      url = "github:akitaonrails/ai-usagebar/v1.55.0";
+      url = "github:akitaonrails/ai-usagebar/v1.55.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -67,7 +65,7 @@
     };
 
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       # inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -83,7 +81,7 @@
     };
 
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -224,7 +222,13 @@
         };
 
         xilo-cli = inputs.xilo.packages.${prev.stdenv.hostPlatform.system}.xilo-cli;
-        ai-usagebar = inputs.ai-usagebar.packages.${prev.stdenv.hostPlatform.system}.default;
+        ai-usagebar =
+          inputs.ai-usagebar.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs
+            (old: {
+              # Nixpkgs' Cargo setup selects system SQLite over the bundled copy.
+              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
+              buildInputs = (old.buildInputs or [ ]) ++ [ prev.sqlite ];
+            });
         ram = inputs.ram.packages.${prev.stdenv.hostPlatform.system}.ram;
         map = inputs.map.packages.${prev.stdenv.hostPlatform.system}.default;
         tabulite = inputs.tabulite.packages.${prev.stdenv.hostPlatform.system}.default;
