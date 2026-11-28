@@ -39,7 +39,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     pkg-config
     cmake
   ];
-  buildInputs = runtimeLibs;
+  buildInputs = runtimeLibs ++ [ targetPkgs.zstd ];
 
   cargoBuildFlags = [
     "-p"
