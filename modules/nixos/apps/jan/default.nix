@@ -1,7 +1,7 @@
 {
   lib,
   config,
-  unstablePkgs,
+  pkgs,
   ...
 }:
 let
@@ -13,7 +13,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = with unstablePkgs; [
+    environment.systemPackages = with pkgs; [
       jan
     ];
   };

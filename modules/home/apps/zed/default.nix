@@ -1,6 +1,5 @@
 {
   pkgs,
-  unstablePkgs,
   llmAgentsPkgs,
   config,
   lib,
@@ -15,7 +14,7 @@ let
   inherit (config.local) theme;
   mkUserHome = mkHome user.name;
   isHeadless = config.local.headless;
-  zedEditorPinned = unstablePkgs.callPackage ../../../../pkgs/zed-editor { };
+  zedEditorPinned = pkgs.callPackage ../../../../pkgs/zed-editor { };
   zedPinnedVersion = zedEditorPinned.version;
 
 in
@@ -38,12 +37,10 @@ in
       default =
         if pkgs.stdenv.hostPlatform.isDarwin || isHeadless then
           null
-        else if
-          cfg.useLatestUpstream && !(lib.versionOlder zedPinnedVersion unstablePkgs.zed-editor.version)
-        then
+        else if cfg.useLatestUpstream && !(lib.versionOlder zedPinnedVersion pkgs.zed-editor.version) then
           zedEditorPinned
         else
-          unstablePkgs.zed-editor;
+          pkgs.zed-editor;
       description = "Zed package to install, optionally built on another architecture.";
     };
 
@@ -133,7 +130,7 @@ in
       ];
 
       extraPackages = pkgs.lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) (
-        with unstablePkgs;
+        with pkgs;
         [
           nixd
           tombi
@@ -286,23 +283,18 @@ in
           lsp = {
             bash-language-server = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
-                path = "${unstablePkgs.bash-language-server}/bin/bash-language-server";
+                path = "${pkgs.bash-language-server}/bin/bash-language-server";
                 arguments = [ "start" ];
               };
             };
             nixd = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
-                path = "${unstablePkgs.nixd}/bin/nixd";
-              };
-            };
-            groovy = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
-              binary = {
-                path = "${unstablePkgs.groovy-language-server}/bin/groovy-language-server";
+                path = "${pkgs.nixd}/bin/nixd";
               };
             };
             lua-language-server = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
               binary = {
-                path = "${unstablePkgs.lua-language-server}/bin/lua-language-server";
+                path = "${pkgs.lua-language-server}/bin/lua-language-server";
               };
             };
             tombi = lib.mkMerge [
@@ -319,7 +311,7 @@ in
               }
               (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
                 binary = {
-                  path = "${unstablePkgs.tombi}/bin/tombi";
+                  path = "${pkgs.tombi}/bin/tombi";
                 };
               })
             ];

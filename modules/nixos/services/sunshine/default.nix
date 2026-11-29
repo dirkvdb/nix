@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -35,11 +34,11 @@ let
   sunshine-launch-zelda-botw = pkgs.writeShellApplication {
     name = "sunshine-launch-zelda-botw";
     runtimeInputs = [
-      unstablePkgs.eden
+      pkgs.eden
       pkgs.hyprland
     ];
     text = ''
-      hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${unstablePkgs.eden}/bin/eden -f -input-profile Moonlight '/nas/arr/ROMs/switch/The Legend of Zelda Breath of the Wild.nsp'"
+      hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${pkgs.eden}/bin/eden -f -input-profile Moonlight '/nas/arr/ROMs/switch/The Legend of Zelda Breath of the Wild.nsp'"
     '';
   };
 
@@ -47,18 +46,18 @@ let
     name = "sunshine-kill-eden";
     runtimeInputs = [ pkgs.procps ];
     text = ''
-      pkill -9 -f '${unstablePkgs.eden}/bin/eden' || true
+      pkill -9 -f '${pkgs.eden}/bin/eden' || true
     '';
   };
 
   sunshine-launch-bluey = pkgs.writeShellApplication {
     name = "sunshine-launch-bluey";
     runtimeInputs = [
-      unstablePkgs.eden
+      pkgs.eden
       pkgs.hyprland
     ];
     text = ''
-      hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${unstablePkgs.eden}/bin/eden -f -input-profile Moonlight '/nas/arr/ROMs/switch/Bluey the Videogame [01008C2019598000][v0].nsp'"
+      hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${pkgs.eden}/bin/eden -f -input-profile Moonlight '/nas/arr/ROMs/switch/Bluey the Videogame [01008C2019598000][v0].nsp'"
     '';
   };
 in

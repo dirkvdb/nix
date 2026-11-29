@@ -2,7 +2,6 @@
   lib,
   pkgs,
   config,
-  unstablePkgs,
   mkHome,
   ...
 }:
@@ -16,7 +15,7 @@ let
     lib.optionals cfg.fladder.enable [
       {
         name = "Fladder";
-        exec = "${unstablePkgs.fladder}/bin/Fladder";
+        exec = "${pkgs.fladder}/bin/Fladder";
         categories = "AudioVideo;Video;";
       }
     ]

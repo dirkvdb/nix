@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -11,18 +10,18 @@ let
   esDe = pkgs.es-de;
 
   eden =
-    if unstablePkgs.stdenv.hostPlatform.isx86_64 then
-      unstablePkgs.eden.overrideAttrs (old: {
+    if pkgs.stdenv.hostPlatform.isx86_64 then
+      pkgs.eden.overrideAttrs (old: {
         NIX_CFLAGS_COMPILE = (old.NIX_CFLAGS_COMPILE or "") + " -march=x86-64-v3";
       })
     else
-      unstablePkgs.eden;
+      pkgs.eden;
 
-  edenWrapped = unstablePkgs.symlinkJoin {
+  edenWrapped = pkgs.symlinkJoin {
     name = "eden-wrapped";
     paths = [ eden ];
 
-    nativeBuildInputs = [ unstablePkgs.makeWrapper ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
 
     postBuild = ''
       for bin in eden eden-cli eden-room; do
@@ -45,11 +44,11 @@ let
       fi
     '';
   };
-  dolphinEmuWrapped = unstablePkgs.symlinkJoin {
+  dolphinEmuWrapped = pkgs.symlinkJoin {
     name = "dolphin-emu-wrapped";
-    paths = [ unstablePkgs.dolphin-emu ];
+    paths = [ pkgs.dolphin-emu ];
 
-    nativeBuildInputs = [ unstablePkgs.makeWrapper ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
 
     postBuild = ''
       for bin in dolphin-emu dolphin-emu-nogui dolphin-tool; do
@@ -82,13 +81,13 @@ in
 
     environment.systemPackages =
       lib.optionals cfg.fladder.enable [
-        unstablePkgs.fladder
+        pkgs.fladder
       ]
       ++ [
         pkgs.ffmpeg
         esDe
         edenWrapped
-        (unstablePkgs.retroarch.withCores (
+        (pkgs.retroarch.withCores (
           cores:
           with cores;
           [
@@ -100,12 +99,12 @@ in
             ppsspp
           ]
         ))
-        unstablePkgs.retroarch-joypad-autoconfig
+        pkgs.retroarch-joypad-autoconfig
         dolphinEmuWrapped
       ]
       ++ lib.optionals (!pkgs.stdenv.hostPlatform.isAarch64) [
-        unstablePkgs.cemu
-        unstablePkgs.ppsspp
+        pkgs.cemu
+        pkgs.ppsspp
       ];
 
     services.udev.packages = [ edenWrapped ];

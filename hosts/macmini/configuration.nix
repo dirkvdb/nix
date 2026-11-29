@@ -1,6 +1,5 @@
 {
   pkgs,
-  unstablePkgs,
   inputs,
   ...
 }:
@@ -132,7 +131,7 @@
           nonSteamGames = [
             {
               name = "Fladder";
-              exe = "${unstablePkgs.fladder}/bin/Fladder";
+              exe = "${pkgs.fladder}/bin/Fladder";
               startDir = "/home/dirk";
             }
           ];

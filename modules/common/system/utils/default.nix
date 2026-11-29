@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -37,12 +36,12 @@ in
         curl
         file
         fzf
-        unstablePkgs.just
+        just
         micro
         ram
         rsync
         ripgrep
-        unstablePkgs.superfile
+        superfile
         zip
         unzip
         wget

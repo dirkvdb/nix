@@ -6,7 +6,7 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     rust-overlay = {
       url = "github:oxalica/rust-overlay/stable";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     xilo = {
@@ -134,24 +134,14 @@
       ...
     }@inputs:
     let
-      # Import unstable for ROCm packages
-      unstablePkgs =
-        system:
-        import inputs.nixpkgs-unstable {
-          inherit system;
-          config.allowUnfree = true;
-        };
 
-      gitcometPkgs =
-        system:
-        import inputs.nixpkgs-unstable {
-          inherit system;
-          overlays = [ inputs.rust-overlay.overlays.default ];
-        };
       gitcometRustPlatform =
         system:
         let
-          pkgs = gitcometPkgs system;
+          pkgs = import nixpkgs {
+            inherit system;
+            overlays = [ inputs.rust-overlay.overlays.default ];
+          };
           rustToolchain = pkgs.rust-bin.stable."1.100.0".default;
         in
         pkgs.makeRustPlatform {
@@ -180,20 +170,19 @@
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
         solidcraft = import ./pkgs/solidcraft {
           pkgs = prev;
-          inherit (unstablePkgs prev.stdenv.hostPlatform.system) rustPlatform;
+          inherit (prev) rustPlatform;
         };
         gitcomet =
           let
-            system = prev.stdenv.hostPlatform.system;
-            rustPlatform = gitcometRustPlatform system;
+            rustPlatform = gitcometRustPlatform prev.stdenv.hostPlatform.system;
           in
           prev.callPackage ./pkgs/gitcomet {
             inherit rustPlatform;
-            gitcomet = (unstablePkgs system).gitcomet.override { inherit rustPlatform; };
+            gitcomet = prev.gitcomet.override { inherit rustPlatform; };
           };
         flea-unwrapped = prev.callPackage ./pkgs/flea {
           localsend-cli = final.localsend-cli;
-          inherit (unstablePkgs prev.stdenv.hostPlatform.system) rustPlatform;
+          inherit (prev) rustPlatform;
         };
         flea = prev.callPackage ./pkgs/flea/fhs.nix {
           inherit (final) flea-unwrapped;
@@ -246,10 +235,6 @@
         ];
         config.allowUnfree = true;
       };
-      hpcUnstablePkgs = import inputs.nixpkgs-unstable {
-        system = hpcSystem;
-        config.allowUnfree = true;
-      };
 
       # Helper function for NixOS configurations
       mkNixos =
@@ -262,7 +247,6 @@
         nixpkgs.lib.nixosSystem {
           specialArgs = {
             inherit inputs system self;
-            unstablePkgs = unstablePkgs system;
             llmAgentsPkgs = llmAgentsPkgs system;
             mkHome = userName: attrs: { home-manager.users.${userName} = attrs; };
           };
@@ -298,7 +282,6 @@
         darwin.lib.darwinSystem {
           specialArgs = {
             inherit inputs system;
-            unstablePkgs = unstablePkgs system;
             llmAgentsPkgs = llmAgentsPkgs system;
             mkHome = userName: attrs: { home-manager.users.${userName} = attrs; };
           };
@@ -393,7 +376,6 @@
             inherit inputs;
             system = hpcSystem;
             mkHome = _: attrs: attrs;
-            unstablePkgs = hpcUnstablePkgs;
             llmAgentsPkgs = llmAgentsPkgs hpcSystem;
           };
         };

@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -80,15 +79,15 @@ in
     systemd.services.jellyfin.serviceConfig.SupplementaryGroups = [ "users" ];
     systemd.services.bazarr.serviceConfig.SupplementaryGroups = [ "users" ];
 
-    services.recyclarr.package = unstablePkgs.recyclarr;
-    services.sonarr.package = unstablePkgs.sonarr;
-    services.radarr.package = unstablePkgs.radarr;
-    services.lidarr.package = unstablePkgs.lidarr;
-    services.prowlarr.package = unstablePkgs.prowlarr;
+    services.recyclarr.package = pkgs.recyclarr;
+    services.sonarr.package = pkgs.sonarr;
+    services.radarr.package = pkgs.radarr;
+    services.lidarr.package = pkgs.lidarr;
+    services.prowlarr.package = pkgs.prowlarr;
 
-    services.jellyfin.package = unstablePkgs.jellyfin;
-    services.seerr.package = unstablePkgs.jellyseerr;
-    services.bazarr.package = unstablePkgs.bazarr;
+    services.jellyfin.package = pkgs.jellyfin;
+    services.seerr.package = pkgs.jellyseerr;
+    services.bazarr.package = pkgs.bazarr;
 
     # Bazarr: subtitle manager that integrates with Sonarr/Radarr.
     # Runs as the shared `media` group so it can write subtitle
@@ -508,7 +507,7 @@ in
 
       usenetClients.sabnzbd = {
         enable = true;
-        package = unstablePkgs.sabnzbd;
+        package = pkgs.sabnzbd;
         settings = {
           misc = {
             language = "nl";
@@ -533,7 +532,7 @@ in
 
       seerr = {
         enable = true;
-        package = unstablePkgs.seerr;
+        package = pkgs.seerr;
         apiKey._secret = config.sops.secrets."seerr/api_key".path;
       };
 

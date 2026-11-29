@@ -2,7 +2,6 @@
   pkgs,
   inputs,
   config,
-  unstablePkgs,
   ...
 }:
 let
@@ -241,7 +240,6 @@ in
     # ls -la /dev/input/by-path/ | grep kbd
     services.kanata = {
       enable = true;
-      package = unstablePkgs.kanata;
       keyboards.default = {
         devices = [
           "/dev/input/by-path/platform-2a9b30000.input-event-kbd"

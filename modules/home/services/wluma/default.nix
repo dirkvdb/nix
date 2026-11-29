@@ -1,7 +1,6 @@
 {
   lib,
   config,
-  unstablePkgs,
   mkHome,
   ...
 }:
@@ -54,7 +53,6 @@ in
   config = lib.mkIf cfg.enable (mkUserHome {
     services.wluma = {
       enable = true;
-      package = unstablePkgs.wluma;
       settings = {
         als.iio = {
           path = cfg.alsIioPath;

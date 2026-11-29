@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  unstablePkgs,
   mkHome,
   inputs,
   ...
@@ -14,14 +13,14 @@ let
   isHeadless = config.local.headless;
   spotifast = pkgs.symlinkJoin {
     name = "spotifast-soloist";
-    paths = [ unstablePkgs.spotifast ];
+    paths = [ pkgs.spotifast ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     # Soloist is downloaded unpatched. Match its nix-ld runtime to Spotifast's
     # unstable audio libraries instead of mixing them with the system libc.
     postBuild = ''
       wrapProgram "$out/bin/spotifast" \
-        --set NIX_LD "${unstablePkgs.stdenv.cc.bintools.dynamicLinker}" \
-        --prefix NIX_LD_LIBRARY_PATH : "${lib.makeLibraryPath [ unstablePkgs.glibc ]}"
+        --set NIX_LD "${pkgs.stdenv.cc.bintools.dynamicLinker}" \
+        --prefix NIX_LD_LIBRARY_PATH : "${lib.makeLibraryPath [ pkgs.glibc ]}"
     '';
   };
   settingsFile = pkgs.writeText "spotifast-settings.json" ''

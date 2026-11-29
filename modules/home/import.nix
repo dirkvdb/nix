@@ -3,7 +3,6 @@
   lib,
   config,
   mkHome,
-  unstablePkgs,
   ...
 }:
 let
@@ -80,7 +79,7 @@ in
       ])
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.cpx ]
       ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) (
-        with unstablePkgs;
+        with pkgs;
         [
           ec
         ]

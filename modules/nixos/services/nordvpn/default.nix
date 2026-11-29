@@ -1,8 +1,7 @@
 {
   lib,
   config,
-
-  unstablePkgs,
+  pkgs,
   ...
 }:
 let
@@ -22,9 +21,9 @@ in
       enable = true;
       package =
         if config.local.desktop.enable then
-          unstablePkgs.nordvpn
+          pkgs.nordvpn
         else
-          unstablePkgs.nordvpn // { gui = unstablePkgs.emptyDirectory; };
+          pkgs.nordvpn // { gui = pkgs.emptyDirectory; };
     };
 
     users.users.${user.name}.extraGroups = [ "nordvpn" ];

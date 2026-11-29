@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  unstablePkgs,
   ...
 }:
 let
@@ -29,7 +28,7 @@ in
         age
         lazybw
         sshfs
-        unstablePkgs.tailcat
+        tailcat
         nix-ld # required for running certain binaries not meant for NixOS
       ]
       ++ lib.optionals cfg.sysadmin sysadmin

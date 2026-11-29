@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  unstablePkgs,
   config,
   ...
 }:
@@ -15,7 +14,7 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [
-      unstablePkgs.winboat
+      pkgs.winboat
     ];
 
     # Prevent the WinBoat Docker container from starting automatically at boot.

@@ -1144,7 +1144,7 @@
     "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "nixpkgs"
         ]
       },
       "locked": {

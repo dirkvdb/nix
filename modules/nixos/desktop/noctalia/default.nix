@@ -2,7 +2,6 @@
   lib,
   pkgs,
   config,
-  unstablePkgs,
   mkHome,
   ...
 }:
@@ -55,7 +54,7 @@ let
   noctaliaConfigLink = pkgs.runCommand "noctalia-config-link" { } ''
     ln -s ${lib.escapeShellArg noctaliaConfigPath} "$out"
   '';
-  noctaliaPackage = unstablePkgs.noctalia.overrideAttrs (old: {
+  noctaliaPackage = pkgs.noctalia.overrideAttrs (old: {
     env =
       (old.env or { })
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {

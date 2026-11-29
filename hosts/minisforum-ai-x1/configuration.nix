@@ -1,6 +1,5 @@
 {
   pkgs,
-  unstablePkgs,
   inputs,
   config,
   ...
@@ -316,9 +315,8 @@
       gnumeric
       orca-slicer
       orrery
-      unstablePkgs.ferdium
-      unstablePkgs.openscad
-      unstablePkgs.openlogi
+      openscad
+      openlogi
     ];
   };
 }

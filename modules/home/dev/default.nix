@@ -3,7 +3,6 @@
   config,
   pkgs,
   mkHome,
-  unstablePkgs,
   llmAgentsPkgs,
   ...
 }:
@@ -45,8 +44,8 @@ in
         serie
         binsider
         nixd
-        unstablePkgs.sccache
-        unstablePkgs.pixi
+        sccache
+        pixi
       ]
       ++ lib.optionals cfg.uncachedPackages.enable [ oweka ]
       ++ lib.optionals (!isHeadless) [
@@ -60,7 +59,6 @@ in
 
     programs.devenv = {
       enable = cfg.devenv.enable;
-      package = unstablePkgs.devenv;
       settings.tui.statusline.enabled = false;
     };
 
@@ -71,7 +69,7 @@ in
     # Use sccache to cache Rust builds
     home.file.".cargo/config.toml".text = ''
       [build]
-      rustc-wrapper = "${unstablePkgs.sccache}/bin/sccache"
+      rustc-wrapper = "${pkgs.sccache}/bin/sccache"
     '';
 
     # Pixi configuration
