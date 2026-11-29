@@ -26,7 +26,14 @@
     };
 
     # Map's static package overlay needs the Nixpkgs revision pinned by pkgs-mod.
-    map.url = "git+https://github.com/dirkvdb/map.git?ref=main";
+    map = {
+      url = "git+https://github.com/dirkvdb/map.git?ref=main";
+      # Match Map's infra-rs submodule so the source agrees with Cargo.lock.
+      inputs.infra-rs = {
+        url = "github:VITObelgium/infra-rs/e9d8c6600fde568816aa0f12f540a9bea116a7f1";
+        flake = false;
+      };
+    };
 
     tabulite = {
       url = "github:dirkvdb/tabulite";

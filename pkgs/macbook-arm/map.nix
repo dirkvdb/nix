@@ -17,27 +17,7 @@ let
       (inputs.map.inputs.pkgs-mod.lib.mkOverlay { static = true; })
     ];
   };
-  maplibreNative =
-    (import "${inputs.map}/dist/maplibre-native.nix" {
-      pkgs = geoPkgs // {
-        inherit (buildPkgs)
-          cmake
-          ninja
-          pkg-config
-          python3
-          ;
-        inherit (nativePkgs) runCommand;
-        inherit (armPkgs) libglvnd;
-      };
-    }).overrideAttrs
-      (old: {
-        # GCC's -Wshadow also diagnoses constructor parameters, unlike Clang.
-        patches = old.patches ++ [ ./maplibre-native-gcc-shadow.patch ];
-      });
-  libuvPkgConfig = nativePkgs.runCommand "map-arm-libuv-pkgconfig" { } ''
-    mkdir -p $out/lib/pkgconfig
-    ln -s ${lib.getDev geoPkgs.pkg-mod-libuv}/lib/pkgconfig/libuv-static.pc $out/lib/pkgconfig/libuv.pc
-  '';
+
   runtimeDeps = with armPkgs; [
     fontconfig
     libxcb
@@ -64,13 +44,10 @@ let
     pkg-mod-sqlite
     pkg-mod-openssl
     pkg-mod-zlib-compat
-    pkg-mod-libuv
     pkg-mod-zstd
     pkg-mod-brotli
   ];
-  targetPkgConfigPath = lib.makeSearchPath "lib/pkgconfig" (
-    map lib.getDev ([ libuvPkgConfig ] ++ staticDeps)
-  );
+  targetPkgConfigPath = lib.makeSearchPath "lib/pkgconfig" (map lib.getDev staticDeps);
 in
 crossPkgs.rustPlatform.buildRustPackage {
   inherit (upstream)
@@ -79,7 +56,7 @@ crossPkgs.rustPlatform.buildRustPackage {
     src
     cargoDeps
     postInstall
-    MLN_STATIC_DEPS
+    dontUseCmakeConfigure
     ;
 
   strictDeps = true;
@@ -87,7 +64,8 @@ crossPkgs.rustPlatform.buildRustPackage {
   doInstallCheck = false;
   nativeBuildInputs = [
     buildPkgs.pkg-config
-    buildPkgs.python3
+    buildPkgs.cmake
+    (lib.getBin buildPkgs.sqlite)
     buildPkgs.makeWrapper
     nativePkgs.imagemagick
     nativePkgs.zstd
@@ -97,7 +75,6 @@ crossPkgs.rustPlatform.buildRustPackage {
     armPkgs.fontconfig.dev
     armPkgs.vulkan-headers
     armPkgs.zstd
-    libuvPkgConfig
   ]
   ++ runtimeDeps
   ++ (with geoPkgs; [
@@ -113,7 +90,7 @@ crossPkgs.rustPlatform.buildRustPackage {
     export PKG_CONFIG_PATH_${targetTriple}="${targetPkgConfigPath}:''${PKG_CONFIG_PATH:-}"
   '';
 
-  # Build scripts (including webgpu-shim) also compile for the build machine.
+  # Build scripts also compile for the build machine.
   # Keep their compiler, bindgen headers and library metadata separate from ARM.
   env = {
     LIBCLANG_PATH = "${nativePkgs.llvmPackages.libclang.lib}/lib";
@@ -126,8 +103,6 @@ crossPkgs.rustPlatform.buildRustPackage {
     "PKG_CONFIG_${buildTriple}" = "${nativePkgs.pkg-config}/bin/pkg-config";
     "PKG_CONFIG_PATH_${buildTriple}" = nativePkgConfigPath;
     "PKG_CONFIG_LIBDIR_${buildTriple}" = nativePkgConfigPath;
-    MLN_NATIVE_BUILD = "${maplibreNative}";
-    WEBGPU_SHIM_HEADER = "${maplibreNative.webgpuHeader}";
   };
 
   postFixup = ''
