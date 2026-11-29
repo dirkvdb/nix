@@ -23,72 +23,70 @@ in
       enable = true;
       enableDefaultConfig = false;
 
-      matchBlocks = {
+      settings = {
         mini = {
-          hostname = "mini.fritz.box";
-          user = "dirk";
-          forwardAgent = true;
-          extraOptions.RequestTTY = "yes";
+          HostName = "mini.fritz.box";
+          User = "dirk";
+          ForwardAgent = true;
+          RequestTTY = "yes";
         };
         mediastation = {
-          hostname = "mediastation.fritz.box";
-          user = "dirk";
-          forwardAgent = true;
-          extraOptions.RequestTTY = "yes";
+          HostName = "mediastation.fritz.box";
+          User = "dirk";
+          ForwardAgent = true;
+          RequestTTY = "yes";
         };
         work = {
-          hostname = "p260182.fritz.box";
-          user = "dirk";
-          forwardAgent = true;
-          extraOptions.RequestTTY = "yes";
+          HostName = "p260182.fritz.box";
+          User = "dirk";
+          ForwardAgent = true;
+          RequestTTY = "yes";
         };
-        winboat = lib.mkIf winboatEnabled {
-          hostname = "127.0.0.1";
-          user = "dirk";
-          port = 2222;
-          forwardAgent = true;
-          sendEnv = [ "ARTIFACTORY_TOKEN" ];
-          extraOptions = lib.optionalAttrs vpnjumphostEnabled {
-            ExitOnForwardFailure = "yes";
+        winboat = lib.mkIf winboatEnabled (
+          {
+            HostName = "127.0.0.1";
+            User = "dirk";
+            Port = 2222;
+            ForwardAgent = true;
+            SendEnv = [ "ARTIFACTORY_TOKEN" ];
+          }
+          // lib.optionalAttrs vpnjumphostEnabled {
+            ExitOnForwardFailure = true;
             RemoteForward = "1080 ${socksProxyUrl}";
-          };
-        };
+          }
+        );
         inky = {
-          hostname = "inky.fritz.box";
-          user = "dirk";
-          forwardAgent = true;
+          HostName = "inky.fritz.box";
+          User = "dirk";
+          ForwardAgent = true;
         };
         odroid = {
-          hostname = "odroid.fritz.box";
-          user = "dirk";
+          HostName = "odroid.fritz.box";
+          User = "dirk";
         };
         macmini = {
-          hostname = "macmini.fritz.box";
-          user = "dirk";
-          forwardAgent = true;
+          HostName = "macmini.fritz.box";
+          User = "dirk";
+          ForwardAgent = true;
         };
         nas = {
-          hostname = "nas.fritz.box";
-          user = "dirk";
-          port = 6987;
-          setEnv = {
-            TERM = "vt100";
-          };
-          extraOptions = {
-            RequestTTY = "yes";
-          }
-          // lib.optionalAttrs config.local.ssh.supportsWarnWeakCrypto {
-            WarnWeakCrypto = "no-pq-kex";
-          };
+          HostName = "nas.fritz.box";
+          User = "dirk";
+          Port = 6987;
+          SetEnv.TERM = "vt100";
+          RequestTTY = "yes";
+        }
+        // lib.optionalAttrs config.local.ssh.supportsWarnWeakCrypto {
+          WarnWeakCrypto = "no-pq-kex";
         };
         cluster = {
-          hostname = "develop.marvin.vito.local";
-          user = "vdboerd";
-          forwardAgent = true;
+          HostName = "develop.marvin.vito.local";
+          User = "vdboerd";
+          ForwardAgent = true;
         };
         # SSH matches Host patterns against the requested alias, not HostName.
-        "cluster *.vito.be *.vito.local" = lib.mkIf vpnjumphostEnabled {
-          proxyCommand = "nc -x 127.0.0.1:1080 -X 5 %h %p";
+        "*cluster*" = lib.mkIf vpnjumphostEnabled {
+          ProxyCommand = "nc -x 127.0.0.1:1080 -X 5 %h %p";
         };
       };
     };

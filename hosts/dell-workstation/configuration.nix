@@ -155,11 +155,11 @@
 
     # Interactive MARVIN compute node; the inner ssh to login.marvin.vito.local
     # is routed through the vpnjumphost SOCKS proxy by the *.vito.local block.
-    home-manager.users.dirk.programs.ssh.matchBlocks."marvin-cluster-16GB-8CPU" = {
-      user = "vdboerd";
-      forwardAgent = true;
-      proxyCommand = "ssh -q %r@login.marvin.vito.local setuptunnel --mem 16GB --cpus 8";
-      extraOptions.StrictHostKeyChecking = "no";
+    home-manager.users.dirk.programs.ssh.settings."marvin-cluster-16GB-8CPU" = {
+      User = "vdboerd";
+      ForwardAgent = true;
+      ProxyCommand = "ssh -q %r@login.marvin.vito.local setuptunnel --mem 16GB --cpus 8";
+      StrictHostKeyChecking = "no";
     };
 
     # Intel iGPU drives the compositor. The NVIDIA dGPU is available for
