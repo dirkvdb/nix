@@ -57,6 +57,12 @@ in
         llmAgentsPkgs.copilot-cli
       ];
 
+    # Devenv divides available cores by max-jobs by default. Give each build
+    # the full CPU budget without running several full-width builds at once.
+    home.sessionVariables = lib.mkIf cfg.devenv.enable {
+      DEVENV_MAX_JOBS = "1";
+    };
+
     programs.devenv = {
       enable = cfg.devenv.enable;
       settings.tui.statusline.enabled = false;
