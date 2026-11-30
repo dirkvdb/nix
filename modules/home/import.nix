@@ -108,27 +108,6 @@ in
         options = [ "--cmd=cd" ];
       };
 
-      atuin = {
-        enable = true;
-        enableFishIntegration = true;
-
-        settings = {
-          auto_sync = false;
-          update_check = false;
-          filter_mode = "host";
-          filter_mode_shell_up_key_binding = "session";
-          prefers_reduced_motion = true;
-          enter_accept = true;
-          inline_height = 20;
-          history_format = "{command}";
-          columns = [
-            "duration"
-            "command"
-          ];
-          keymap_mode = "vim-normal";
-        };
-      };
-
       bat = {
         enable = true;
         extraPackages = with pkgs.bat-extras; [

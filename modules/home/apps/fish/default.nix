@@ -72,9 +72,78 @@ in
         # Enable vi mode
         fish_vi_key_bindings
 
-        # Atuin vi mode bindings
-        bind -M default k _atuin_search
+        bind -M default ctrl-r __fzf_history_search
+        bind -M insert ctrl-r __fzf_history_search
+        bind -M default up '__fzf_history_search directory'
+        bind -M insert up '__fzf_history_search directory'
+        bind -M default k __fzf_history_search
         bind -M default j down-or-search
+      '';
+
+      interactiveShellInit = ''
+        function __fzf_record_directory_history --on-event fish_preexec
+          # Record the starting directory, even for commands that change it.
+          if string match -q ' *' -- "$argv[1]"
+            return
+          end
+          set -l file (__fzf_directory_history_file); or return
+          if functions -q fish_should_add_to_history
+            fish_should_add_to_history "$argv[1]"; or return
+          end
+          set -l dir (path dirname -- "$file")
+          if not test -d "$dir"
+            command mkdir -p -m 700 -- "$dir"; or return
+          end
+          printf '%s\0' "$argv[1]" >>"$file"
+        end
+      '';
+
+      functions.__fzf_directory_history_file = ''
+        if set -q fish_private_mode; or begin; set -q fish_history; and test -z "$fish_history"; end
+          return 1
+        end
+        set -l state_dir "$HOME/.local/state"
+        if test -n "$XDG_STATE_HOME"
+          set state_dir "$XDG_STATE_HOME"
+        end
+        set -l key (printf '%s\0%s' "$fish_history" "$PWD" | ${lib.getExe' pkgs.coreutils "sha256sum"} | string split -f 1 ' ')
+        printf '%s\n' "$state_dir/fish/fzf-directory-history/$key"
+      '';
+
+      functions.__fzf_history_search = ''
+        set -l label ' Fish history '
+        if test "$argv[1]" = directory
+          set label ' Directory history '
+        else if not set -q fish_private_mode
+          history merge
+        end
+        begin
+          if test "$argv[1]" = directory
+            set -l file (__fzf_directory_history_file)
+            if test -r "$file"
+              # Read newest-first and keep only the latest copy of each command.
+              ${lib.getExe' pkgs.coreutils "tac"} -s "" -- "$file" |
+                ${lib.getExe pkgs.gawk} -v 'RS=\0' -v 'ORS=\0' '!seen["x" $0]++'
+            end
+          else
+            builtin history search --null
+          end
+        end | command fzf \
+          --read0 --print0 --scheme=history --bind=ctrl-r:toggle-sort \
+          --height=50% --layout=default --border=rounded \
+          --border-label="$label" --border-label-pos=3 \
+          --padding=0,1 --highlight-line --expect=tab \
+          --query="$(commandline)" | begin
+            # With --expect, Enter produces an empty key record before the selection.
+            if read -lz key; and read -lz selected
+              commandline --replace -- "$selected"
+              if test -z "$key"
+                commandline -f execute
+                return
+              end
+            end
+          end
+        commandline -f repaint
       '';
 
       shellAliases = {

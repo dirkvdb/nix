@@ -92,8 +92,6 @@ in
       };
     };
 
-    # Atuin times out on NFS mounts
-    programs.atuin.enable = lib.mkForce false;
     programs.fish.shellAliases.buildnode = "srun --ntasks-per-node=64 --pty bash -l";
 
     # Compute nodes (and nix-rootless) may export an XDG_RUNTIME_DIR such as
