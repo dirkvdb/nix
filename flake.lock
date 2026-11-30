@@ -573,11 +573,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796022324,
-        "narHash": "sha256-2k9jEyQ9/c5ROidovZXDREES/x/yCDthie1HOWHA8mc=",
+        "lastModified": 1796023183,
+        "narHash": "sha256-ztHGYLB6srW8YYeEIFwNIkO5GxJb9gZnSoTh1c2t6d4=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d392c0d447168b6b1fc60a5e5bf7d79f41871665",
+        "rev": "e9bd83900ed60d13f70c85a69de5d7e39d2fe2bd",
         "type": "github"
       },
       "original": {
@@ -599,11 +599,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796022564,
-        "narHash": "sha256-59SU77377DicQo+jbfLaiIqVVCysFHgpH0cuR7t0+VY=",
+        "lastModified": 1796023439,
+        "narHash": "sha256-q8nA1OiUfEVNTY72br1uALs6dbzNsWlZqntOgf98cfI=",
         "ref": "main",
-        "rev": "7d1890897395d33fce992604ebc1329a792027f6",
-        "revCount": 128,
+        "rev": "adbb4164bc5ad3605dad797682fb464d4af7ac29",
+        "revCount": 129,
         "type": "git",
         "url": "https://github.com/dirkvdb/map.git"
       },
@@ -693,11 +693,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795952626,
-        "narHash": "sha256-OWdmQ/qRxmV4mm77AD/uJapJo11rqtjVoB0IZKKG21U=",
+        "lastModified": 1796022594,
+        "narHash": "sha256-Qe8pt4CGwko+PM9q69RPUXo2SzxUH7IRA0hUMj6rzn4=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "c0407c1190fdae51c48d00ee363f04966700007d",
+        "rev": "dc814325a5da6712f1eaa5f99cfa5f9ce4aa3cb5",
         "type": "github"
       },
       "original": {
