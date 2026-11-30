@@ -39,7 +39,16 @@ in
   config = lib.mkIf (cfg.enable && !isHeadless) (mkUserHome {
     programs.obsidian = {
       enable = true;
-      package = pkgs.obsidian;
+      # nixpkgs#594743: Obsidian 1.15.1 crashes opening a vault on Electron 44.11.5 and 45.
+      package =
+        if pkgs.stdenv.hostPlatform.isLinux then
+          # nixpkgs#595024 replaces the generic electron argument with electron_43.
+          assert lib.assertMsg
+            (pkgs.obsidian.version == "1.15.1" && (lib.functionArgs pkgs.obsidian.override) ? electron)
+            "The upstream Obsidian package changed. Re-test pkgs.obsidian and remove the local Electron 43 workaround if vaults open without crashing (nixpkgs#594743).";
+          pkgs.obsidian.override { electron = pkgs.electron_43; }
+        else
+          pkgs.obsidian;
       defaultSettings = {
         app = {
           settingsPopoutWindow = false;
