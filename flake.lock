@@ -573,11 +573,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796000641,
-        "narHash": "sha256-R0E+07hyoXfifkGtHAfhS6ymJ1oE5qXGwwZ8LCE42tw=",
+        "lastModified": 1796022324,
+        "narHash": "sha256-2k9jEyQ9/c5ROidovZXDREES/x/yCDthie1HOWHA8mc=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "541bbe7336b8a40a5ed2908887fc18d983015441",
+        "rev": "d392c0d447168b6b1fc60a5e5bf7d79f41871665",
         "type": "github"
       },
       "original": {
@@ -599,11 +599,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1795949952,
-        "narHash": "sha256-wShY9MQt/B/0/uef6BQXozIY84iA1pfGJeS7Q76Uhwc=",
+        "lastModified": 1796022564,
+        "narHash": "sha256-59SU77377DicQo+jbfLaiIqVVCysFHgpH0cuR7t0+VY=",
         "ref": "main",
-        "rev": "6e49962b912c09fb14406bf36aea4a62b44d0d4f",
-        "revCount": 121,
+        "rev": "7d1890897395d33fce992604ebc1329a792027f6",
+        "revCount": 128,
         "type": "git",
         "url": "https://github.com/dirkvdb/map.git"
       },
@@ -1014,11 +1014,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1795850613,
-        "narHash": "sha256-2z77vz3UxiGXcJuMlGNhcwggZWrG4n+85gCT0WOQxhM=",
+        "lastModified": 1795973435,
+        "narHash": "sha256-ah5LNfqbc86dnfSXgsS2RzkIsRAL9wsLPCpGgcWL4Ss=",
         "owner": "VITO-RMA",
         "repo": "nix-pkgs",
-        "rev": "c4ad03c8c9c4d86ad34ae4a4b7ade9f7dc0f77be",
+        "rev": "1073b17ac14c49a5d62d8c7dd755a0ad8ad400dd",
         "type": "github"
       },
       "original": {
