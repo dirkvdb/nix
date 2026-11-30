@@ -77,9 +77,9 @@ in
       system.dev = {
         enable = true;
         llmClis.enable = false;
-        # nix-rootless can't chmod while unpacking, so source builds fail.
+        # Avoid uncached package builds that hit permission errors on the cluster.
         uncachedPackages.enable = false;
-        # devenv 2.x embeds Nix and can't see the rewritten nix-rootless store.
+        # The standalone CLI embeds Nix. Use hosts/hpc/devenv.sh instead.
         devenv.enable = false;
       };
 
@@ -92,7 +92,10 @@ in
       };
     };
 
-    programs.fish.shellAliases.buildnode = "srun --ntasks-per-node=64 --pty bash -l";
+    programs.fish.shellAliases = {
+      buildnode = "srun --ntasks-per-node=64 --pty bash -l";
+      devup = ''sh "$HOME/nix/hosts/hpc/devenv.sh"'';
+    };
 
     # Compute nodes (and nix-rootless) may export an XDG_RUNTIME_DIR such as
     # /run/user/<uid> that does not exist or is not writable, which breaks
