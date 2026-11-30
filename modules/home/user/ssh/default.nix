@@ -85,7 +85,7 @@ in
           ForwardAgent = true;
         };
         # SSH matches Host patterns against the requested alias, not HostName.
-        "*cluster*" = lib.mkIf vpnjumphostEnabled {
+        "*cluster* *.vito.be *.vito.local" = lib.mkIf vpnjumphostEnabled {
           ProxyCommand = "nc -x 127.0.0.1:1080 -X 5 %h %p";
         };
       };
