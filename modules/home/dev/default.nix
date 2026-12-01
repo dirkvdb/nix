@@ -59,8 +59,13 @@ in
 
     # Devenv divides available cores by max-jobs by default. Give each build
     # the full CPU budget without running several full-width builds at once.
+    # DEVENV_CORES must be set too: devenv 2.4 derives its default cores from
+    # its *default* max-jobs (nproc/4), ignoring DEVENV_MAX_JOBS, which caps
+    # builds at -j4 on a 20-core machine. 0 means "don't override", so Nix's
+    # own `cores = 0` (all cores) applies.
     home.sessionVariables = lib.mkIf cfg.devenv.enable {
       DEVENV_MAX_JOBS = "1";
+      DEVENV_CORES = "0";
     };
 
     programs.devenv = {
