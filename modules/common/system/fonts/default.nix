@@ -29,7 +29,7 @@ in
         nerd-fonts.fira-mono
         nerd-fonts.caskaydia-mono
         nerd-fonts.roboto-mono
-        iosevka
+        iosevka-bin
         inter-nerdfont
         cascadia-code
         fira-sans
