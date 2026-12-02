@@ -191,7 +191,7 @@ in
           package = pkgs.zed-editor;
           localModels = true;
         };
-        zellij.enable = false;
+
         sops = {
           enable = true;
           ageKeyFile = {

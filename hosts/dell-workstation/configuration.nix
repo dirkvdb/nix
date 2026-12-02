@@ -391,7 +391,7 @@
           enable = true;
           useLatestUpstream = true;
         };
-        zellij.enable = true;
+
       };
     };
 
