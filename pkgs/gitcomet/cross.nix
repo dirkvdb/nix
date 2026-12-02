@@ -35,12 +35,16 @@ let
     inherit rustPlatform;
   };
 in
-(crossPkgs.callPackage ./default.nix { inherit gitcomet rustPlatform; }).overrideAttrs (old: {
-  # GPUI's include-flate proc macro links native zstd, not the ARM library.
-  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ nativePkgs.zstd ];
-  env = (old.env or { }) // {
-    PKG_CONFIG_x86_64_unknown_linux_gnu = "${nativePkgs.pkg-config}/bin/pkg-config";
-    PKG_CONFIG_PATH_x86_64_unknown_linux_gnu = "${nativePkgs.zstd.dev}/lib/pkgconfig";
-    PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu = "${nativePkgs.zstd.dev}/lib/pkgconfig";
-  };
-})
+(crossPkgs.callPackage ./default.nix {
+  inherit gitcomet rustPlatform;
+  inherit (armPkgs) aws-lc;
+}).overrideAttrs
+  (old: {
+    # GPUI's include-flate proc macro links native zstd, not the ARM library.
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ nativePkgs.zstd ];
+    env = (old.env or { }) // {
+      PKG_CONFIG_x86_64_unknown_linux_gnu = "${nativePkgs.pkg-config}/bin/pkg-config";
+      PKG_CONFIG_PATH_x86_64_unknown_linux_gnu = "${nativePkgs.zstd.dev}/lib/pkgconfig";
+      PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu = "${nativePkgs.zstd.dev}/lib/pkgconfig";
+    };
+  })

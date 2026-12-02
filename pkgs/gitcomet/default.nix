@@ -4,22 +4,24 @@
   gitcomet,
   fetchFromGitHub,
   rustPlatform,
+  aws-lc,
 }:
 gitcomet.overrideAttrs (
-  finalAttrs: _:
+  finalAttrs: oldAttrs:
   {
-    version = "0.3.5";
+    version = "0.3.6";
     src = fetchFromGitHub {
       owner = "Auto-Explore";
       repo = "GitComet";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-3vIrMChrGuYnHH3qb6wy2DN1OdTAI7b5n4Dv+7iqs7Y=";
+      hash = "sha256-5NHVjT+Lew/3UdgxH1Mfq3+68fi0zY0M0dWQ/qg5Tlg=";
     };
+    buildInputs = oldAttrs.buildInputs ++ [ aws-lc ];
     doCheck = false;
     cargoDeps = rustPlatform.fetchCargoVendor {
       inherit (finalAttrs) src;
       name = "gitcomet-${finalAttrs.version}";
-      hash = "sha256-voheMv1RZFjEzkrnLDVWhz2Me+5JovB0Bi/lxp08pWE=";
+      hash = "sha256-fC6i5D3TIpkW54VTqYLkwlucsSnehVaks1P5HvR98Fo=";
     };
   }
   // lib.optionalAttrs (stdenv.buildPlatform != stdenv.hostPlatform) {
