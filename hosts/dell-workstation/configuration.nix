@@ -321,6 +321,7 @@
         noctalia = {
           enable = true;
           fingerprint.enable = true;
+          idle.suspendOnBattery = true;
         };
       };
 

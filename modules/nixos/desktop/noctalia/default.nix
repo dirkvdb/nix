@@ -63,6 +63,13 @@ let
       };
   });
 
+  suspendOnBattery = pkgs.writeShellScript "noctalia-idle-suspend-on-battery" ''
+    if [ "$(${lib.getExe' pkgs.systemd "busctl"} --system get-property \
+      org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery)" = 'b true' ]; then
+      exec ${lib.getExe noctaliaPackage} msg session lock-and-suspend
+    fi
+  '';
+
   # See https://docs.noctalia.dev/v5/getting-started/nixos/ for the schema.
   noctaliaSettings = {
     storage = {
@@ -178,9 +185,12 @@ let
         timeout = 3600.0;
       };
       behavior."lock-and-suspend" = {
-        action = "lock_and_suspend";
-        enabled = false;
+        action = if cfg.idle.suspendOnBattery then "command" else "lock_and_suspend";
+        enabled = cfg.idle.suspendOnBattery;
         timeout = 900.0;
+      }
+      // lib.optionalAttrs cfg.idle.suspendOnBattery {
+        command = "${suspendOnBattery}";
       };
       behavior."screen-off" = {
         action = "screen_off";
@@ -502,6 +512,8 @@ in
 
   options.local.desktop.noctalia = {
     enable = lib.mkEnableOption "Noctalia v5 (beta) desktop shell";
+
+    idle.suspendOnBattery = lib.mkEnableOption "locking and suspending after 15 minutes of idle time, only on battery";
 
     fingerprint.enable = lib.mkEnableOption ''
       fingerprint unlock on the Noctalia lock screen. Noctalia talks to fprintd
