@@ -14,7 +14,7 @@ let
   inherit (config.local) theme;
   mkUserHome = mkHome user.name;
   isHeadless = config.local.headless;
-  zedEditorPinned = pkgs.callPackage ../../../../pkgs/zed-editor { };
+  zedEditorPinned = pkgs.zed-editor-pinned;
   zedPinnedVersion = zedEditorPinned.version;
 
 in

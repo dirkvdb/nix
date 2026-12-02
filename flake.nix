@@ -142,14 +142,14 @@
     }@inputs:
     let
 
-      gitcometRustPlatform =
-        system:
+      rustPlatformFor =
+        system: version:
         let
           pkgs = import nixpkgs {
             inherit system;
             overlays = [ inputs.rust-overlay.overlays.default ];
           };
-          rustToolchain = pkgs.rust-bin.stable."1.100.0".default;
+          rustToolchain = pkgs.rust-bin.stable.${version}.default;
         in
         pkgs.makeRustPlatform {
           cargo = rustToolchain;
@@ -181,12 +181,15 @@
         };
         gitcomet =
           let
-            rustPlatform = gitcometRustPlatform prev.stdenv.hostPlatform.system;
+            rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
           in
           prev.callPackage ./pkgs/gitcomet {
             inherit rustPlatform;
             gitcomet = prev.gitcomet.override { inherit rustPlatform; };
           };
+        zed-editor-pinned = prev.callPackage ./pkgs/zed-editor {
+          rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
+        };
         flea-unwrapped = prev.callPackage ./pkgs/flea {
           localsend-cli = final.localsend-cli;
           inherit (prev) rustPlatform;

@@ -1,9 +1,19 @@
-{ nixpkgs }:
+{ nixpkgs, rust-overlay }:
 let
-  nativePkgs = import nixpkgs { system = "x86_64-linux"; };
+  nativePkgs = import nixpkgs {
+    system = "x86_64-linux";
+    overlays = [ rust-overlay.overlays.default ];
+  };
   armPkgs = import nixpkgs { system = "aarch64-linux"; };
   crossPkgs = nativePkgs.pkgsCross.aarch64-multiplatform;
   buildPkgs = crossPkgs.buildPackages;
+  rustToolchain = nativePkgs.rust-bin.stable."1.100.0".default.override {
+    targets = [ "aarch64-unknown-linux-gnu" ];
+  };
+  rustPlatform = crossPkgs.makeRustPlatform {
+    cargo = rustToolchain;
+    rustc = rustToolchain;
+  };
 
   # Reuse cached native ARM libraries instead of cross-building WebRTC and its
   # dependency tree. Only Zed and its build scripts need to be compiled here.
@@ -45,7 +55,7 @@ let
   };
 in
 (crossPkgs.callPackage ./default.nix {
-  inherit zed-editor;
+  inherit zed-editor rustPlatform;
 }).overrideAttrs
   (old: {
     nativeBuildInputs = old.nativeBuildInputs ++ [ nativePkgs.zstd ];
