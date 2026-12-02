@@ -309,6 +309,7 @@
     };
 
     environment.systemPackages = with pkgs; [
+      all-smi
       appimage-run
       freecad
       gliff

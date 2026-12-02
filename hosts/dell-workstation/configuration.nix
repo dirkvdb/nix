@@ -397,6 +397,7 @@
 
     environment.systemPackages = with pkgs; [
       intel-gpu-tools # intel_gpu_top and related tools
+      all-smi
       appimage-run
       gliff
       make-slack-great-again

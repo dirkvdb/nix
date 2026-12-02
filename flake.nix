@@ -173,6 +173,7 @@
         omasend = prev.callPackage ./pkgs/omasend { };
         localsend-cli = prev.callPackage ./pkgs/localsend-cli { };
         lazybw = prev.callPackage ./pkgs/lazybw { };
+        all-smi = prev.callPackage ./pkgs/all-smi { };
         gliff = prev.callPackage ./pkgs/gliff { };
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
         solidcraft = import ./pkgs/solidcraft {
@@ -311,18 +312,34 @@
     {
       overlays.default = overlay;
 
-      packages.x86_64-linux =
-        nixpkgs.lib.mapAttrs' (
-          name: package: nixpkgs.lib.nameValuePair "${name}-aarch64" package
-        ) macbookArmApps.packages
-        // {
-          aarch64-apps = macbookArmApps.bundle;
-          solidcraft =
-            (import nixpkgs {
-              system = "x86_64-linux";
-              overlays = [ overlay ];
-            }).solidcraft;
-        };
+      packages =
+        nixpkgs.lib.genAttrs
+          [
+            "x86_64-linux"
+            "aarch64-linux"
+            "aarch64-darwin"
+          ]
+          (
+            system:
+            let
+              pkgs = import nixpkgs {
+                inherit system;
+                overlays = [ overlay ];
+              };
+            in
+            {
+              inherit (pkgs) all-smi;
+            }
+            // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") (
+              nixpkgs.lib.mapAttrs' (
+                name: package: nixpkgs.lib.nameValuePair "${name}-aarch64" package
+              ) macbookArmApps.packages
+              // {
+                aarch64-apps = macbookArmApps.bundle;
+                inherit (pkgs) solidcraft;
+              }
+            )
+          );
 
       nixosConfigurations = {
         mini = mkNixos {
