@@ -64,6 +64,10 @@ let
       "nh darwin switch ~/nix${nhHostArg}${cachePush}"
     else
       "nh os switch -j2 ~/nix${nhHostArg} && nixcfg-reload${cachePush}";
+  pullConfig = "git -C ~/nix pull -r --autostash";
+  switchPackage = pkgs.writeShellScriptBin "nixcfg-switch" ''
+    ${pullConfig} && ${switchCommand}
+  '';
   resetFlakeLock = "git -C ~/nix restore --source=HEAD --staged --worktree -- flake.lock";
   updateCommand = ''
     set -euo pipefail
@@ -90,7 +94,7 @@ let
     done
 
     ${resetFlakeLock}
-    ${lib.optionalString (isStandalone || !pkgs.stdenv.hostPlatform.isDarwin) "git -C ~/nix pull -r --autostash"}
+    ${lib.optionalString (isStandalone || !pkgs.stdenv.hostPlatform.isDarwin) pullConfig}
     if [ "$commit" = true ]; then
       nix flake update --flake ~/nix --commit-lock-file
     fi
@@ -100,7 +104,7 @@ let
           if [ "$action" = build ]; then
             nix run home-manager/release-26.05 -- build --flake ~/nix#${configName}
           else
-            nixcfg-switch
+            ${switchCommand}
           fi
         ''
       else
@@ -680,7 +684,7 @@ in
   config = lib.mkMerge [
     (mkHome user.name {
       home.packages = [
-        (pkgs.writeShellScriptBin "nixcfg-switch" switchCommand)
+        switchPackage
         updatePackage
       ]
       ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && !isStandalone) linuxScripts;
