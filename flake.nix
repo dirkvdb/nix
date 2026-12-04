@@ -66,11 +66,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    darwin.url = "github:nix-darwin/nix-darwin/master";
+    darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
-      # inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     zen-browser = {
