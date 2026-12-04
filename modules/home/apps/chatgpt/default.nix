@@ -4,6 +4,7 @@
   pkgs,
   mkHome,
   llmAgentsPkgs,
+  unstablePkgs,
   inputs,
   ...
 }:
@@ -27,7 +28,7 @@ let
     servers = config.setdefault("mcp_servers", tomlkit.table())
     server = servers.setdefault("solidcraft", tomlkit.table())
     server.update({
-        "command": "${pkgs.solidcraft}/bin/solidcraft-cli",
+        "command": "${unstablePkgs.solidcraft}/bin/solidcraft-cli",
         "args": ["mcp"],
         "enabled": True,
         "tool_timeout_sec": 330,

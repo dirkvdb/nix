@@ -167,13 +167,6 @@ in
     }
   );
 
-  solidcraft = import ../solidcraft {
-    pkgs = crossPkgs;
-    rustPlatform = unstableRustPlatform;
-    # Reuse cached native ARM libraries instead of cross-building them.
-    targetPkgs = armPkgs;
-  };
-
   flea-unwrapped =
     (crossPkgs.callPackage ../flea/default.nix {
       rustPlatform = unstableRustPlatform;

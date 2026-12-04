@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  pkgs,
+  unstablePkgs,
   ...
 }:
 
@@ -24,7 +24,7 @@ in
     programs.mcp = {
       enable = true;
       servers.solidcraft = lib.mkIf config.local.apps.mcp.solidcraft.enable {
-        command = "${pkgs.solidcraft}/bin/solidcraft-cli";
+        command = "${unstablePkgs.solidcraft}/bin/solidcraft-cli";
         args = [ "mcp" ];
       };
       servers.jira = lib.mkIf jiraEnabled {

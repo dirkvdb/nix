@@ -1,7 +1,7 @@
 {
   lib,
   config,
-  pkgs,
+  unstablePkgs,
   ...
 }:
 let
@@ -11,7 +11,7 @@ in
   options.local.apps.solidcraft.enable = lib.mkEnableOption "Solidcraft CAD application";
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ pkgs.solidcraft ];
+    environment.systemPackages = [ unstablePkgs.solidcraft ];
     local.apps.mcp.solidcraft.enable = lib.mkDefault true;
   };
 }

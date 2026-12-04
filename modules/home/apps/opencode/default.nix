@@ -5,6 +5,7 @@
   options,
   mkHome,
   llmAgentsPkgs,
+  unstablePkgs,
   ...
 }:
 let
@@ -36,7 +37,7 @@ let
     solidcraft = {
       type = "local";
       command = [
-        "${pkgs.solidcraft}/bin/solidcraft-cli"
+        "${unstablePkgs.solidcraft}/bin/solidcraft-cli"
         "mcp"
       ];
       enabled = true;
@@ -119,7 +120,9 @@ in
         home.packages = [
           pkgs.uv
         ]
-        ++ lib.optional (!config.local.headless && pkgs.stdenv.hostPlatform.isLinux) llmAgentsPkgs.opencode2-desktop;
+        ++ lib.optional (
+          !config.local.headless && pkgs.stdenv.hostPlatform.isLinux
+        ) llmAgentsPkgs.opencode2-desktop;
       })
     ]
   );

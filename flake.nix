@@ -157,6 +157,7 @@
         };
 
       llmAgentsPkgs = system: inputs.llm-agents.packages.${system};
+      unstablePkgsFor = system: inputs.nixpkgs-unstable.legacyPackages.${system};
       macbookArmApps = import ./pkgs/macbook-arm { inherit inputs; };
 
       # Custom packages overlay
@@ -176,10 +177,6 @@
         all-smi = prev.callPackage ./pkgs/all-smi { };
         gliff = prev.callPackage ./pkgs/gliff { };
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
-        solidcraft = import ./pkgs/solidcraft {
-          pkgs = prev;
-          inherit (prev) rustPlatform;
-        };
         gitcomet =
           let
             rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
@@ -259,6 +256,7 @@
           specialArgs = {
             inherit inputs system self;
             llmAgentsPkgs = llmAgentsPkgs system;
+            unstablePkgs = unstablePkgsFor system;
             mkHome = userName: attrs: { home-manager.users.${userName} = attrs; };
           };
           modules = [
@@ -294,6 +292,7 @@
           specialArgs = {
             inherit inputs system;
             llmAgentsPkgs = llmAgentsPkgs system;
+            unstablePkgs = unstablePkgsFor system;
             mkHome = userName: attrs: { home-manager.users.${userName} = attrs; };
           };
           modules = [
@@ -336,7 +335,6 @@
               ) macbookArmApps.packages
               // {
                 aarch64-apps = macbookArmApps.bundle;
-                inherit (pkgs) solidcraft;
               }
             )
           );
