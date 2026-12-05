@@ -95,7 +95,7 @@ in
     services.bazarr = {
       enable = true;
       group = "media";
-      listenPort = 6787;
+      settings.general.port = 6787;
     };
     users.users.bazarr.extraGroups = [ "media" ];
 
@@ -286,7 +286,7 @@ in
       vpn = {
         enable = true;
         wgConfFile = config.sops.secrets."vpn/nordvpn-be.conf".path;
-        accessibleFrom = [ "192.168.1.0/24" ];
+        allowedIngress = [ "192.168.1.0/24" ];
       };
 
       mediaDir = "/nas/media";
