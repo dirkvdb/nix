@@ -1,0 +1,112 @@
+--- a/src/unix/glegl.cpp
++++ b/src/unix/glegl.cpp
+@@ -45,6 +45,7 @@
+ // by encoding the corresponding boolean value via the presence of "this"
+ // pointer in the given hash set.
+ #include "wx/hashset.h"
++#include "wx/hashmap.h"
+ 
+ namespace
+ {
+@@ -55,6 +56,30 @@
+ // And use it to remember which objects already called eglSwapInterval().
+ wxGLCanvasSet gs_alreadySetSwapInterval;
+ 
++#ifdef GDK_WINDOWING_WAYLAND
++// Same trick for the buffer scale currently pending/applied on the canvas
++// Wayland surface, which we can't store in a member either.
++WX_DECLARE_HASH_MAP(wxGLCanvasEGL*, int, wxPointerHash, wxPointerEqual,
++                    wxGLCanvasScaleMap);
++wxGLCanvasScaleMap gs_wlBufferScale;
++
++void wxSetWLBufferScale(wxGLCanvasEGL* win, wl_surface* surface, int scale)
++{
++    wxGLCanvasScaleMap::iterator it = gs_wlBufferScale.find(win);
++    if ( it == gs_wlBufferScale.end() || it->second != scale )
++    {
++        wl_surface_set_buffer_scale(surface, scale);
++        gs_wlBufferScale[win] = scale;
++    }
++}
++
++int wxGetWLBufferScale(wxGLCanvasEGL* win)
++{
++    wxGLCanvasScaleMap::iterator it = gs_wlBufferScale.find(win);
++    return it == gs_wlBufferScale.end() ? 1 : it->second;
++}
++#endif // GDK_WINDOWING_WAYLAND
++
+ // EGL version initialized by InitConfig().
+ EGLint gs_eglMajor = 0;
+ EGLint gs_eglMinor = 0;
+@@ -490,7 +515,9 @@
+ 
+     wxEGLUpdatePosition(win);
+ 
+-    wl_surface_set_buffer_scale(win->m_wlSurface, scale);
++    // Note that the buffer scale is not set here, but in SwapBuffers(), as it
++    // must match the size of the buffer being presented, which may still use
++    // the old scale (backport of the upstream wxWidgets fix).
+ }
+ 
+ extern "C"
+@@ -668,7 +695,7 @@
+         m_wlRegion = wl_compositor_create_region(m_wlCompositor);
+         wl_surface_set_input_region(m_wlSurface, m_wlRegion);
+         int scale = gdk_window_get_scale_factor(window);
+-        wl_surface_set_buffer_scale(m_wlSurface, scale);
++        wxSetWLBufferScale(this, m_wlSurface, scale);
+         m_wlEGLWindow = wl_egl_window_create(m_wlSurface, w * scale,
+                                              h * scale);
+         m_surface = CallCreatePlatformWindowSurface(m_wlEGLWindow);
+@@ -720,6 +747,9 @@
+ #endif
+ 
+     gs_alreadySetSwapInterval.erase(this);
++#ifdef GDK_WINDOWING_WAYLAND
++    gs_wlBufferScale.erase(this);
++#endif
+ }
+ 
+ wxELF_VERSION_COMPAT("_ZN13wxGLCanvasEGL23CreateWaylandSubsurfaceEv", "3.2.3")
+@@ -983,6 +1013,40 @@
+             wxLogTrace(TRACE_EGL, "Window %p is not not ready to draw yet", this);
+             return false;
+         }
++
++        // The buffer scale must correspond to the buffer presented by
++        // eglSwapBuffers(), but EGL may still use a back buffer allocated
++        // before the last scale change, so check its actual size.
++        int scale = gtk_widget_get_scale_factor(m_widget);
++
++        EGLint width, height;
++        if ( eglQuerySurface(m_display, m_surface, EGL_WIDTH, &width) &&
++             eglQuerySurface(m_display, m_surface, EGL_HEIGHT, &height) &&
++             (width != m_width * scale || height != m_height * scale) )
++        {
++            // This buffer was allocated before the last geometry change, so
++            // keep using the previous scale for it, if possible, but fall back
++            // to 1, which is always valid, if the buffer size is not divisible
++            // by it, as this would result in a fatal protocol error.
++            const int prevScale = wxGetWLBufferScale(this);
++            scale = width % prevScale || height % prevScale ? 1 : prevScale;
++        }
++
++        wxSetWLBufferScale(this, m_wlSurface, scale);
++
++        wxLogTrace(TRACE_EGL, "Swapping buffers for window %p", this);
++
++        const bool swapped = eglSwapBuffers(m_display, m_surface);
++        if ( swapped )
++        {
++            // The next back buffer will normally be allocated using the
++            // current scale, so use it for it by default. This is just pending
++            // state for the next commit, and the code above will still correct
++            // it before presenting the next buffer if necessary.
++            wxSetWLBufferScale(this, m_wlSurface,
++                               gtk_widget_get_scale_factor(m_widget));
++        }
++        return swapped;
+     }
+ #endif // GDK_WINDOWING_WAYLAND
+ 
