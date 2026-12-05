@@ -612,11 +612,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795594925,
-        "narHash": "sha256-RmqtJ20cdvlFHfwx6FjYs+CiEIbb9VjvqxC75Sqkjp8=",
+        "lastModified": 1796496523,
+        "narHash": "sha256-XgwoGsy/ZLlXxg9wX8YNTjsZGorqwxRXHZ5PRkycKUA=",
         "owner": "noamsto",
         "repo": "nix-amd-ai",
-        "rev": "863b48833e3637d183fd87c9aaa3f9a5d5c45782",
+        "rev": "b429be5747dae02c1776fac72107943d8678eb37",
         "type": "github"
       },
       "original": {
@@ -1329,11 +1329,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796486817,
-        "narHash": "sha256-fVqHcw7rMLIglR+iYsJ0liGseeZ6bawb7NZkd7e6DWo=",
+        "lastModified": 1796499541,
+        "narHash": "sha256-UVNC06hBMbUZxWCVNHEuYRza+Mofu5I4BCJgofUrdKk=",
         "owner": "zackb",
         "repo": "tether",
-        "rev": "bd09d09f561ba7c145f997548553e59450decc31",
+        "rev": "dad8aca3e574acfefc14af7fee14685de014b4f7",
         "type": "github"
       },
       "original": {
