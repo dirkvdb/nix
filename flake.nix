@@ -114,11 +114,6 @@
       # inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hyprexpose = {
-      url = "github:ThiagoAVicente/hyprexpose";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     silent-sddm = {
       url = "github:uiriansan/SilentSDDM";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -209,8 +204,6 @@
         tabulite = inputs.tabulite.packages.${prev.stdenv.hostPlatform.system}.default;
         topq = inputs.topq.packages.${prev.stdenv.hostPlatform.system}.default;
         tether = inputs.tether.packages.${prev.stdenv.hostPlatform.system}.tether;
-
-        hyprexpose = inputs.hyprexpose.packages.${prev.stdenv.hostPlatform.system}.default;
 
         # Pin Sublime Merge to Build 2136
         sublime-merge = prev.callPackage (import

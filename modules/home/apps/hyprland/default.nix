@@ -11,6 +11,7 @@ let
   inherit (config.local) theme;
   inherit (config.lib.stylix) colors;
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
+
   isDesktop = config.local.desktop.enable;
   isHyprlandEnabled = config.local.desktop.hyprland.enable or false;
   isWaybarEnabled = config.local.desktop.waybar.enable or false;
@@ -49,16 +50,20 @@ let
   ];
 in
 {
-  imports = [
-    ./bindings.nix
-    ./hyprexpose.nix
-  ];
+  imports = [ ./bindings.nix ];
 
   config = lib.mkIf (isLinux && isDesktop && isHyprlandEnabled) (mkUserHome {
     stylix.targets.hyprland.enable = false;
 
     xdg.configFile."hypr/settings.lua".source = ./settings.lua;
     xdg.configFile."hypr/bindings.lua".source = ./bindings.lua;
+    xdg.configFile."hypr/workspace-overview.lua".text = ''
+      return function()
+        if hl.plugin.overview then
+          hl.plugin.overview.toggle()
+        end
+      end
+    '';
 
     xdg.configFile."hypr/hyprland.lua".force = true;
 
@@ -118,6 +123,7 @@ in
       enable = true;
 
       portalPackage = pkgs.xdg-desktop-portal-hyprland;
+      plugins = [ pkgs.hyprlandPlugins.hyprspace ];
 
       extraConfig = ''
         require("settings")
@@ -167,6 +173,7 @@ in
 
         # Theme-dependent config (border colors)
         config = {
+
           general.col = {
             active_border = activeBorderColor;
             inactive_border = inactiveBorderColor;

@@ -163,20 +163,4 @@ in
         };
       });
 
-  hyprexpose = crossPkgs.callPackage "${inputs.hyprexpose}/default.nix" {
-    inherit rustPlatform;
-    inherit (armPkgs)
-      wayland
-      wayland-protocols
-      cairo
-      pango
-      glib
-      libxkbcommon
-      fontconfig
-      ;
-    inherit (buildPkgs) pkg-config wayland-scanner;
-    # The cross buildPackages variant wraps the scanner in QEMU and pulls in
-    # cross-built GLib/Python. Rust uses pregenerated bindings and native tools.
-    inherit (nativePkgs) gobject-introspection;
-  };
 }

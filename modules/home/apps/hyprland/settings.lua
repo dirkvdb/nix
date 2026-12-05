@@ -148,9 +148,7 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.gesture({
     fingers = 3,
     direction = "up",
-    action = function()
-        os.execute("pkill -SIGUSR1 -x hyprexpose")
-    end
+    action = require("workspace-overview"),
 })
 
 
