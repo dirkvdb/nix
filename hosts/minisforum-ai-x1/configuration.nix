@@ -151,7 +151,7 @@
         nixcfg-update.enable = true;
         hyprmoncfg.enable = true;
         nordvpn = {
-          enable = false;
+          enable = true;
           localDns = true;
         };
         ssh = {
