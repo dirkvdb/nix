@@ -57,13 +57,21 @@ in
 
     xdg.configFile."hypr/settings.lua".source = ./settings.lua;
     xdg.configFile."hypr/bindings.lua".source = ./bindings.lua;
-    xdg.configFile."hypr/workspace-overview.lua".text = ''
-      return function()
-        if hl.plugin.overview then
-          hl.plugin.overview.toggle()
-        end
-      end
-    '';
+    xdg.configFile."hypr/workspace-overview.lua".text =
+      if isNoctaliaEnabled then
+        ''
+          return function()
+            hl.exec_cmd("noctalia msg panel-toggle omerfuyar/overview:center")
+          end
+        ''
+      else
+        ''
+          return function()
+            if hl.plugin.overview then
+              hl.plugin.overview.toggle()
+            end
+          end
+        '';
 
     xdg.configFile."hypr/hyprland.lua".force = true;
 
@@ -123,7 +131,7 @@ in
       enable = true;
 
       portalPackage = pkgs.xdg-desktop-portal-hyprland;
-      plugins = [ pkgs.hyprlandPlugins.hyprspace ];
+      plugins = lib.optional (!isNoctaliaEnabled) pkgs.hyprlandPlugins.hyprspace;
 
       extraConfig = ''
         require("settings")

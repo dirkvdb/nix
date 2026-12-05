@@ -81,11 +81,15 @@ let
       sync_all_monitors = true;
     };
 
-    plugin_settings = lib.optionalAttrs devUtilsEnabled {
-      "felipeartur/ai-usagebar" = {
-        panel_open_near_click = true;
+    plugin_settings =
+      lib.optionalAttrs isHyprlandEnabled {
+        "omerfuyar/overview".per_row = 3;
+      }
+      // lib.optionalAttrs devUtilsEnabled {
+        "felipeartur/ai-usagebar" = {
+          panel_open_near_click = true;
+        };
       };
-    };
 
     bar.default = {
       font_family = config.stylix.fonts.sansSerif.name;
@@ -216,6 +220,7 @@ let
     plugins.enabled = [
       "liamwh/emoji-picker"
     ]
+    ++ lib.optional isHyprlandEnabled "omerfuyar/overview"
     ++ lib.optionals voxtypeEnabled [ "gabedunn/voxtype" ]
     ++ lib.optionals devUtilsEnabled [ "felipeartur/ai-usagebar" ]
     ++ lib.optionals tailscaleEnabled [ "rylos/tailnet" ];
@@ -257,6 +262,7 @@ let
       animation.speed = 3.0;
       app_icon_color = "on_surface";
       clipboard_history_max_entries = 5000;
+
       launcher.dmenu.entry.ssh = {
         command = "awk '/^Host /{print $2}' ~/.ssh/config"; # one candidate per stdout line
         exec = "${lib.getExe pkgs.ghostty} -e ssh {selection}"; # {selection} = the chosen line; run detached

@@ -86,4 +86,4 @@ hl.bind(mod .. " + ALT + 2", hl.dsp.exec_cmd("nixcfg-cmd-screenshot output"), { 
 hl.bind(mod .. " + ALT + 5", hl.dsp.exec_cmd("nixcfg-cmd-screenrecord"), { description = "Record screen region" })
 hl.bind(mod .. " + ALT + 6", hl.dsp.exec_cmd("pkill hyprpicker || hyprpicker -a"), { description = "Color picker" })
 ---- WORKSPACE OVERVIEW ----
-hl.bind(mod .. " + TAB", require("workspace-overview"), { description = "Workspace overview" })
+hl.bind(mod .. " + TAB", require("workspace-overview"), { description = "Overview" })
