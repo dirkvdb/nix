@@ -63,12 +63,6 @@ in
         ];
         description = "VPN plugins to install";
       };
-
-      homeVpn = lib.mkEnableOption ''
-        Home WireGuard VPN connection via NetworkManager.
-        Imports the vpn/home.conf sops secret into NetworkManager.
-        Not auto-connected at boot.
-      '';
     };
 
     enableIpv6 = lib.mkOption {
@@ -111,47 +105,6 @@ in
     # NetworkManager will start iwd automatically when wifi.backend = "iwd"
 
     networking.enableIPv6 = cfg.enableIpv6;
-
-    # Import home WireGuard config into NetworkManager so it
-    # appears in uis and can be toggled from the system tray.
-    sops.secrets = lib.mkIf cfg.vpn.homeVpn {
-      "vpn/home.conf" = { };
-    };
-
-    systemd.services.home-vpn-nm-import = lib.mkIf cfg.vpn.homeVpn {
-      description = "Import home WireGuard config into NetworkManager";
-      after = [
-        "NetworkManager.service"
-        "sops-nix.service"
-      ];
-      requires = [ "NetworkManager.service" ];
-      wantedBy = [ "multi-user.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
-      path = [ pkgs.networkmanager ];
-      script =
-        let
-          secretPath = config.sops.secrets."vpn/home.conf".path;
-        in
-        ''
-          # Remove stale profile and re-import from the current secret
-          nmcli connection delete "home" 2>/dev/null || true
-          nmcli connection import type wireguard file ${secretPath}
-          # Rename to a friendly name if needed
-          imported=$(basename "${secretPath}" .conf)
-          if [ "$imported" != "home" ]; then
-            nmcli connection modify "$imported" connection.id "home"
-          fi
-          # Don't auto-connect at boot — toggle from nm-ui instead
-          nmcli connection modify "home" connection.autoconnect no
-          nmcli connection down "home" 2>/dev/null || true
-        '';
-    };
-
-    # Required so that WireGuard traffic is not dropped by reverse-path filtering
-    networking.firewall.checkReversePath = lib.mkIf cfg.vpn.homeVpn "loose";
 
     environment.systemPackages = cfg.extraPackages;
     programs.nm-applet.enable = lib.mkDefault config.local.desktop.waybar.enable;

@@ -108,7 +108,6 @@ in
           hostname = "macbook-pro";
           networkmanager = {
             enable = true;
-            vpn.homeVpn = true;
             enableIpv6 = true;
             wifi.backend = "wpa_supplicant";
           };
