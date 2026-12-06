@@ -244,6 +244,10 @@ in
       };
     };
 
+    services.nginx.virtualHosts."sabnzbd.arr".extraConfig = ''
+      client_max_body_size 100M;
+    '';
+
     # nixflix's mkVirtualHost defaults `proxyWebsockets` to false, which
     # breaks the SignalR connection the *arr UIs use for live updates
     # ("Could not connect to SignalR, UI won't update" health check).
