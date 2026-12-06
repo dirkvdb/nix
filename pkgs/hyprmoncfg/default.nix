@@ -8,13 +8,13 @@
 
 (buildGoModule.override { go = go_1_26; }) (finalAttrs: {
   pname = "hyprmoncfg";
-  version = "1.30.2";
+  version = "1.30.3";
 
   src = fetchFromGitHub {
     owner = "crmne";
     repo = "hyprmoncfg";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-8t6G4mbMIEYrMJQ7u0oIIUPPXZwIad7FqJokDK4Ns7g=";
+    hash = "sha256-hLd92hed+s1bYHNxWMs0gChWBoLY8lupcZ4yh032jOQ=";
   };
 
   vendorHash = "sha256-cVxZEKzuApKuXeDSDb4eTSmmWtiH9K1Hp612lFgdSFU=";
