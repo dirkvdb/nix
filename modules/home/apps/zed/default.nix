@@ -71,26 +71,20 @@ in
       type = lib.types.listOf lib.types.attrs;
       default = [
         {
-          name = "gemma4-it-e2b-FLM";
-          display_name = "Gemma 4 IT e2b (FLM)";
-          max_tokens = 32768;
-        }
-        {
-          name = "gemma4-it-e4b-FLM";
-          display_name = "Gemma 4 IT e4b (FLM)";
-          max_tokens = 32768;
-        }
-        {
           name = "qwen3.6-moe-35b-a3b-FLM";
           display_name = "Qwen 3.6 MoE 35B-A3B NPU (FLM)";
-          max_tokens = 32768;
+          max_tokens = 65536;
         }
         {
-          name = "qwen3.8-mtp-27b-FLM";
-          display_name = "Qwen 3.8 MTP 27B NPU (FLM)";
-          max_tokens = 8192;
+          name = "Qwen3.8-Flash-Next-MTP";
+          display_name = "Qwen 3.8 Flash Next (MTP)";
+          max_tokens = 65536;
         }
-
+        {
+          name = "Qwen4-35B-A3B";
+          display_name = "Qwen 4 35B-A3B";
+          max_tokens = 65536;
+        }
       ];
       description = "Models to expose from the local lemonade server in Zed.";
     };
