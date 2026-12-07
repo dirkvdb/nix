@@ -152,14 +152,16 @@
       set -gx ARTIFACTORY_TOKEN (cat ${config.sops.secrets.artifactory_token.path} | string trim)
     '';
 
-    # Interactive MARVIN compute node; the inner ssh to login.marvin.vito.local
-    # is routed through the vpnjumphost SOCKS proxy by the *.vito.local block.
-    home-manager.users.dirk.programs.ssh.settings."marvin-cluster-16GB-8CPU" = {
-      User = "vdboerd";
-      ForwardAgent = true;
-      ProxyCommand = "ssh -q %r@login.marvin.vito.local setuptunnel --mem 16GB --cpus 8";
-      StrictHostKeyChecking = "no";
-    };
+    # SSH uses the first ProxyCommand it finds. The wildcard should proxy the
+    # inner SSH connection to the login host, not the compute-node alias itself.
+    home-manager.users.dirk.programs.ssh.settings."marvin-cluster-16gb-8cpu marvin-cluster-16GB-8CPU" =
+      inputs.home-manager.lib.hm.dag.entryBefore [ "*cluster* *.vito.be *.vito.local" ]
+        {
+          User = "vdboerd";
+          ForwardAgent = true;
+          ProxyCommand = "ssh -q %r@login.marvin.vito.local setuptunnel --mem 16GB --cpus 8";
+          StrictHostKeyChecking = "no";
+        };
 
     # Intel iGPU drives the compositor. The NVIDIA dGPU is available for
     # offload only; list it second so Hyprland prefers the iGPU.
