@@ -19,11 +19,6 @@ in
       type = lib.types.listOf lib.types.attrs;
       default = [
         {
-          name = "gemma4-it-e4b-FLM";
-          supports_vision = true;
-          supports_function_calling = true;
-        }
-        {
           name = "qwen3.5-9b-FLM";
           supports_vision = true;
           supports_function_calling = true;
@@ -34,6 +29,10 @@ in
         }
         {
           name = "qwen3.8-mtp-27b-FLM";
+          supports_function_calling = true;
+        }
+        {
+          name = "Qwen4-35B-A3B";
           supports_function_calling = true;
         }
       ];
@@ -57,8 +56,8 @@ in
       };
     };
 
-    home.shellAliases.ai = "aichat --model lemonade:gemma4-it-e4b-FLM"; # fastest
-    home.shellAliases.aiai = "aichat --model lemonade:qwen3.6-moe-35b-a3b-FLM"; # slower but better
+    home.shellAliases.ai = "aichat --model lemonade:qwen3.6-moe-35b-a3b-FLM";
+    home.shellAliases.aiai = "aichat --model lemonade:Qwen4-35B-A3B";
 
   });
 }
