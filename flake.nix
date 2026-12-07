@@ -102,7 +102,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixflix.url = "github:kiriwalawren/nixflix/25a7853cd401f71718778943cf2546324e873df0";
+    nixflix.url = "github:kiriwalawren/nixflix/v6.1.0";
 
     vpn-jumphost = {
       url = "github:VITO-RMA/vpn-jumphost";
