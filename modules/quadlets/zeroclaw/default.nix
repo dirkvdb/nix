@@ -62,7 +62,7 @@ in
       RequiresMountsFor=/nas/docker/zeroclaw/config /nas/docker/zeroclaw/data
 
       [Container]
-      Image=ghcr.io/zeroclaw-labs/zeroclaw:v0.8.6
+      Image=ghcr.io/zeroclaw-labs/zeroclaw:latest
       ContainerName=zeroclaw
       ServiceName=podman-zeroclaw
       # Match the existing NAS owner; ZeroClaw checks the runtime directory UID.
