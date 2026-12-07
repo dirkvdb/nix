@@ -46,6 +46,11 @@
       # GFXOFF-off trial: clear only 0x8000 from the observed 7.2.10 mask
       # 0xfff7bfff. Recheck the default mask when changing kernels.
       "amdgpu.ppfeaturemask=0xfff73fff"
+      # gttSizeGiB = 60;
+      # pageSize = 4096;
+      # limit = gttSizeGiB * 1024 * 1024 * 1024 / pageSize; -> "amdgpu.gttsize=15728640"
+      "ttm.pages_limit=15728640"
+
     ];
 
     nix = {
@@ -265,8 +270,46 @@
       enableLemonade = true; # OpenAI-compatible API server
       enableROCm = true; # ROCm GPU backends (llamacpp + sd-cpp)
       enableVulkan = true; # Vulkan GPU backends (llamacpp + whispercpp)
+      # Drop this override once nix-amd-ai's Vulkan build supports the qwen4 tokenizer.
+      llamaCppVulkanPackage =
+        let
+          wrapped = pkgs.llama-cpp-vulkan;
+          version = "13046";
+          unwrapped = wrapped.unwrapped.overrideAttrs (old: {
+            inherit version;
+            src = pkgs.fetchFromGitHub {
+              owner = "ggml-org";
+              repo = "llama.cpp";
+              tag = "b${version}";
+              hash = "sha256-WPPW+4lF7RfmoKMOJi9l3/VHCU9kp3K0tfb2GmDGK0w=";
+            };
+            cmakeFlags = map (
+              flag:
+              if pkgs.lib.hasPrefix "-DLLAMA_BUILD_NUMBER:STRING=" flag then
+                "-DLLAMA_BUILD_NUMBER:STRING=${version}"
+              else if pkgs.lib.hasPrefix "-DLLAMA_BUILD_COMMIT:STRING=" flag then
+                "-DLLAMA_BUILD_COMMIT:STRING=90cbf22"
+              else
+                flag
+            ) old.cmakeFlags;
+          });
+        in
+        wrapped.overrideAttrs (old: {
+          inherit version;
+          paths = [ unwrapped ];
+          passthru = old.passthru // {
+            inherit unwrapped;
+            inherit (unwrapped) src dev;
+          };
+        });
       enableImageGen = true; # default true; set false to drop sd-cpp from closure
+      gpuMemory = {
+        ttmSizeGiB = 64;
+      };
+
       lemonade = {
+        flashAttn = "on";
+
         desktopApp.enable = false;
         user = config.local.user.name;
         host = "0.0.0.0";
@@ -278,31 +321,81 @@
           ctx_size = 65536;
           flm_args = "--prefill-chunk-len 8192";
         };
-        customModels."Qwen3.8-27B-GGUF-UD-Q4_K_XL" = {
-          checkpoints = {
-            main = "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL";
-            mmproj = "unsloth/Qwen3.8-27B-GGUF:mmproj-BF16.gguf";
-          };
+
+        customModels."Qwen4-35B-A3B" = {
+          checkpoint = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
           recipe = "llamacpp";
-          recipe_options = {
-            ctx_size = 32768;
-            llamacpp_backend = "vulkan";
-          };
+
           labels = [
-            "custom"
             "chat"
+            "reasoning"
             "tool-calling"
-            "vision"
             "mtp"
           ];
-          size = 17.2;
+
+          recipe_options = {
+            llamacpp_backend = "vulkan";
+            ctx_size = 65536;
+
+            llamacpp_args = builtins.concatStringsSep " " [
+              "--n-gpu-layers 999"
+              "--batch-size 2048"
+              "--ubatch-size 512"
+              "--cache-type-k f16"
+              "--cache-type-v f16"
+              "--parallel 1"
+              "--temp 1.0"
+              "--top-p 0.95"
+              "--top-k 20"
+              "--min-p 0.0"
+              "--presence-penalty 0.0"
+              "--repeat-penalty 1.0"
+              "--spec-draft-n-max 2"
+            ];
+          };
         };
+
+        customModels."Qwen3.8-Flash-Next-MTP" = {
+          checkpoints = {
+            main = "unsloth/Qwen3.8-Flash-Next-GGUF:UD-IQ2_XS";
+            draft = "ggml-org/Qwen3.8-Flash-Next-GGUF:mtp-Qwen3.8-Flash-Next-Q8_0.gguf";
+          };
+
+          recipe = "llamacpp";
+
+          labels = [
+            "chat"
+            "reasoning"
+            "tool-calling"
+            "mtp"
+          ];
+
+          recipe_options = {
+            llamacpp_backend = "vulkan";
+            ctx_size = 65536;
+
+            llamacpp_args = builtins.concatStringsSep " " [
+              "--n-gpu-layers 999"
+              "--batch-size 2048"
+              "--ubatch-size 512"
+              "--cache-type-k q8_0"
+              "--cache-type-v q8_0"
+              "--parallel 1"
+              "--temp 1.0"
+              "--top-p 0.95"
+              "--top-k 20"
+              "--min-p 0.0"
+              "--presence-penalty 0.0"
+              "--repeat-penalty 1.0"
+              "--spec-draft-n-max 3"
+            ];
+          };
+        };
+
         models = [
-          "Qwen3.8-27B-GGUF-UD-Q4_K_XL"
           "qwen3.6-moe-35b-a3b-FLM"
-          "qwen3.8-mtp-27b-FLM"
-          # Small, fast model for simple prompts and lightweight agent tasks.
-          "Qwen3.5-4B-MTP-GGUF"
+          "Qwen3.8-Flash-Next-MTP"
+          "Qwen4-35B-A3B"
         ];
       };
     };
