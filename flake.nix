@@ -46,7 +46,7 @@
     };
 
     ai-usagebar = {
-      url = "github:akitaonrails/ai-usagebar/v1.55.2";
+      url = "github:akitaonrails/ai-usagebar/v1.58.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
