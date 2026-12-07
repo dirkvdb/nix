@@ -533,11 +533,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796604418,
-        "narHash": "sha256-1zBbc8D1ZU+CZdwH2yO8e3rYrkAj2EnI3JDThr9qYpU=",
+        "lastModified": 1796631436,
+        "narHash": "sha256-+JyOpVuZj4VP8i7axGVoQGHgpL9c/PM7PjFHBccUbr4=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "3d1aa2959243879016500dbbb65276a96a1f0155",
+        "rev": "765597e02eee48d9aff9f86dec1f95aee7aede5e",
         "type": "github"
       },
       "original": {
@@ -559,11 +559,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796374370,
-        "narHash": "sha256-0lic2hmIyGZQULjcqP8Q0Pk47hDV/HoUACm4mlWlsQ4=",
+        "lastModified": 1796631963,
+        "narHash": "sha256-msW3Zy9bb5snf4uIGbABA756XPBht3h0QsIAlfce1fc=",
         "ref": "main",
-        "rev": "b508196d1bc6f842ded4d6744e9fe5e709f531d5",
-        "revCount": 134,
+        "rev": "f5fdcd3430ea4cb6721bdc6fd6eb088f3f381a04",
+        "revCount": 135,
         "type": "git",
         "url": "https://github.com/dirkvdb/map.git"
       },
@@ -1177,11 +1177,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796303628,
-        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
+        "lastModified": 1796436265,
+        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
         "type": "github"
       },
       "original": {
