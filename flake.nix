@@ -118,11 +118,6 @@
       url = "github:uiriansan/SilentSDDM";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    tether = {
-      url = "github:zackb/tether";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -203,7 +198,6 @@
         map = inputs.map.packages.${prev.stdenv.hostPlatform.system}.default;
         tabulite = inputs.tabulite.packages.${prev.stdenv.hostPlatform.system}.default;
         topq = inputs.topq.packages.${prev.stdenv.hostPlatform.system}.default;
-        tether = inputs.tether.packages.${prev.stdenv.hostPlatform.system}.tether;
 
         # Pin Sublime Merge to Build 2136
         sublime-merge = prev.callPackage (import
