@@ -102,6 +102,7 @@ let
         "cpu"
         "ram"
         "sysmon"
+        "sysmon_gpu"
         "tray"
         "clipboard"
         "network"
@@ -333,6 +334,11 @@ let
 
       sysmon = {
         stat = "disk_used_pct";
+      };
+
+      sysmon_gpu = {
+        type = "sysmon";
+        stat = "gpu_usage";
       };
 
       battery = {
