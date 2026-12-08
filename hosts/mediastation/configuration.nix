@@ -33,7 +33,10 @@
 
     networking.hosts."192.168.1.13" = [ "nas.local" ];
 
-    environment.systemPackages = [ pkgs.ghostty.terminfo ];
+    environment.systemPackages = [
+      pkgs.ghostty.terminfo
+      pkgs.dix # diffing snapshots
+    ];
 
     # Intel GPU utilization uses PMU counters; avoid relaxing perf_event_paranoid globally.
     security.wrappers.btop = {
@@ -293,8 +296,12 @@
           disablePasswordAuth = true;
         };
         fwupd.enable = true;
+        hermes = {
+          enable = true;
+          model = "Qwen4-35B-A3B";
+          lanAddress = "192.168.1.52";
+        };
         nixflix.enable = true;
-        # nordvpn.enable = true;
       };
     };
   };

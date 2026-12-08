@@ -19,6 +19,12 @@ build-arm-cache:
     nix build .#nixosConfigurations.macbook-pro.config.system.build.toplevel --no-update-lock-file --max-jobs 1 --cores 12 --out-link result-arm --print-build-logs
     just push-arm-cache ./result-arm
 
+deploy-mediastation:
+    nh os switch . \
+        --hostname mediastation \
+        --build-host mediastation \
+        --target-host mediastation
+
 # Build all selected aarch64 user-space apps on x86_64, without QEMU
 # Allow cached ARM wrappers to substitute even when upstream disables substitution.
 build-aarch64-apps cores="12":
