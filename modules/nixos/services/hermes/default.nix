@@ -29,10 +29,33 @@ in
       type = lib.types.str;
       description = "Default model ID served by the custom provider.";
     };
+
+    whatsapp.enable = lib.mkEnableOption "the WhatsApp gateway in self-chat mode, with the allowed user and home channel from sops";
   };
 
   config = lib.mkIf cfg.enable {
     users.users.${user}.linger = true;
+
+    assertions = [
+      {
+        assertion = !cfg.whatsapp.enable || config.local.apps.sops.enable;
+        message = "local.services.hermes.whatsapp requires local.apps.sops.enable";
+      }
+    ];
+
+    sops = lib.mkIf cfg.whatsapp.enable {
+      secrets."hermes/whatsapp_allowed_users" = { };
+      secrets."hermes/whatsapp_home_channel" = { };
+      # Read by the Home Manager activation, which runs as the user.
+      templates."hermes-whatsapp-env" = {
+        owner = user;
+        mode = "0400";
+        content = ''
+          WHATSAPP_ALLOWED_USERS=${config.sops.placeholder."hermes/whatsapp_allowed_users"}
+          WHATSAPP_HOME_CHANNEL=${config.sops.placeholder."hermes/whatsapp_home_channel"}
+        '';
+      };
+    };
 
     services.homepage-dashboard.services = lib.mkIf homepage.enable [
       {
@@ -60,6 +83,15 @@ in
 
         backend.mode = "none";
         mcpServers.victorialogs.url = "http://nas.fritz.box:9429/mcp";
+
+        # Activation rewrites ~/.hermes/.env from these, so every WhatsApp env key is declared here.
+        environment = lib.mkIf cfg.whatsapp.enable {
+          WHATSAPP_ENABLED = "true";
+          WHATSAPP_MODE = "self-chat";
+        };
+        environmentFiles = lib.mkIf cfg.whatsapp.enable [
+          config.sops.templates."hermes-whatsapp-env".path
+        ];
 
         settings = {
           inherit webapp;

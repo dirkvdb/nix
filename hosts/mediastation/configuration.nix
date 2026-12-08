@@ -302,6 +302,7 @@
           enable = true;
           model = "Qwen4-35B-A3B";
           lanAddress = "192.168.1.52";
+          whatsapp.enable = true;
         };
         nixflix.enable = true;
       };
