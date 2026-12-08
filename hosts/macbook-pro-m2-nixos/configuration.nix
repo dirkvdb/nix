@@ -167,6 +167,7 @@ in
         chatgpt.enable = true;
         direnv.enable = true;
         herdr.enable = true;
+        hermes.enable = true;
         mqtt.enable = true;
         topq.enable = true;
         spotifast.enable = true;
@@ -303,6 +304,7 @@ in
     environment.systemPackages = with pkgs; [
       flea
       gliff
+
       make-slack-great-again
       vulkan-tools
       brightnessctl
