@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -80,6 +81,7 @@ in
       services.hermes-agent = {
         enable = true;
         gateway.enable = true;
+        extraPackages = [ pkgs.signal-cli ];
 
         backend.mode = "none";
         mcpServers.victorialogs.url = "http://nas.fritz.box:9429/mcp";
