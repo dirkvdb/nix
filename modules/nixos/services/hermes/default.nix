@@ -59,6 +59,7 @@ in
         gateway.enable = true;
 
         backend.mode = "none";
+        mcpServers.victorialogs.url = "http://nas.fritz.box:9429/mcp";
 
         settings = {
           inherit webapp;
