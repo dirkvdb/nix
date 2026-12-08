@@ -21,6 +21,8 @@ let
   # the start section there instead of being centered.
   hostname = config.local.system.network.hostname or "";
   hasNotch = hostname == "macbook-pro";
+  # Noctalia's sysmon has no GPU usage backend for the Asahi AGX driver.
+  showGpuUsage = !(config.hardware.asahi.enable or false);
   barThickness = if hasNotch then 33 else 26;
 
   # The dell-workstation flake configuration uses the network hostname p260182.
@@ -102,7 +104,9 @@ let
         "cpu"
         "ram"
         "sysmon"
-        "sysmon_gpu"
+      ]
+      ++ lib.optional showGpuUsage "sysmon_gpu"
+      ++ [
         "tray"
         "clipboard"
         "network"
