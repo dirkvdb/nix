@@ -15,6 +15,14 @@ let
   ];
   isNasPath = path: lib.any (mount: path == mount || lib.hasPrefix "${mount}/" path) nasMounts;
   unmanagedNasDirs = paths: lib.genAttrs (lib.filter isNasPath paths) (_: lib.mkForce { });
+  # Mirrors how nixflix derives the per-category tmpfiles rules for SABnzbd.
+  sabnzbdCategoryDirs =
+    map (dir: if lib.hasPrefix "/" dir then dir else "${sabnzbd.settings.misc.complete_dir}/${dir}")
+      (
+        lib.filter (dir: dir != "") (
+          map (category: lib.removeSuffix "*" category.dir) sabnzbd.settings.categories
+        )
+      );
 in
 {
   options.local.services.nixflix = {
@@ -46,15 +54,18 @@ in
         ]
         ++ lib.attrValues qbittorrent.categories
       );
-      "10-sabnzbd" = unmanagedNasDirs [
-        sabnzbd.downloadsDir
-        sabnzbd.settings.misc.download_dir
-        sabnzbd.settings.misc.complete_dir
-        sabnzbd.settings.misc.dirscan_dir
-        sabnzbd.settings.misc.nzb_backup_dir
-        sabnzbd.settings.misc.admin_dir
-        sabnzbd.settings.misc.log_dir
-      ];
+      "10-sabnzbd" = unmanagedNasDirs (
+        [
+          sabnzbd.downloadsDir
+          sabnzbd.settings.misc.download_dir
+          sabnzbd.settings.misc.complete_dir
+          sabnzbd.settings.misc.dirscan_dir
+          sabnzbd.settings.misc.nzb_backup_dir
+          sabnzbd.settings.misc.admin_dir
+          sabnzbd.settings.misc.log_dir
+        ]
+        ++ sabnzbdCategoryDirs
+      );
     };
 
     # Require the actual mounts even on manual service starts, rather than
