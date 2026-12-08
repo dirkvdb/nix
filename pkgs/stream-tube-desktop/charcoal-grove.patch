@@ -1,0 +1,139 @@
+diff --git a/src/main.rs b/src/main.rs
+index f2971c0..bd2e21b 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -139,7 +139,7 @@ fn main() {
+             perf::mark("gpui_kit init");
+             player::preview::init(cx);
+             perf::mark("preview init");
+-            cx.set_global(ui::Pal::new(true, store::settings_snapshot().accent));
++            ui::init_theme(cx);
+             ui::apply_theme(None, cx);
+             player::controller::init(cx);
+             perf::mark("player init");
+diff --git a/src/ui/mod.rs b/src/ui/mod.rs
+index 419afae..5ea1f54 100644
+--- a/src/ui/mod.rs
++++ b/src/ui/mod.rs
+@@ -30,6 +30,7 @@ pub struct Pal {
+     pub text2: Hsla,
+     pub text3: Hsla,
+     pub accent: Hsla,
++    pressed: Hsla,
+     pub link: Hsla,
+     pub chip: Hsla,
+     pub chip_active_bg: Hsla,
+@@ -42,51 +43,30 @@ pub struct Pal {
+ impl Global for Pal {}
+
+ impl Pal {
+-    /// A button while it's held down: a step past `hover`, like youtube.com's
+-    /// press feedback.
+     pub fn pressed(&self) -> Hsla {
+-        if self.dark { rgb(0x4a4a4a).into() } else { rgb(0xd4d4d4).into() }
++        self.pressed
+     }
+
+-    pub fn new(dark: bool, accent: u32) -> Self {
+-        if dark {
+-            Self {
+-                dark,
+-                bg: rgb(0x0f0f0f).into(),
+-                surface: rgb(0x212121).into(),
+-                surface2: rgb(0x282828).into(),
+-                hover: rgb(0x3a3a3a).into(),
+-                border: rgb(0x303030).into(),
+-                text: rgb(0xf1f1f1).into(),
+-                text2: rgb(0xaaaaaa).into(),
+-                text3: rgb(0x717171).into(),
+-                accent: rgb(accent).into(),
+-                link: rgb(0x3ea6ff).into(),
+-                chip: rgb(0x272727).into(),
+-                chip_active_bg: rgb(0xf1f1f1).into(),
+-                chip_active_fg: rgb(0x0f0f0f).into(),
+-                overlay: hsla(0., 0., 0., 0.8),
+-                members: rgb(0x2ba640).into(),
+-            }
+-        } else {
+-            Self {
+-                dark,
+-                bg: rgb(0xffffff).into(),
+-                surface: rgb(0xf2f2f2).into(),
+-                surface2: rgb(0xffffff).into(),
+-                hover: rgb(0xe5e5e5).into(),
+-                border: rgb(0xe0e0e0).into(),
+-                text: rgb(0x0f0f0f).into(),
+-                text2: rgb(0x606060).into(),
+-                text3: rgb(0x909090).into(),
+-                accent: rgb(accent).into(),
+-                link: rgb(0x065fd4).into(),
+-                chip: rgb(0xf2f2f2).into(),
+-                chip_active_bg: rgb(0x0f0f0f).into(),
+-                chip_active_fg: rgb(0xffffff).into(),
+-                overlay: hsla(0., 0., 0., 0.8),
+-                members: rgb(0x2ba640).into(),
+-            }
++    fn from_theme(theme: &gpui_kit::component::Theme, accent: u32) -> Self {
++        let c = &theme.colors;
++        Self {
++            dark: theme.is_dark(),
++            bg: c.background,
++            surface: c.muted,
++            surface2: c.popover,
++            hover: c.list_hover,
++            pressed: c.secondary_active,
++            border: c.border,
++            text: c.foreground,
++            text2: c.muted_foreground,
++            text3: c.muted_foreground,
++            accent: rgb(accent).into(),
++            link: c.link,
++            chip: c.secondary,
++            chip_active_bg: c.foreground,
++            chip_active_fg: c.background,
++            overlay: hsla(0., 0., 0., 0.8),
++            members: c.success,
+         }
+     }
+ }
+@@ -103,6 +83,23 @@ pub fn ui_rem_size() -> Pixels {
+     rem_size_for_scale(crate::store::settings_snapshot().ui_scale)
+ }
+
++pub fn init_theme(cx: &mut App) {
++    use gpui_kit::component::{Theme, ThemeSet};
++    use std::rc::Rc;
++
++    let family: ThemeSet = serde_json::from_str(include_str!("charcoal-grove.json"))
++        .expect("bundled Charcoal Grove theme must be valid");
++    Theme::update(cx, |theme| {
++        for variant in family.themes {
++            if variant.mode.is_dark() {
++                theme.dark_theme = Rc::new(variant);
++            } else {
++                theme.light_theme = Rc::new(variant);
++            }
++        }
++    });
++}
++
+ pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
+     let s = crate::store::settings_snapshot();
+     let dark = match s.theme.as_str() {
+@@ -110,14 +107,14 @@ pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
+         "system" => window.as_ref().map(|w| matches!(w.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark)).unwrap_or(true),
+         _ => true,
+     };
+-    let p = Pal::new(dark, s.accent);
+-    cx.set_global(p);
+     let rem = rem_size_for_scale(s.ui_scale);
+     gpui_kit::component::Theme::change(
+         if dark { gpui_kit::component::ThemeMode::Dark } else { gpui_kit::component::ThemeMode::Light },
+         window,
+         cx,
+     );
++    let p = Pal::from_theme(gpui_kit::component::Theme::global(cx), s.accent);
++    cx.set_global(p);
+     // text cursor, focus rings and selections follow the accent color; font_size follows
+     // ui_scale so gpui-component's Root::render keeps rem_size steady on cached frames (#337)
+     gpui_kit::component::Theme::update(cx, |t| {

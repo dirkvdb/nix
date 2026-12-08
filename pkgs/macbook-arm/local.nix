@@ -167,6 +167,14 @@ in
     }
   );
 
+  stream-tube-desktop = withZstd (
+    crossPkgs.callPackage ../stream-tube-desktop {
+      targetPkgs = armPkgs;
+      inherit (buildPkgs) pkg-config cmake;
+      inherit (nativePkgs) writeText;
+    }
+  );
+
   flea-unwrapped =
     (crossPkgs.callPackage ../flea/default.nix {
       rustPlatform = unstableRustPlatform;

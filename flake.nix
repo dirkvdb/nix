@@ -169,6 +169,7 @@
         all-smi = prev.callPackage ./pkgs/all-smi { };
         gliff = prev.callPackage ./pkgs/gliff { };
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
+        stream-tube-desktop = prev.callPackage ./pkgs/stream-tube-desktop { };
         gitcomet =
           let
             rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
@@ -317,6 +318,9 @@
             in
             {
               inherit (pkgs) all-smi;
+            }
+            // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+              inherit (pkgs) stream-tube-desktop;
             }
             // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") (
               nixpkgs.lib.mapAttrs' (

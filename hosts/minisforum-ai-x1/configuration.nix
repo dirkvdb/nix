@@ -377,6 +377,7 @@
       orrery
       openscad
       openlogi
+      stream-tube-desktop
     ];
   };
 }
