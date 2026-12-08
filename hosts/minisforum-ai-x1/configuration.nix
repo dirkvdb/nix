@@ -269,38 +269,6 @@
       enableLemonade = true; # OpenAI-compatible API server
       enableROCm = true; # ROCm GPU backends (llamacpp + sd-cpp)
       enableVulkan = true; # Vulkan GPU backends (llamacpp + whispercpp)
-      # Drop this override once nix-amd-ai's Vulkan build supports the qwen4 tokenizer.
-      llamaCppVulkanPackage =
-        let
-          wrapped = pkgs.llama-cpp-vulkan;
-          version = "13046";
-          unwrapped = wrapped.unwrapped.overrideAttrs (old: {
-            inherit version;
-            src = pkgs.fetchFromGitHub {
-              owner = "ggml-org";
-              repo = "llama.cpp";
-              tag = "b${version}";
-              hash = "sha256-WPPW+4lF7RfmoKMOJi9l3/VHCU9kp3K0tfb2GmDGK0w=";
-            };
-            cmakeFlags = map (
-              flag:
-              if pkgs.lib.hasPrefix "-DLLAMA_BUILD_NUMBER:STRING=" flag then
-                "-DLLAMA_BUILD_NUMBER:STRING=${version}"
-              else if pkgs.lib.hasPrefix "-DLLAMA_BUILD_COMMIT:STRING=" flag then
-                "-DLLAMA_BUILD_COMMIT:STRING=90cbf22"
-              else
-                flag
-            ) old.cmakeFlags;
-          });
-        in
-        wrapped.overrideAttrs (old: {
-          inherit version;
-          paths = [ unwrapped ];
-          passthru = old.passthru // {
-            inherit unwrapped;
-            inherit (unwrapped) src dev;
-          };
-        });
       enableImageGen = true; # default true; set false to drop sd-cpp from closure
       gpuMemory = {
         ttmSizeGiB = 64;
