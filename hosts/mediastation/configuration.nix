@@ -47,6 +47,8 @@
       capabilities = "cap_perfmon+ep";
     };
 
+    home-manager.users.dirk.services.hermes-agent.settings.platforms.whatsapp.extra.bridge_port = 3300;
+
     home-manager.users.dirk.xdg.configFile."btop".source = lib.mkForce (
       pkgs.writeTextDir "btop.conf" (
         lib.replaceStrings
