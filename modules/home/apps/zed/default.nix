@@ -198,6 +198,7 @@ in
 
           agent = {
             dock = "right";
+            limit_content_width = false;
             threads_sidebar = {
               position = "right";
             };
