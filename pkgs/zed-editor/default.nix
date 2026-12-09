@@ -7,8 +7,15 @@
 }:
 let
   zedPinnedVersion = "1.31.0";
+  # Newer nixpkgs take `rustPackages_1_100` instead of `rustPlatform`.
+  zedArgs = lib.functionArgs zed-editor.override;
+  rustOverride =
+    if zedArgs ? rustPackages_1_100 then
+      { rustPackages_1_100 = { inherit rustPlatform; }; }
+    else
+      { inherit rustPlatform; };
 in
-(zed-editor.override { inherit rustPlatform; }).overrideAttrs (old: rec {
+(zed-editor.override rustOverride).overrideAttrs (old: rec {
   version = zedPinnedVersion;
   doCheck = false;
   doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
