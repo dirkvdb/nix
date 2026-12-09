@@ -6,7 +6,7 @@
   rustPlatform,
 }:
 let
-  zedPinnedVersion = "1.31.0";
+  zedPinnedVersion = "1.32.0";
   # Newer nixpkgs take `rustPackages_1_100` instead of `rustPlatform`.
   zedArgs = lib.functionArgs zed-editor.override;
   rustOverride =
@@ -28,12 +28,12 @@ in
     owner = "zed-industries";
     repo = "zed";
     tag = "v${version}";
-    hash = "sha256-N5fSdfhz9Hc1gzy/klAR6Q62X5t9kTg/8HLat7+waok=";
+    hash = "sha256-qE0c3XmFmE1HZdWqkMZG3AYCSdBaevOcGfd5xtK7lx4=";
   };
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit src;
     name = "${old.pname}-${version}";
-    hash = "sha256-NYIc4ZTSOxMTb8/owOkQHLTU7PAtD8FQi8tLcKDxK2Q=";
+    hash = "sha256-hUQpODR8jx4zdh/ThjywGYwnkZ229TNIpuXRwuIRNwU=";
   };
   env =
     (old.env or { })
