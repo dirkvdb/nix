@@ -9,12 +9,12 @@ let
   cfg = config.local.services.hermes;
   user = config.local.user.name;
   homepage = config.services.homepage-dashboard;
-  webappUrl = "http://${homepage.publicHostName}:${toString webapp.port}";
+
   webapp = {
     enabled = true;
     host = cfg.lanAddress;
     port = 9119;
-    public_url = webappUrl;
+    public_url = cfg.publicUrl;
   };
 in
 {
@@ -24,6 +24,12 @@ in
     lanAddress = lib.mkOption {
       type = lib.types.str;
       description = "Literal LAN IP address for the gateway Webapp listener.";
+    };
+
+    publicUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://${homepage.publicHostName}:${toString webapp.port}";
+      description = "Canonical Webapp URL used for host validation and sign-in callbacks.";
     };
 
     model = lib.mkOption {
@@ -63,10 +69,10 @@ in
         AI = [
           {
             Hermes = {
-              href = webappUrl;
+              href = cfg.publicUrl;
               description = "Hermes gateway Webapp";
               icon = "mdi-robot";
-              siteMonitor = webappUrl;
+              siteMonitor = cfg.publicUrl;
             };
           }
         ];
