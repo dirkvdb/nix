@@ -21,6 +21,8 @@ in
   doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
   patches = (old.patches or [ ]) ++ [
     ../../modules/home/apps/zed/wayland-kinetic-scroll.patch
+    # Render ```mermaid blocks in notebook Markdown cells and Jupyter Markdown outputs.
+    ../../modules/home/apps/zed/repl-mermaid-diagrams.patch
   ];
   src = fetchFromGitHub {
     owner = "zed-industries";

@@ -1,0 +1,61 @@
+--- a/crates/repl/src/notebook/cell.rs
++++ b/crates/repl/src/notebook/cell.rs
+@@ -9,7 +9,7 @@
+ };
+ use jupyter_protocol::{JupyterMessage, JupyterMessageContent};
+ use language::{Buffer, Language, LanguageRegistry};
+-use markdown::{Markdown, MarkdownElement, MarkdownFont, MarkdownStyle};
++use markdown::{Markdown, MarkdownElement, MarkdownFont, MarkdownOptions, MarkdownStyle};
+ use nbformat::v4::{CellId, CellMetadata, CellType};
+ use settings::Settings as _;
+ use ui::{CommonAnimationExt, IconButtonShape, prelude::*};
+@@ -475,7 +475,18 @@
+             editor
+         });
+ 
+-        let markdown = cx.new(|cx| Markdown::new(source.clone().into(), None, None, cx));
++        let markdown = cx.new(|cx| {
++            Markdown::new_with_options(
++                source.clone().into(),
++                None,
++                None,
++                MarkdownOptions {
++                    render_mermaid_diagrams: true,
++                    ..Default::default()
++                },
++                cx,
++            )
++        });
+ 
+         let editor_subscription =
+             cx.subscribe(&editor, move |this, _editor, event, cx| match event {
+--- a/crates/repl/src/outputs/markdown.rs
++++ b/crates/repl/src/outputs/markdown.rs
+@@ -1,6 +1,6 @@
+ use gpui::{App, AppContext, ClipboardItem, Context, Entity, Window, div, prelude::*};
+ use language::Buffer;
+-use markdown::{Markdown, MarkdownElement, MarkdownFont, MarkdownStyle};
++use markdown::{Markdown, MarkdownElement, MarkdownFont, MarkdownOptions, MarkdownStyle};
+ 
+ use crate::outputs::OutputContent;
+ 
+@@ -10,7 +10,18 @@
+ 
+ impl MarkdownView {
+     pub fn from(text: String, cx: &mut Context<Self>) -> Self {
+-        let markdown = cx.new(|cx| Markdown::new(text.clone().into(), None, None, cx));
++        let markdown = cx.new(|cx| {
++            Markdown::new_with_options(
++                text.clone().into(),
++                None,
++                None,
++                MarkdownOptions {
++                    render_mermaid_diagrams: true,
++                    ..Default::default()
++                },
++                cx,
++            )
++        });
+ 
+         Self { markdown }
+     }
