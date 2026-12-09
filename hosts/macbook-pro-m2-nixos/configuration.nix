@@ -309,6 +309,7 @@ in
       vulkan-tools
       brightnessctl
       music-assistant-desktop
+      stream-tube-desktop
     ];
   };
 }
