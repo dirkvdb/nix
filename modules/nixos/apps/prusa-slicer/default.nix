@@ -20,18 +20,10 @@ let
     ]
   );
 
-  # Patch PrusaSlicer to call store.Delete(service) before store.Save() so that
-  # a single canonical entry always exists in the secret store. Without this,
-  # every OAuth login creates a new KeePassXC entry (the "user" attribute is the
-  # shared_session_key which changes each session), and Load() may return a stale
-  # empty-token entry on the next launch, forcing re-login every time.
   # Backport of wxWidgets bb460779 ("Fix wxGLCanvas protocol error after scale
   # change under Wayland", wxWidgets#27335) to 3.2.x. Without it, PrusaSlicer
   # crashes at launch on fractionally scaled outputs under Hyprland with
-  # "buffer size is not an integer multiple of the buffer scale" (Error 71):
-  # the GL canvas got the new buffer scale while EGL still presented a back
-  # buffer allocated for the old one. Drop once nixpkgs' wxwidgets_3_2 has it.
-  # Only used for PrusaSlicer, so other wxWidgets apps keep the cached build.
+  # "buffer size is not an integer multiple of the buffer scale" (Error 71).
   wxWidgetsPatched =
     assert lib.assertMsg (pkgs.wxwidgets_3_2.version == "3.2.12") ''
       prusa-slicer: wxwidgets_3_2 was bumped to ${pkgs.wxwidgets_3_2.version}.
@@ -44,15 +36,9 @@ let
       patches = (old.patches or [ ]) ++ [ ./wxwidgets-wayland-buffer-scale.patch ];
     });
 
-  prusaSlicerPatched =
-    (pkgs.prusa-slicer.override { wxGTK-override = wxWidgetsPatched; }).overrideAttrs
-      (old: {
-        patches = (old.patches or [ ]) ++ [ ./dedup-secret-store.patch ];
-      });
-
   prusaSlicerWrapped = pkgs.symlinkJoin {
     name = "prusa-slicer-wrapped";
-    paths = [ prusaSlicerPatched ];
+    paths = [ (pkgs.prusa-slicer.override { wxGTK-override = wxWidgetsPatched; }) ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/prusa-slicer \
