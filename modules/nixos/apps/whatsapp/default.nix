@@ -14,7 +14,7 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [
-      (if pkgs.stdenv.hostPlatform.isDarwin then pkgs.whatsapp-for-mac else pkgs.whatsapp-electron)
+      pkgs.zapfast
     ];
   };
 }

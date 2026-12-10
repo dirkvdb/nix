@@ -185,6 +185,7 @@ in
         panda-reader.enable = true;
         pi-coding-agent.enable = true;
         solidcraft.enable = true;
+        whatsapp.enable = true;
         zathura.enable = true;
         zed = {
           enable = true;
@@ -305,8 +306,6 @@ in
     environment.systemPackages = with pkgs; [
       flea
       gliff
-      zapfast
-
       make-slack-great-again
       vulkan-tools
       brightnessctl
