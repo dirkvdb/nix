@@ -30,7 +30,16 @@ hl.bind(mod .. " + S", function()
     end
 end, { description = "Browser (workspace 1)" })
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(browser .. " --new-window"), { description = "Browser (new window on current workspace)" })
-hl.bind(mod .. " + D", hl.dsp.exec_cmd("zeditor"), { description = "Dev editor" })
+hl.bind(mod .. " + D", function()
+    hl.dispatch(hl.dsp.focus({ workspace = 3 }))
+    local window = hl.get_windows({ class = "dev.zed.Zed", workspace = 3 })[1]
+    if window then
+        hl.dispatch(hl.dsp.focus({ window = window }))
+    else
+        hl.exec_cmd("zeditor --new")
+    end
+end, { description = "Dev editor (workspace 3)" })
+hl.bind(mod .. " + SHIFT + D", hl.dsp.exec_cmd("zeditor --new"), { description = "Dev editor (new window on current workspace)" })
 hl.bind(mod .. " + G", hl.dsp.exec_cmd("gitcomet"), { description = "GitComet" })
 hl.bind(mod .. " + T", hl.dsp.exec_cmd(terminal .. " -e btop"), { description = "Activity" })
 ---- WEB APPS ----
