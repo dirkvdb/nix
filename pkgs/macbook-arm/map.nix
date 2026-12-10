@@ -8,6 +8,16 @@ let
   inherit (nativePkgs) lib;
   buildPkgs = crossPkgs.buildPackages;
   upstream = inputs.map.packages.${nativePkgs.stdenv.hostPlatform.system}.default;
+  # Match upstream Map's Rust pin so gpui-fast can use std::mem::DropGuard.
+  rustPkgs = nativePkgs.extend inputs.map.inputs.rust-overlay.overlays.default;
+  rustToolchain = rustPkgs.rust-bin.stable."1.100.1".minimal.override {
+    targets = [ crossPkgs.stdenv.hostPlatform.rust.rustcTarget ];
+  };
+  rustPlatform = crossPkgs.makeRustPlatform {
+    cargo = rustToolchain;
+    rustc = rustToolchain;
+  };
+
   # Match upstream Map's Nixpkgs pin for the static pkgs-mod overlay.
   geoPkgs = import inputs.map.inputs.nixpkgs {
     localSystem = nativePkgs.stdenv.hostPlatform.system;
@@ -49,7 +59,7 @@ let
   ];
   targetPkgConfigPath = lib.makeSearchPath "lib/pkgconfig" (map lib.getDev staticDeps);
 in
-crossPkgs.rustPlatform.buildRustPackage {
+rustPlatform.buildRustPackage {
   inherit (upstream)
     pname
     version

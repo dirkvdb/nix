@@ -305,6 +305,7 @@ in
     environment.systemPackages = with pkgs; [
       flea
       gliff
+      zapfast
 
       make-slack-great-again
       vulkan-tools
