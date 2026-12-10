@@ -29,6 +29,7 @@ in
     boot.lanzaboote = {
       enable = true;
       pkiBundle = "/var/lib/sbctl";
+      configurationLimit = lib.mkDefault 6;
     };
   };
 }

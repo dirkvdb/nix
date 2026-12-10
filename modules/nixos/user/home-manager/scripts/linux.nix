@@ -128,6 +128,170 @@ let
   '';
   updatePackage = pkgs.writeShellScriptBin "nixcfg-update" updateCommand;
 
+  bootCleanup = pkgs.writeShellApplication {
+    name = "nixcfg-clean-old-boot";
+    runtimeInputs = with pkgs; [
+      binutils
+      coreutils
+      findutils
+      gnugrep
+    ];
+    text = ''
+      if [ "''${EUID:-$(id -u)}" -ne 0 ]; then
+        exec /run/wrappers/bin/sudo -- "$(readlink -f "$0")" "$@"
+      fi
+
+      dry_run=false
+      if [ "$#" -eq 1 ] && [ "$1" = "--dry-run" ]; then
+        dry_run=true
+      elif [ "$#" -ne 0 ]; then
+        echo "Usage: nixcfg-clean-old-boot [--dry-run]" >&2
+        exit 2
+      fi
+
+      esp=${lib.escapeShellArg config.boot.loader.efi.efiSysMountPoint}
+      linux_dir="$esp/EFI/Linux"
+      nixos_dir="$esp/EFI/nixos"
+
+      if [ ! -d "$linux_dir" ] || [ ! -d "$nixos_dir" ]; then
+        echo "Lanzaboote EFI directories were not found below $esp." >&2
+        exit 1
+      fi
+
+      mapfile -d "" entries < <(
+        find "$linux_dir" -maxdepth 1 -type f -name 'nixos-generation-*.efi' -print0
+      )
+      generations=()
+      for entry in "''${entries[@]}"; do
+        name="''${entry##*/}"
+        if [[ "$name" =~ ^nixos-generation-([0-9]+)- ]]; then
+          generations+=("''${BASH_REMATCH[1]}")
+        fi
+      done
+
+      if [ "''${#generations[@]}" -eq 0 ]; then
+        echo "No Lanzaboote kernel entries were found in $linux_dir." >&2
+        exit 1
+      fi
+
+      mapfile -t generations < <(printf '%s\n' "''${generations[@]}" | sort -nu)
+      if [ "''${#generations[@]}" -lt 3 ]; then
+        echo "Only ''${#generations[@]} generations are installed; refusing to remove the newest two." >&2
+        exit 1
+      fi
+
+      delete_count=2
+      if [ "''${#generations[@]}" -lt 4 ]; then
+        delete_count=1
+      fi
+
+      declare -A selected=()
+      for ((i = 0; i < delete_count; i++)); do
+        selected["''${generations[i]}"]=1
+      done
+
+      work="$(mktemp -d)"
+      trap 'rm -rf "$work"' EXIT
+      declare -A obsolete_artifacts=()
+      declare -A retained_artifacts=()
+      selected_entries=()
+
+      for entry in "''${entries[@]}"; do
+        name="''${entry##*/}"
+        [[ "$name" =~ ^nixos-generation-([0-9]+)- ]] || continue
+        generation="''${BASH_REMATCH[1]}"
+
+        cp -- "$entry" "$work/input.efi"
+        for section in .linux .initrd; do
+          dump="$work/''${section#.}"
+          rm -f -- "$dump" "$work/output.efi"
+          if ! objcopy \
+            --dump-section "$section=$dump" \
+            "$work/input.efi" "$work/output.efi" 2>/dev/null || [ ! -s "$dump" ]; then
+            echo "Could not read $section from $entry; no files were changed." >&2
+            exit 1
+          fi
+
+          reference="$(tr '\134' '/' < "$dump" | tr -d '\0\r\n')"
+          case "$reference" in
+            /EFI/nixos/kernel-*.efi|/EFI/nixos/initrd-*.efi)
+              artifact="$esp$reference"
+              ;;
+            *)
+              echo "Unexpected EFI artifact path in $entry: $reference" >&2
+              exit 1
+              ;;
+          esac
+
+          if [[ -v "selected[$generation]" ]]; then
+            obsolete_artifacts["$artifact"]=1
+          else
+            retained_artifacts["$artifact"]=1
+          fi
+        done
+
+        if [[ -v "selected[$generation]" ]]; then
+          selected_entries+=("$entry")
+        fi
+      done
+
+      mapfile -d "" all_files < <(
+        find "$linux_dir" -maxdepth 1 -type f -name 'nixos-generation-*' -print0
+        find "$nixos_dir" -maxdepth 1 -type f \( -name 'kernel-*' -o -name 'initrd-*' \) -print0
+      )
+
+      declare -A delete_files=()
+      for entry in "''${selected_entries[@]}"; do
+        delete_files["$entry"]=1
+      done
+      for artifact in "''${!obsolete_artifacts[@]}"; do
+        if [[ ! -v "retained_artifacts[$artifact]" ]] && [ -e "$artifact" ]; then
+          delete_files["$artifact"]=1
+        fi
+      done
+      while IFS= read -r -d "" temporary; do
+        delete_files["$temporary"]=1
+      done < <(
+        find "$linux_dir" -maxdepth 1 -type f -name 'nixos-generation-*.tmp' -print0
+        find "$nixos_dir" -maxdepth 1 -type f \( -name 'kernel-*.tmp' -o -name 'initrd-*.tmp' \) -print0
+      )
+
+      list_files_with_dates() {
+        local file
+        for file in "$@"; do
+          stat --format='%y  %n' -- "$file"
+        done | sort
+      }
+
+      mapfile -t all_files < <(printf '%s\n' "''${all_files[@]}" | sort)
+      mapfile -t deletion_plan < <(printf '%s\n' "''${!delete_files[@]}" | sort)
+
+      echo "All Lanzaboote files:"
+      list_files_with_dates "''${all_files[@]}"
+      echo
+      echo "Files that will be deleted:"
+      list_files_with_dates "''${deletion_plan[@]}"
+      echo
+
+      if [ "$dry_run" = true ]; then
+        echo "Dry run only; no files were deleted."
+        exit 0
+      fi
+
+      read -r -p "Delete these ''${#deletion_plan[@]} files? Type 'yes' to continue: " confirmation
+      if [ "$confirmation" != "yes" ]; then
+        echo "Cancelled; no files were deleted."
+        exit 1
+      fi
+
+      rm -f -- "''${deletion_plan[@]}"
+      sync -f "$esp"
+
+      echo "Removed ''${#selected_entries[@]} boot entries and $(( ''${#deletion_plan[@]} - ''${#selected_entries[@]} )) other files."
+      df -h "$esp" | tail -n 1
+    '';
+  };
+
   # Use the chromium package with WideVine support from home-manager config
   chromiumPkg = config.home-manager.users.${user.name}.programs.chromium.package;
   linuxScripts = [
@@ -691,7 +855,10 @@ in
     })
     (lib.optionalAttrs (lib.hasAttrByPath [ "boot" "kernelPackages" ] options) {
       # The scheduled upload runs this helper from the unactivated system build.
-      environment.systemPackages = [ pushSystemClosure ];
+      environment.systemPackages = [
+        pushSystemClosure
+      ]
+      ++ lib.optionals config.boot.lanzaboote.enable [ bootCleanup ];
     })
   ];
 }
