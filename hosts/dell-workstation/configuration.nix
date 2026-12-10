@@ -176,37 +176,6 @@
       }
     ];
 
-    # Specialisation: NVIDIA dGPU drives all compositing (current/legacy setup).
-    # Switch at runtime with:
-    #   sudo /run/current-system/specialisation/nvidia-primary/bin/switch-to-configuration test
-    # Or select "nvidia-primary" from the bootloader menu.
-    specialisation.nvidia-primary.configuration = {
-      system.nixos.tags = [ "nvidia-primary" ];
-
-      hardware.nvidia.powerManagement.finegrained = lib.mkForce false;
-
-      home-manager.users.dirk.wayland.windowManager.hyprland.settings.env = lib.mkForce [
-        {
-          _args = [
-            "AQ_DRM_DEVICES"
-            "/dev/dri/nvidia-dgpu:/dev/dri/intel-igpu"
-          ];
-        }
-        {
-          _args = [
-            "GBM_BACKEND"
-            "nvidia-drm"
-          ];
-        }
-        # {
-        #   _args = [
-        #     "__GLX_VENDOR_LIBRARY_NAME"
-        #     "nvidia"
-        #   ];
-        # }
-      ];
-    };
-
     local = {
       user = {
         enable = true;
