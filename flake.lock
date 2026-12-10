@@ -494,11 +494,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796913036,
-        "narHash": "sha256-co4m9Lw65/Sd25NWzc9siA3beBoU6lf2exXL9KqZd5c=",
+        "lastModified": 1796936670,
+        "narHash": "sha256-XB+M2l5crQYskL4JFItWuaIRB6x8vmq8nzCBP0GSljs=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "4c6662f74a760d05691beb7841f7ef631c93a397",
+        "rev": "8a257b680ee30b18ab5594800da592045f6a14f8",
         "type": "github"
       },
       "original": {
@@ -624,11 +624,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796804248,
-        "narHash": "sha256-oHKY6tV946v6I5DdBIoh0afGDro2ABsdbUDTbxqcrE8=",
+        "lastModified": 1796932946,
+        "narHash": "sha256-oO4I29j7TLoW+qhbUemxkP4WW+wemaZCODxYxDHJ1Us=",
         "ref": "main",
-        "rev": "b27b9d3b630c9e17f02c38871345ed148644ee23",
-        "revCount": 136,
+        "rev": "9e1ecc55e9f89e705fce263cc054c8883e10b3e4",
+        "revCount": 140,
         "type": "git",
         "url": "https://github.com/dirkvdb/map.git"
       },
@@ -1019,11 +1019,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1796841528,
-        "narHash": "sha256-OrfQom2EDwskEGnXBsjdTYnNJBboSt2DsFRvoqEfe0I=",
+        "lastModified": 1796934132,
+        "narHash": "sha256-DhNWFPyft/ttXsKL0T++xAiAKRW2ao85PJIILKI9i8o=",
         "owner": "karaolidis",
         "repo": "nix-obsidian-extensions",
-        "rev": "895b78591c3c55bd3f10ef0b738349cbcaf41d05",
+        "rev": "3b5e9febf88cb60c69a5a5686e3ea20b1e5b8cac",
         "type": "github"
       },
       "original": {
@@ -1526,11 +1526,11 @@
         "rust-overlay": "rust-overlay_5"
       },
       "locked": {
-        "lastModified": 1795899264,
-        "narHash": "sha256-bpKXN6/xv6t1wM94AoeO6ttWb8jw9X8WKnfRND4d/AE=",
+        "lastModified": 1796935010,
+        "narHash": "sha256-tpHz+wevz3xvErwHPkryYpMU2c1d+f86r5+W5w7fM9A=",
         "owner": "dirkvdb",
         "repo": "topq",
-        "rev": "523d71a890961d6f12cb4866e29de9df289e6493",
+        "rev": "03db87d9e47e011155be925c98b0a9a6c5c240fa",
         "type": "github"
       },
       "original": {

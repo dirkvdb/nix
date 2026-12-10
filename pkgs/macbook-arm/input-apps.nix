@@ -12,17 +12,21 @@ let
 
   # The cross platform reuses the native compiler and adds the target stdlib.
   # Leave native checks intact when this recipe is used without cross compilation.
-  rustPlatform = crossPkgs.rustPlatform // {
-    buildRustPackage =
-      args:
-      crossPkgs.rustPlatform.buildRustPackage (
-        args
-        // lib.optionalAttrs isCross {
-          doCheck = false;
-          doInstallCheck = false;
-        }
-      );
-  };
+  withCrossChecksDisabled =
+    platform:
+    platform
+    // {
+      buildRustPackage =
+        args:
+        platform.buildRustPackage (
+          args
+          // lib.optionalAttrs isCross {
+            doCheck = false;
+            doInstallCheck = false;
+          }
+        );
+    };
+  rustPlatform = withCrossChecksDisabled crossPkgs.rustPlatform;
 
   linuxRuntimeDeps = with armPkgs; [
     fontconfig
@@ -56,6 +60,17 @@ let
   };
 
   upstreamTopq = inputs.topq.packages.${buildSystem}.default;
+  # Match upstream Topq's Rust pin and include the target stdlib for cross builds.
+  topqRustPkgs = nativePkgs.extend inputs.topq.inputs.rust-overlay.overlays.default;
+  topqRustToolchain = topqRustPkgs.rust-bin.stable."1.100.1".minimal.override {
+    targets = lib.optionals isCross [ crossPkgs.stdenv.hostPlatform.rust.rustcTarget ];
+  };
+  topqRustPlatform = withCrossChecksDisabled (
+    crossPkgs.makeRustPlatform {
+      cargo = topqRustToolchain;
+      rustc = topqRustToolchain;
+    }
+  );
   upstreamTabulite = inputs.tabulite.packages.${buildSystem}.default;
 
   # Keep the locked DuckDB 1.5.5 recipe and its Excel/SQLite extension sources.
@@ -99,7 +114,7 @@ in
       ;
   };
 
-  topq = rustPlatform.buildRustPackage {
+  topq = topqRustPlatform.buildRustPackage {
     inherit (upstreamTopq)
       pname
       version
