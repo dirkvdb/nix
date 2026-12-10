@@ -26,6 +26,10 @@ in
           PermitRootLogin = "no";
           PasswordAuthentication = !cfg.disablePasswordAuth;
           KbdInteractiveAuthentication = !cfg.disablePasswordAuth;
+          # OpenSSH leaves forwarded Unix sockets behind on disconnect, so without
+          # this the next session's RemoteForward to the same path (zed-remote-open)
+          # fails. Only affects paths the logged-in user can already write.
+          StreamLocalBindUnlink = true;
         };
       };
     };
