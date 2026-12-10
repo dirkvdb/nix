@@ -101,7 +101,7 @@ in
           if set -q SSH_CONNECTION[1]
               zed-remote-open send -- $argv
           else if command -q zeditor
-              command zeditor $argv
+              zeditor $argv
           else
               echo 'zed: not in an SSH session and Zed is not installed here' >&2
               return 127

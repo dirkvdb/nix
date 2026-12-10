@@ -55,6 +55,23 @@ in
   config = lib.mkIf (isLinux && isDesktop && isHyprlandEnabled) (mkUserHome {
     stylix.targets.hyprland.enable = false;
 
+    # Route terminal launches without overriding Super+Shift+D's current-workspace launch.
+    programs.fish.functions.zeditor = lib.mkIf config.local.apps.zed.enable ''
+      if status is-interactive; and set -q HYPRLAND_INSTANCE_SIGNATURE[1]
+          for arg in $argv
+              switch $arg
+                  case --
+                      break
+                  case -h --help -v --version --completions '--completions=*' --debug-state --system-specs
+                      command zeditor $argv
+                      return $status
+              end
+          end
+          hyprctl -q dispatch 'hl.dsp.focus({ workspace = 3 })'
+      end
+      command zeditor $argv
+    '';
+
     xdg.configFile."hypr/settings.lua".source = ./settings.lua;
     xdg.configFile."hypr/bindings.lua".source = ./bindings.lua;
     xdg.configFile."hypr/workspace-overview.lua".text =
