@@ -169,6 +169,7 @@
         all-smi = prev.callPackage ./pkgs/all-smi { };
         gliff = prev.callPackage ./pkgs/gliff { };
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
+        zed-remote-open = prev.callPackage ./pkgs/zed-remote-open { };
         stream-tube-desktop = prev.callPackage ./pkgs/stream-tube-desktop { };
         gitcomet =
           let

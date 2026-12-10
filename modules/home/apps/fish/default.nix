@@ -164,7 +164,10 @@ in
         nrs = "nixcfg-switch";
         update = "nixcfg-update";
         tree = "lsd --tree";
-        zed = lib.mkIf (config.local.desktop.enable or false) "zeditor";
+        # The zed-remote-open `zed` function runs zeditor itself outside SSH sessions.
+        zed = lib.mkIf (
+          (config.local.desktop.enable or false) && !config.local.apps.zedRemoteOpen.sender.enable
+        ) "zeditor";
         nodenv = "direnv exec / fish --no-config";
       };
 

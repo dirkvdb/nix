@@ -191,6 +191,7 @@ in
           package = pkgs.zed-editor;
           localModels = true;
         };
+        zedRemoteOpen.receiver.enable = true;
 
         sops = {
           enable = true;
