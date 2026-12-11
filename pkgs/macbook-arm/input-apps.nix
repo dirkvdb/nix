@@ -124,6 +124,7 @@ in
       postInstall
       preCheck
       ;
+    doCheck = !isCross;
     nativeCheckInputs = [ nativePkgs.cacert ];
     nativeBuildInputs = guiNativeBuildInputs;
     # Topq's aws-lc-sys requires a system AWS-LC for the Rust target.
