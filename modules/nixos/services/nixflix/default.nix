@@ -9,6 +9,10 @@ let
   inherit (config.nixflix) mediaDir downloadsDir;
   qbittorrent = config.nixflix.torrentClients.qbittorrent;
   sabnzbd = config.nixflix.usenetClients.sabnzbd;
+  jellyfin = config.nixflix.jellyfin;
+  jellyfinUrl =
+    "http://${jellyfin.connectionAddress}:${toString jellyfin.network.internalHttpPort}"
+    + lib.optionalString (jellyfin.network.baseUrl != "") "/${jellyfin.network.baseUrl}";
   nasMounts = [
     mediaDir
     downloadsDir
@@ -110,15 +114,15 @@ in
     };
     users.users.bazarr.extraGroups = [ "media" ];
 
-    # Seed Bazarr's config.yaml with API keys (its own + Sonarr/Radarr)
-    # and wire it up to Sonarr/Radarr before each start. Bazarr only
-    # rewrites the file when values change, so this is idempotent and
-    # leaves user-managed fields (providers, languages, etc.) untouched.
+    # Seed Bazarr's API integrations before each start without replacing
+    # its language profiles or other unrelated settings.
+    systemd.services.bazarr.after = [ "jellyfin-api-key.service" ];
     systemd.services.bazarr.serviceConfig.ExecStartPre = [
       (
         "+"
         + (pkgs.writeShellScript "bazarr-seed-config" ''
           set -eu
+          umask 027
           CONFIG_DIR="/var/lib/bazarr/config"
           CONFIG_FILE="$CONFIG_DIR/config.yaml"
           mkdir -p "$CONFIG_DIR"
@@ -130,13 +134,21 @@ in
           OS_USERNAME="$(cat ${config.sops.secrets."bazarr/opensubtitles_username".path})"
           OS_PASSWORD="$(cat ${config.sops.secrets."bazarr/opensubtitles_password".path})"
           SUBDL_APIKEY="$(cat ${config.sops.secrets."bazarr/subdl_api_key".path})"
+          JELLYFIN_APIKEY="$(cat ${config.sops.secrets."jellyfin/api_key".path})"
+          JELLYFIN_URL=${lib.escapeShellArg jellyfinUrl}
           export BAZARR_APIKEY SONARR_APIKEY RADARR_APIKEY OS_USERNAME OS_PASSWORD SUBDL_APIKEY
+          export JELLYFIN_APIKEY JELLYFIN_URL
 
           ${pkgs.yq-go}/bin/yq -i '
             .auth.apikey = strenv(BAZARR_APIKEY)
             | .auth.type = null
             | .general.use_sonarr = true
             | .general.use_radarr = true
+            | .general.use_jellyfin = true
+            | .jellyfin.url = strenv(JELLYFIN_URL)
+            | .jellyfin.apikey = strenv(JELLYFIN_APIKEY)
+            | .jellyfin.update_movie_library = true
+            | .jellyfin.update_series_library = true
             | .general.enabled_providers = ["opensubtitlescom", "subdl"]
             | .sonarr.ip = "127.0.0.1"
             | .sonarr.port = 8989
@@ -155,6 +167,28 @@ in
             | .opensubtitlescom.include_machine_translated = false
             | .subdl.api_key = strenv(SUBDL_APIKEY)
           ' "$CONFIG_FILE"
+
+          # Bazarr refreshes libraries by ID. Keep the saved selections if
+          # Jellyfin is temporarily unavailable rather than blocking startup.
+          if JELLYFIN_LIBRARIES="$(
+            printf 'X-Emby-Token: %s\n' "$JELLYFIN_APIKEY" \
+              | ${pkgs.curl}/bin/curl --fail --silent --show-error --max-time 5 \
+                  --header @- "$JELLYFIN_URL/Library/VirtualFolders" \
+              | ${pkgs.jq}/bin/jq -ce 'select(type == "array")'
+          )"; then
+            export JELLYFIN_LIBRARIES
+            ${pkgs.yq-go}/bin/yq -i '
+              (env(JELLYFIN_LIBRARIES) | map(select(.ItemId != null and .ItemId != ""))) as $libraries
+              | ($libraries | map(select(.CollectionType == "movies"))) as $movies
+              | ($libraries | map(select(.CollectionType == "tvshows"))) as $series
+              | .jellyfin.movie_library = ($movies | map(.Name))
+              | .jellyfin.movie_library_ids = ($movies | map(.ItemId))
+              | .jellyfin.series_library = ($series | map(.Name))
+              | .jellyfin.series_library_ids = ($series | map(.ItemId))
+            ' "$CONFIG_FILE"
+          else
+            echo "Could not discover Jellyfin libraries; keeping Bazarr's saved selections." >&2
+          fi
 
           chown -R bazarr:media "$CONFIG_DIR"
           chmod 0640 "$CONFIG_FILE"
