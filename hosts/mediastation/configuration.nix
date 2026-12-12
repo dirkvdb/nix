@@ -93,6 +93,7 @@
       settings = {
         title = "Mediastation";
         description = "Service dashboard";
+        target = "_self";
       };
       services = [
         {
