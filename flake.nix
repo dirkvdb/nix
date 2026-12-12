@@ -10,7 +10,7 @@
     };
 
     xilo = {
-      url = "github:stubbedev/xilo/v2.0.2";
+      url = "github:stubbedev/xilo/v2.0.4";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
