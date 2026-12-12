@@ -306,6 +306,10 @@
           publicUrl = "https://hermes.hl.vandenboer.eu";
           whatsapp.enable = true;
         };
+        matrix = {
+          enable = true;
+          serverName = "mediastation.fritz.box";
+        };
         nixflix.enable = true;
       };
     };
