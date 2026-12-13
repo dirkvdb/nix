@@ -309,7 +309,7 @@
             enable = true;
             homeserver = "https://matrix.hl.vandenboer.eu";
             userId = "@hermes:mediastation.fritz.box";
-            homeRoom = "!bjZEQi-RoYKzOOInLNE5jtQxlKM6YQlUFoT6YEUA-Bk";
+            homeRoom = "!wImvChtRXfPULMyquIWMkNgFF7JSL8ZgrkXB8ceyMPI";
             allowedUsers = [ "@dirk:mediastation.fritz.box" ];
             e2ee.enable = true;
           };
