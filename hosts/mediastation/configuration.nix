@@ -47,7 +47,8 @@
       capabilities = "cap_perfmon+ep";
     };
 
-    home-manager.users.dirk.services.hermes-agent.settings.platforms.whatsapp.extra.bridge_port = 3300;
+    home-manager.users.dirk.services.hermes-agent.settings.agent.reasoning_overrides."Qwen4-35B-A3B" =
+      "low";
 
     home-manager.users.dirk.xdg.configFile."btop".source = lib.mkForce (
       pkgs.writeTextDir "btop.conf" (
@@ -304,11 +305,21 @@
           model = "Qwen4-35B-A3B";
           lanAddress = "192.168.1.52";
           publicUrl = "https://hermes.hl.vandenboer.eu";
-          whatsapp.enable = true;
+          matrix = {
+            enable = true;
+            homeserver = "https://matrix.hl.vandenboer.eu";
+            userId = "@hermes:mediastation.fritz.box";
+            homeRoom = "!bjZEQi-RoYKzOOInLNE5jtQxlKM6YQlUFoT6YEUA-Bk";
+            allowedUsers = [ "@dirk:mediastation.fritz.box" ];
+            e2ee.enable = true;
+          };
         };
         matrix = {
           enable = true;
           serverName = "mediastation.fritz.box";
+          listenAddress = "0.0.0.0";
+          oidc.clientUrl = "https://matrix.hl.vandenboer.eu";
+          registration.enable = true;
         };
         nixflix.enable = true;
       };

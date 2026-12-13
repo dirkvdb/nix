@@ -37,29 +37,48 @@ in
       description = "Default model ID served by the custom provider.";
     };
 
-    whatsapp.enable = lib.mkEnableOption "the WhatsApp gateway in self-chat mode, with the allowed user and home channel from sops";
+    matrix = {
+      enable = lib.mkEnableOption "the Matrix gateway with credentials from SOPS";
+      e2ee.enable = lib.mkEnableOption "requiring end-to-end encryption support for the Matrix gateway";
+      homeserver = lib.mkOption {
+        type = lib.types.nonEmptyStr;
+        description = "Matrix homeserver base URL.";
+      };
+      userId = lib.mkOption {
+        type = lib.types.nonEmptyStr;
+        description = "Full Matrix user ID for the Hermes account.";
+      };
+      homeRoom = lib.mkOption {
+        type = lib.types.nullOr lib.types.nonEmptyStr;
+        default = null;
+        description = "Matrix room ID used as the default destination for Hermes notifications.";
+      };
+      allowedUsers = lib.mkOption {
+        type = lib.types.listOf lib.types.nonEmptyStr;
+        default = [ ];
+        description = "Full Matrix user IDs permitted to interact with Hermes.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
     users.users.${user}.linger = true;
 
     assertions = [
+
       {
-        assertion = !cfg.whatsapp.enable || config.local.apps.sops.enable;
-        message = "local.services.hermes.whatsapp requires local.apps.sops.enable";
+        assertion = !cfg.matrix.enable || config.local.apps.sops.enable;
+        message = "local.services.hermes.matrix requires local.apps.sops.enable";
       }
     ];
 
-    sops = lib.mkIf cfg.whatsapp.enable {
-      secrets."hermes/whatsapp_allowed_users" = { };
-      secrets."hermes/whatsapp_home_channel" = { };
-      # Read by the Home Manager activation, which runs as the user.
-      templates."hermes-whatsapp-env" = {
+    sops = lib.mkIf cfg.matrix.enable {
+      secrets."hermes/matrix_password" = { };
+      templates."hermes-matrix-env" = {
         owner = user;
         mode = "0400";
         content = ''
-          WHATSAPP_ALLOWED_USERS=${config.sops.placeholder."hermes/whatsapp_allowed_users"}
-          WHATSAPP_HOME_CHANNEL=${config.sops.placeholder."hermes/whatsapp_home_channel"}
+          MATRIX_PASSWORD='${config.sops.placeholder."hermes/matrix_password"}'
         '';
       };
     };
@@ -88,18 +107,28 @@ in
         enable = true;
         gateway.enable = true;
         extraPackages = [ pkgs.signal-cli ];
+        extraDependencyGroups = lib.optional (cfg.matrix.enable && cfg.matrix.e2ee.enable) "matrix-e2ee";
 
         backend.mode = "none";
         mcpServers.victorialogs.url = "http://nas.fritz.box:9429/mcp";
 
-        # Activation rewrites ~/.hermes/.env from these, so every WhatsApp env key is declared here.
-        environment = lib.mkIf cfg.whatsapp.enable {
-          WHATSAPP_ENABLED = "true";
-          WHATSAPP_MODE = "self-chat";
-        };
-        environmentFiles = lib.mkIf cfg.whatsapp.enable [
-          config.sops.templates."hermes-whatsapp-env".path
-        ];
+        # Activation rewrites ~/.hermes/.env from these sources.
+        environment = lib.mkIf cfg.matrix.enable (
+          {
+            MATRIX_HOMESERVER = cfg.matrix.homeserver;
+            MATRIX_USER_ID = cfg.matrix.userId;
+          }
+          // lib.optionalAttrs (cfg.matrix.homeRoom != null) {
+            MATRIX_HOME_ROOM = cfg.matrix.homeRoom;
+          }
+          // lib.optionalAttrs (cfg.matrix.allowedUsers != [ ]) {
+            MATRIX_ALLOWED_USERS = lib.concatStringsSep "," cfg.matrix.allowedUsers;
+          }
+          // lib.optionalAttrs cfg.matrix.e2ee.enable {
+            MATRIX_E2EE_MODE = "required";
+          }
+        );
+        environmentFiles = lib.optional cfg.matrix.enable config.sops.templates."hermes-matrix-env".path;
 
         settings = {
           inherit webapp;
