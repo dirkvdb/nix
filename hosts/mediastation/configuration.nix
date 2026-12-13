@@ -47,8 +47,11 @@
       capabilities = "cap_perfmon+ep";
     };
 
-    home-manager.users.dirk.services.hermes-agent.settings.agent.reasoning_overrides."Qwen4-35B-A3B" =
-      "low";
+    home-manager.users.dirk.services.hermes-agent.settings.agent = {
+      reasoning_overrides."Qwen4-35B-A3B" = "low";
+      # Both configured Hermes models are Qwen4; Hermes applies toolset exclusions instance-wide.
+      disabled_toolsets = [ "code_execution" ];
+    };
 
     home-manager.users.dirk.xdg.configFile."btop".source = lib.mkForce (
       pkgs.writeTextDir "btop.conf" (
@@ -303,6 +306,7 @@
         hermes = {
           enable = true;
           model = "Qwen4-35B-A3B";
+          fallbackModels = [ "Qwen4-35B-A3B-GGUF-UD-Q2_K_XL" ];
           lanAddress = "192.168.1.52";
           publicUrl = "https://hermes.hl.vandenboer.eu";
           matrix = {
