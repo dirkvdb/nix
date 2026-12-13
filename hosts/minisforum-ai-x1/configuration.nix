@@ -290,73 +290,42 @@
           flm_args = "--prefill-chunk-len 8192";
         };
 
-        customModels."Qwen4-35B-A3B" = {
-          checkpoint = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
-          recipe = "llamacpp";
+        customModels = rec {
+          "Qwen4-35B-A3B" = {
+            checkpoint = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
+            recipe = "llamacpp";
 
-          labels = [
-            "chat"
-            "reasoning"
-            "tool-calling"
-            "mtp"
-          ];
-
-          recipe_options = {
-            llamacpp_backend = "vulkan";
-            ctx_size = 65536;
-
-            llamacpp_args = builtins.concatStringsSep " " [
-              "--n-gpu-layers 999"
-              "--batch-size 2048"
-              "--ubatch-size 512"
-              "--cache-type-k f16"
-              "--cache-type-v f16"
-              "--parallel 1"
-              "--temp 1.0"
-              "--top-p 0.95"
-              "--top-k 20"
-              "--min-p 0.0"
-              "--presence-penalty 0.0"
-              "--repeat-penalty 1.0"
-              "--spec-draft-n-max 2"
+            labels = [
+              "chat"
+              "reasoning"
+              "tool-calling"
+              "mtp"
             ];
-          };
-        };
 
-        customModels."Qwen3.8-Flash-Next-MTP" = {
-          checkpoints = {
-            main = "unsloth/Qwen3.8-Flash-Next-GGUF:UD-IQ2_XS";
-            draft = "ggml-org/Qwen3.8-Flash-Next-GGUF:mtp-Qwen3.8-Flash-Next-Q8_0.gguf";
+            recipe_options = {
+              llamacpp_backend = "vulkan";
+              ctx_size = 65536;
+
+              llamacpp_args = builtins.concatStringsSep " " [
+                "--n-gpu-layers 999"
+                "--batch-size 2048"
+                "--ubatch-size 512"
+                "--cache-type-k f16"
+                "--cache-type-v f16"
+                "--parallel 1"
+                "--temp 1.0"
+                "--top-p 0.95"
+                "--top-k 20"
+                "--min-p 0.0"
+                "--presence-penalty 0.0"
+                "--repeat-penalty 1.0"
+                "--spec-draft-n-max 2"
+              ];
+            };
           };
 
-          recipe = "llamacpp";
-
-          labels = [
-            "chat"
-            "reasoning"
-            "tool-calling"
-            "mtp"
-          ];
-
-          recipe_options = {
-            llamacpp_backend = "vulkan";
-            ctx_size = 65536;
-
-            llamacpp_args = builtins.concatStringsSep " " [
-              "--n-gpu-layers 999"
-              "--batch-size 2048"
-              "--ubatch-size 512"
-              "--cache-type-k q8_0"
-              "--cache-type-v q8_0"
-              "--parallel 1"
-              "--temp 1.0"
-              "--top-p 0.95"
-              "--top-k 20"
-              "--min-p 0.0"
-              "--presence-penalty 0.0"
-              "--repeat-penalty 1.0"
-              "--spec-draft-n-max 3"
-            ];
+          "Qwen4-35B-A3B-GGUF-UD-Q2_K_XL" = Qwen4-35B-A3B // {
+            checkpoint = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q2_K_XL";
           };
         };
 
@@ -364,6 +333,7 @@
           "qwen3.6-moe-35b-a3b-FLM"
           "Qwen3.8-Flash-Next-MTP"
           "Qwen4-35B-A3B"
+          "Qwen4-35B-A3B-GGUF-UD-Q2_K_XL"
         ];
       };
     };

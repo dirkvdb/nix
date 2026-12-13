@@ -9,6 +9,7 @@ let
   cfg = config.local.services.hermes;
   user = config.local.user.name;
   homepage = config.services.homepage-dashboard;
+  baseUrl = "http://mini.fritz.box:13305/v1";
 
   webapp = {
     enabled = true;
@@ -35,6 +36,12 @@ in
     model = lib.mkOption {
       type = lib.types.str;
       description = "Default model ID served by the custom provider.";
+    };
+
+    fallbackModels = lib.mkOption {
+      type = lib.types.listOf lib.types.nonEmptyStr;
+      default = [ ];
+      description = "Ordered fallback model IDs served by the same custom provider.";
     };
 
     matrix = {
@@ -136,9 +143,15 @@ in
           model = {
             provider = "custom";
             default = cfg.model;
-            base_url = "http://mini.fritz.box:13305/v1";
+            base_url = baseUrl;
             context_length = 65536;
           };
+
+          fallback_providers = map (model: {
+            inherit model;
+            provider = "custom";
+            base_url = baseUrl;
+          }) cfg.fallbackModels;
         };
       };
     };
