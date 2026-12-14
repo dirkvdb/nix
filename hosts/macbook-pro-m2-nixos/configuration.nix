@@ -166,6 +166,7 @@ in
         celluloid.enable = true;
         chatgpt.enable = true;
         direnv.enable = true;
+        element-desktop.enable = true;
         herdr.enable = true;
         hermes.enable = true;
         mqtt.enable = true;
