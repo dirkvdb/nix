@@ -87,7 +87,7 @@ let
     // lib.optionalAttrs workplacifyEnabled {
       workplacify = {
         type = "remote";
-        url = "https://workplacify.marvintest.vito.be/api/mcp";
+        url = "https://workplacify.marvin.vito.be/api/mcp";
         oauth = {
           client_id = "workplacify-mcp";
           scope = "openid profile email";
