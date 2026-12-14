@@ -8,6 +8,14 @@
 let
   cfg = config.local.apps.hermes;
   hermesPackages = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system};
+  desktop =
+    if config.local.apps.keepassxc.enable or false then
+      hermesPackages.desktop.override {
+        # Electron does not auto-detect KeePassXC's Secret Service under Hyprland.
+        extraEnv.HERMES_DESKTOP_PASSWORD_STORE = "gnome-libsecret";
+      }
+    else
+      hermesPackages.desktop;
 
   remote = pkgs.writeScriptBin "hermes" ''
     #!${lib.getExe pkgs.fish}
@@ -38,5 +46,5 @@ in
   };
 
   config.environment.systemPackages =
-    lib.optional cfg.enable remote ++ lib.optional cfg.desktop.enable hermesPackages.desktop;
+    lib.optional cfg.enable remote ++ lib.optional cfg.desktop.enable desktop;
 }
