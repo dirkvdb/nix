@@ -8,16 +8,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "lazybw";
-  version = "1.3.0";
+  version = "1.4.0";
 
   src = fetchFromGitHub {
     owner = "SyscallBrain";
     repo = "lazybw";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ZdAGtmKji0FgdKISGX8BVF/7t3/xSJzxhmwQdzPt5PU=";
+    hash = "sha256-QQkf5nTQlpT0XpVUWWxNjt0QTFZXO3hI6NvnPwWP1co=";
   };
 
-  cargoHash = "sha256-PEooqRwdCASPjfGzi16EhQzg6NhBiXkq37PDQpNO1k8=";
+  cargoHash = "sha256-9e0acgUA0fV05IQ1tlY1yE/sdkU5i6Ai2MInTIaFu9U=";
 
   nativeBuildInputs = [ makeWrapper ];
 
