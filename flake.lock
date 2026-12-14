@@ -29,11 +29,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796611827,
-        "narHash": "sha256-ySWPcZcaWwSUdafcwrCO8x1rxhLdbRDPoeABilmq4f0=",
+        "lastModified": 1797225197,
+        "narHash": "sha256-R4nWrGSXtXIoCOSXbHWmQ2vqLvWO2AdooHGvKRIylpU=",
         "owner": "nix-community",
         "repo": "nixos-apple-silicon",
-        "rev": "63771ad9cbd476931681191c1b93cd9a8a497dc0",
+        "rev": "6617342ff9c76ec4212aea49bf57795480dc3c8c",
         "type": "github"
       },
       "original": {
@@ -494,11 +494,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797220720,
-        "narHash": "sha256-7xTnjPBYzOndLwX7Yf7IeiRaz/oHivQTBsqRxJZdcps=",
+        "lastModified": 1797233745,
+        "narHash": "sha256-j32uGBZ5ubAQv+rlas2IKKUD7y8PDG2+KyLRwhDi9YQ=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "25295f77dcbfb77e3951de43e5093c14041ea4bd",
+        "rev": "77cc58b167af410b624f7be03e8816bff8b5cd3d",
         "type": "github"
       },
       "original": {
@@ -598,11 +598,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797151152,
-        "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
+        "lastModified": 1797234158,
+        "narHash": "sha256-89bjpdu3ZntbRaWxgPNpRgejUlmBDdo4CLxtneirpT8=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
+        "rev": "7fff60af384f32fea957f465e76c19b961f5beec",
         "type": "github"
       },
       "original": {

@@ -32,11 +32,15 @@ end, { description = "Browser (workspace 1)" })
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(browser .. " --new-window"), { description = "Browser (new window on current workspace)" })
 hl.bind(mod .. " + D", function()
     hl.dispatch(hl.dsp.focus({ workspace = 3 }))
-    local window = hl.get_windows({ class = "dev.zed.Zed", workspace = 3 })[1]
+    local class = "dev.zed.Zed"
+    local window = hl.get_windows({ class = class, workspace = 3 })[1]
     if window then
         hl.dispatch(hl.dsp.focus({ window = window }))
-    else
+    elseif hl.get_windows({ class = class })[1] then
         hl.exec_cmd("zeditor --new")
+    else
+        -- On cold startup, --new can open an extra window alongside the restored session.
+        hl.exec_cmd("zeditor")
     end
 end, { description = "Dev editor (workspace 3)" })
 hl.bind(mod .. " + SHIFT + D", hl.dsp.exec_cmd("zeditor --new"), { description = "Dev editor (new window on current workspace)" })
