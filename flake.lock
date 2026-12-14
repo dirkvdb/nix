@@ -7,16 +7,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796655715,
-        "narHash": "sha256-DDSVBmrhZzFrFn9YJReLhJ1p1FCDMSd4AW4zdIxUV6M=",
+        "lastModified": 1797255689,
+        "narHash": "sha256-g3k/0mmsgBNwD0MotEWY43hxhEs0cunvo+jsYmAG4jc=",
         "owner": "akitaonrails",
         "repo": "ai-usagebar",
-        "rev": "2c3d2e1e6a24e7c173cf7a0d1126db630e70cdd0",
+        "rev": "bcb2d7e953e8f8abb584f7e883c4f6e7d3804ad5",
         "type": "github"
       },
       "original": {
         "owner": "akitaonrails",
-        "ref": "v1.58.0",
+        "ref": "v1.59.0",
         "repo": "ai-usagebar",
         "type": "github"
       }
