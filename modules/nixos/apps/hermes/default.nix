@@ -7,7 +7,7 @@
 }:
 let
   cfg = config.local.apps.hermes;
-  hermes = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  hermesPackages = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system};
 
   remote = pkgs.writeScriptBin "hermes" ''
     #!${lib.getExe pkgs.fish}
@@ -24,14 +24,11 @@ let
     set command_line (string join ' ' -- exec hermes (string escape --style=script -- $argv))
     exec ${lib.getExe pkgs.openssh} -a $tty -- ${lib.escapeShellArg cfg.gatewayHost} "$command_line"
   '';
-
-  local = pkgs.writeShellScriptBin "hermes-local" ''
-    exec ${lib.getExe hermes} "$@"
-  '';
 in
 {
   options.local.apps.hermes = {
     enable = lib.mkEnableOption "Hermes CLI connected to the remote gateway over SSH";
+    desktop.enable = lib.mkEnableOption "Hermes Desktop";
 
     gatewayHost = lib.mkOption {
       type = lib.types.str;
@@ -40,10 +37,6 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    environment.systemPackages = [
-      remote
-      local
-    ];
-  };
+  config.environment.systemPackages =
+    lib.optional cfg.enable remote ++ lib.optional cfg.desktop.enable hermesPackages.desktop;
 }

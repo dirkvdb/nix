@@ -201,7 +201,10 @@
         flea.enable = true;
         ghostty.enable = true;
         herdr.enable = true;
-        hermes.enable = true;
+        hermes = {
+          enable = true;
+          desktop.enable = true;
+        };
         keepassxc = {
           enable = true;
           databasePaths = [

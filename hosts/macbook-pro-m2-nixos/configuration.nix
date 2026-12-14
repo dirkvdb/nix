@@ -168,7 +168,10 @@ in
         direnv.enable = true;
         element-desktop.enable = true;
         herdr.enable = true;
-        hermes.enable = true;
+        hermes = {
+          enable = true;
+          desktop.enable = true;
+        };
         mqtt.enable = true;
         topq.enable = true;
         spotifast.enable = true;
