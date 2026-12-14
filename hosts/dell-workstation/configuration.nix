@@ -312,6 +312,7 @@
         localsend.enable = true;
         map.enable = true;
         mcp.jira.enable = true;
+        mcp.workplacify.enable = true;
         neovim.enable = true;
         obsidian = {
           enable = true;

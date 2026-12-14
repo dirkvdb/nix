@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  inputs,
   pkgs,
   options,
   mkHome,
@@ -13,9 +14,16 @@ let
   cfg = config.local.apps.opencode;
   sopsEnabled = config.local.apps.sops.enable or false;
   sopsAvailable = options ? sops.templates;
+  jenkinsRmaEnabled = config.local.apps.mcp.jenkins-rma.enable or false;
   jiraEnabled =
     (config.local.apps.mcp.jira.enable or false) && config.local.services.vpnjumphost.enable;
+  workplacifyEnabled = config.local.apps.mcp.workplacify.enable or false;
   mkUserHome = mkHome user.name;
+  jiraCommand = inputs.home-manager.lib.hm.mcp.mkEnvFilesWrapper {
+    inherit pkgs;
+    name = "jira";
+    server = config.home-manager.users.${user.name}.programs.mcp.servers.jira;
+  };
 
   opencodeBaseSettings = {
     "$schema" = "https://opencode.ai/config.json";
@@ -40,28 +48,28 @@ let
         "${unstablePkgs.solidcraft}/bin/solidcraft-cli"
         "mcp"
       ];
-      enabled = true;
-      timeout = 330000;
+      timeout = {
+        startup = 330000;
+        catalog = 330000;
+        execution = 330000;
+      };
     };
   };
   opencodeMcpSettings =
     solidcraftMcpSettings
-    // lib.optionalAttrs jiraEnabled {
-      jira = {
+    // lib.optionalAttrs (sopsAvailable && jenkinsRmaEnabled) {
+      jenkins-rma = {
         type = "local";
-        command = [
-          "uvx"
-          "mcp-atlassian"
-        ];
-        environment = {
-          JIRA_URL = config.sops.placeholder.jira_url;
-          JIRA_USERNAME = config.sops.placeholder.vito_username;
-          JIRA_API_TOKEN = config.sops.placeholder.jira_api_token;
-        };
-        enabled = true;
+        command = [ config.home-manager.users.${user.name}.programs.mcp.servers.jenkins-rma.command ];
       };
     }
-    // lib.optionalAttrs cfg.homeAssistantMcp.enable {
+    // lib.optionalAttrs (sopsAvailable && jiraEnabled) {
+      jira = {
+        type = "local";
+        command = [ "${jiraCommand}" ];
+      };
+    }
+    // lib.optionalAttrs (sopsAvailable && cfg.homeAssistantMcp.enable) {
       "home-assistant" = {
         type = "local";
         command = [
@@ -74,17 +82,29 @@ let
           "https://ha.egstraat.synology.me/api/mcp"
         ];
         environment.API_ACCESS_TOKEN = config.sops.placeholder.home_assistant_api_key;
-        enabled = true;
+      };
+    }
+    // lib.optionalAttrs workplacifyEnabled {
+      workplacify = {
+        type = "remote";
+        url = "https://workplacify.marvintest.vito.be/api/mcp";
+        oauth = {
+          client_id = "workplacify-mcp";
+          scope = "openid profile email";
+          callback_port = 33418;
+          redirect_uri = "http://127.0.0.1:33418/callback";
+        };
       };
     };
   opencodeSettings = opencodeBaseSettings // {
-    mcp = opencodeMcpSettings;
+    mcp.servers = opencodeMcpSettings;
   };
 in
 {
   options.local.apps.opencode = {
     enable = lib.mkEnableOption "OpenCode AI coding agent";
     homeAssistantMcp.enable = lib.mkEnableOption "Home Assistant MCP server";
+
   };
 
   config = lib.mkIf cfg.enable (
@@ -109,12 +129,7 @@ in
         programs.opencode = {
           enable = true;
           package = llmAgentsPkgs.opencode2;
-          settings = lib.optionalAttrs (!sopsAvailable) (
-            opencodeBaseSettings
-            // {
-              mcp = solidcraftMcpSettings;
-            }
-          );
+          settings = lib.optionalAttrs (!sopsAvailable) opencodeSettings;
         };
 
         home.packages = [

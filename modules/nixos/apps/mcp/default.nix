@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   unstablePkgs,
   ...
 }:
@@ -9,8 +10,46 @@ let
   user = config.local.user.name;
   vpnjumphostEnabled = config.local.services.vpnjumphost.enable;
   jiraEnabled = config.local.apps.mcp.jira.enable && vpnjumphostEnabled;
+  jenkinsRmaEnabled = config.local.apps.mcp.jenkins-rma.enable;
+  jenkinsRmaPython = pkgs.python3.withPackages (ps: [
+    (ps.toPythonModule pkgs.mcp-proxy)
+    ps.socksio
+  ]);
+  jenkinsRmaCommand = pkgs.writeScript "jenkins-rma-mcp" ''
+    #!${jenkinsRmaPython}/bin/python3
+    import asyncio
+    import os
+    from pathlib import Path
+
+    from httpx import BasicAuth
+    from mcp_proxy.streamablehttp_client import run_streamablehttp_client
+
+    # Only this MCP process uses the tunnel, and inherited exclusions cannot bypass it.
+    proxy = "socks5h://${config.local.services.vpnjumphost.socksProxyUrl}"
+    os.environ.update(
+        HTTP_PROXY=proxy, HTTPS_PROXY=proxy, http_proxy=proxy, https_proxy=proxy,
+        NO_PROXY="", no_proxy="",
+    )
+
+    token = Path(${builtins.toJSON config.sops.secrets.jenkins_rma_mcp_token.path}).read_text().strip()
+    if not token:
+        raise SystemExit("The Jenkins RMA MCP credential is empty.")
+
+    asyncio.run(run_streamablehttp_client(
+        "https://jenkins-rma.int.vito.be/mcp-server/mcp",
+        auth=BasicAuth(${builtins.toJSON config.local.apps.mcp.jenkins-rma.username}, token),
+    ))
+  '';
 in
 {
+  options.local.apps.mcp.jenkins-rma = {
+    enable = lib.mkEnableOption "Jenkins RMA MCP integration in OpenCode and Zed";
+    username = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      description = "Jenkins user ID paired with the raw API token from SOPS.";
+    };
+  };
+
   options.local.apps.mcp.jira.enable = lib.mkOption {
     type = lib.types.bool;
     default = false;
@@ -20,9 +59,20 @@ in
   options.local.apps.mcp.solidcraft.enable =
     lib.mkEnableOption "Solidcraft MCP integration for AI clients";
 
+  options.local.apps.mcp.workplacify.enable =
+    lib.mkEnableOption "Workplacify MCP integration in OpenCode";
+
+  config.assertions = lib.optional jenkinsRmaEnabled {
+    assertion = vpnjumphostEnabled;
+    message = "local.apps.mcp.jenkins-rma.enable requires local.services.vpnjumphost.enable.";
+  };
+
   config.home-manager.users.${user} = {
     programs.mcp = {
       enable = true;
+      servers.jenkins-rma = lib.mkIf jenkinsRmaEnabled {
+        command = "${jenkinsRmaCommand}";
+      };
       servers.solidcraft = lib.mkIf config.local.apps.mcp.solidcraft.enable {
         command = "${unstablePkgs.solidcraft}/bin/solidcraft-cli";
         args = [ "mcp" ];
