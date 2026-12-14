@@ -5,9 +5,9 @@
   ...
 }:
 {
-  options.local.apps.element-desktop.enable = lib.mkEnableOption "Element Desktop";
+  options.local.apps.matrix.enable = lib.mkEnableOption "Element Desktop (Matrix client)";
 
-  config = lib.mkIf config.local.apps.element-desktop.enable {
+  config = lib.mkIf config.local.apps.matrix.enable {
     environment.systemPackages = with pkgs; [
       # Electron does not auto-detect KeePassXC's Secret Service under Hyprland.
       (symlinkJoin {

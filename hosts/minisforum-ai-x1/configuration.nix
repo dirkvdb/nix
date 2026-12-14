@@ -214,6 +214,7 @@
         };
 
         localsend.enable = true;
+        matrix.enable = true;
         map.enable = true;
         moonlight.enable = true;
         mqtt.enable = true;
