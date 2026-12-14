@@ -72,23 +72,35 @@ in
     users.users.${user}.linger = true;
 
     assertions = [
-
       {
-        assertion = !cfg.matrix.enable || config.local.apps.sops.enable;
-        message = "local.services.hermes.matrix requires local.apps.sops.enable";
+        assertion = config.local.apps.sops.enable;
+        message = "local.services.hermes requires local.apps.sops.enable for OpenObserve credentials";
       }
     ];
 
-    sops = lib.mkIf cfg.matrix.enable {
-      secrets."hermes/matrix_password" = { };
-      templates."hermes-matrix-env" = {
-        owner = user;
-        mode = "0400";
-        content = ''
-          MATRIX_PASSWORD='${config.sops.placeholder."hermes/matrix_password"}'
-        '';
-      };
-    };
+    sops = lib.mkMerge [
+      (lib.mkIf cfg.matrix.enable {
+        secrets."hermes/matrix_password" = { };
+        templates."hermes-matrix-env" = {
+          owner = user;
+          mode = "0400";
+          content = ''
+            MATRIX_PASSWORD='${config.sops.placeholder."hermes/matrix_password"}'
+          '';
+        };
+      })
+      {
+        secrets."hermes/openobserve_mcp_basic_auth" = { };
+        templates."hermes-openobserve-env" = {
+          owner = user;
+          mode = "0400";
+          # Store base64(service-account-email:token), without the Basic prefix.
+          content = ''
+            OPENOBSERVE_MCP_BASIC_AUTH='${config.sops.placeholder."hermes/openobserve_mcp_basic_auth"}'
+          '';
+        };
+      }
+    ];
 
     services.homepage-dashboard.services = lib.mkIf homepage.enable [
       {
@@ -117,7 +129,14 @@ in
         extraDependencyGroups = lib.optional (cfg.matrix.enable && cfg.matrix.e2ee.enable) "matrix-e2ee";
 
         backend.mode = "none";
-        mcpServers.victorialogs.url = "http://nas.fritz.box:9429/mcp";
+        mcpServers.openobserve = {
+          url = "http://nas.fritz.box:9429/api/default/mcp";
+          headers.Authorization = "Basic \${OPENOBSERVE_MCP_BASIC_AUTH}";
+        };
+        mcpServers.victorialogs = {
+          enabled = false;
+          url = "http://nas.fritz.box:9429/mcp";
+        };
 
         # Activation rewrites ~/.hermes/.env from these sources.
         environment = lib.mkIf cfg.matrix.enable (
@@ -135,7 +154,10 @@ in
             MATRIX_E2EE_MODE = "required";
           }
         );
-        environmentFiles = lib.optional cfg.matrix.enable config.sops.templates."hermes-matrix-env".path;
+        environmentFiles = [
+          config.sops.templates."hermes-openobserve-env".path
+        ]
+        ++ lib.optional cfg.matrix.enable config.sops.templates."hermes-matrix-env".path;
 
         settings = {
           inherit webapp;
