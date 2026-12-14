@@ -114,13 +114,13 @@
     # Including vmd keeps the initrd bootable even when the BIOS is left in RAID mode.
     boot.initrd.availableKernelModules = [ "vmd" ];
 
-    # Dell mobile workstations benefit from firmware thermal controls, especially
-    # under sustained workstation CPU/GPU loads.
-    services.thermald.enable = true;
-
     # Pro Max 16 has Thunderbolt 4 ports; bolt handles secure enrollment and
     # authorization of docks and external devices.
     services.hardware.bolt.enable = true;
+
+    # Dell mobile workstations benefit from firmware thermal controls, especially
+    # under sustained workstation CPU/GPU loads.
+    services.thermald.enable = true;
 
     # PCI addresses verified against the Pro Max 16's actual hardware via `lspci`:
     # Intel iGPU at 0000:00:02.0, NVIDIA RTX PRO 1000 Blackwell dGPU at 0000:02:00.0.
@@ -185,8 +185,6 @@
       };
 
       theme.preset = "everforest";
-
-      apps.mcp.jira.enable = true;
 
       system = {
         # Intel Core Ultra 7 265H: 6 P-cores + 8 E-cores + 2 LP E-cores = 16 cores.
@@ -264,25 +262,25 @@
       };
 
       services = {
+        docker.enable = true;
+        fwupd.enable = true;
+        hyprmoncfg.enable = true;
+        officework.enable = true;
+        power-profiles-daemon.enable = true;
+        printing.enable = true;
         ssh = {
           enable = true;
           disablePasswordAuth = true;
         };
-        fwupd.enable = true;
-        hyprmoncfg.enable = true;
-        printing.enable = true;
-        docker.enable = true;
-        power-profiles-daemon.enable = true;
-        tailscale.enable = true;
         syncthing = {
           enable = true;
           shares.secrets = true;
         };
+        tailscale.enable = true;
         vpnjumphost = {
           enable = true;
           pac.enable = true;
         };
-        officework.enable = true;
       };
 
       desktop = {
@@ -302,7 +300,6 @@
         chatgpt.enable = true;
         direnv.enable = true;
         flea.enable = true;
-        spotifast.enable = true;
         ghostty.enable = true;
         herdr.enable = true;
         keepassxc = {
@@ -314,13 +311,14 @@
         };
         localsend.enable = true;
         map.enable = true;
+        mcp.jira.enable = true;
         neovim.enable = true;
         obsidian = {
           enable = true;
           vaults.notes = "Documents/Notes";
         };
-        opencode.enable = true;
         onlyoffice.enable = true;
+        opencode.enable = true;
         panda-reader.enable = true;
         qgis.enable = true;
         remmina = {
@@ -349,6 +347,7 @@
         };
         slack.enable = true;
         sops.enable = true;
+        spotifast.enable = true;
         spotify.enable = true;
         teams.enable = true;
         topq.enable = true;
@@ -361,19 +360,18 @@
           enable = true;
           useLatestUpstream = true;
         };
-
       };
     };
 
     environment.systemPackages = with pkgs; [
-      intel-gpu-tools # intel_gpu_top and related tools
       all-smi
       appimage-run
       gliff
+      intel-gpu-tools # intel_gpu_top and related tools
       make-slack-great-again
       orrery
-      qtcreator
       qt6.qttools # Qt Linguist and related translation tools
+      qtcreator
     ];
   };
 }

@@ -86,12 +86,12 @@
       };
 
       services = {
+        fwupd.enable = true;
+        power-profiles-daemon.enable = true;
         ssh = {
           enable = true;
           disablePasswordAuth = true;
         };
-        fwupd.enable = true;
-        power-profiles-daemon.enable = true;
       };
 
       desktop = {
@@ -106,9 +106,16 @@
 
       apps = {
         fladder.enable = true;
+        ghostty.enable = true;
+        keepassxc = {
+          enable = true;
+          databasePaths = [
+            "/nas/ssd/secrets/Desktop.kdbx"
+          ];
+          keyfilePath = "/nas/secrets/desktop.key";
+        };
         moonlight.enable = true;
         neovim.enable = true;
-        sops.enable = true;
         retro-emulation = {
           enable = true;
           moonlight = {
@@ -126,6 +133,7 @@
             ];
           };
         };
+        sops.enable = true;
         steam = {
           enable = true;
           nonSteamGames = [
@@ -137,14 +145,6 @@
           ];
         };
         zed.enable = true;
-        ghostty.enable = true;
-        keepassxc = {
-          enable = true;
-          databasePaths = [
-            "/nas/ssd/secrets/Desktop.kdbx"
-          ];
-          keyfilePath = "/nas/secrets/desktop.key";
-        };
       };
     };
   };

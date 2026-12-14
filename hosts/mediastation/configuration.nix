@@ -34,8 +34,8 @@
     networking.hosts."192.168.1.13" = [ "nas.local" ];
 
     environment.systemPackages = [
-      pkgs.ghostty.terminfo
       pkgs.dix # diffing snapshots
+      pkgs.ghostty.terminfo
     ];
 
     # Intel GPU utilization uses PMU counters; avoid relaxing perf_event_paranoid globally.
@@ -228,23 +228,22 @@
       ];
     };
     quadlets = {
-      openclaw.enable = false;
-
-      homarr.enable = true;
-      frigate.enable = true;
-      daikin2mqtt.enable = true;
       chromecast2mqtt.enable = true;
-      stromer2mqtt.enable = true;
-      lgtv2mqtt.enable = true;
-      tasmoadmin.enable = true;
-      freshrss.enable = true;
-      spottarr.enable = true;
-      music-assistant.enable = true;
+      daikin2mqtt.enable = true;
       dockhand = {
         enable = true;
         stacksDirectory = "/nas/docker";
       };
+      freshrss.enable = true;
+      frigate.enable = true;
+      homarr.enable = true;
       home-assistant.enable = false;
+      lgtv2mqtt.enable = true;
+      music-assistant.enable = true;
+      openclaw.enable = false;
+      spottarr.enable = true;
+      stromer2mqtt.enable = true;
+      tasmoadmin.enable = true;
     };
 
     local = {
@@ -293,15 +292,11 @@
       };
 
       apps = {
-        sops.enable = true;
         herdr.enable = true;
+        sops.enable = true;
       };
 
       services = {
-        ssh = {
-          enable = true;
-          disablePasswordAuth = true;
-        };
         fwupd.enable = true;
         hermes = {
           enable = true;
@@ -326,6 +321,10 @@
           registration.enable = true;
         };
         nixflix.enable = true;
+        ssh = {
+          enable = true;
+          disablePasswordAuth = true;
+        };
       };
     };
   };

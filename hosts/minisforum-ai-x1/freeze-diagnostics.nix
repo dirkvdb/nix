@@ -13,13 +13,13 @@ let
   };
 in
 {
+  services.journald.extraConfig = ''
+    SyncIntervalSec=30s
+  '';
   services.sysstat = {
     enable = true;
     collect-frequency = "*:00/1";
   };
-  services.journald.extraConfig = ''
-    SyncIntervalSec=30s
-  '';
 
   # PID 1 feeds the hardware watchdog; a stalled recorder must not reboot the host.
   systemd.settings.Manager.RuntimeWatchdogSec = "1min";

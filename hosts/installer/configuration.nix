@@ -383,24 +383,24 @@ in
   environment.systemPackages = with pkgs; [
     deploy-config
     deploy-config-launcher
-    nixos-icons
     nh
+    nixos-icons
     openssl
     # Partition & filesystem tools
-    parted
-    gptfdisk
+    cryptsetup
     dosfstools
     e2fsprogs
-    cryptsetup
+    gptfdisk
+    parted
     # General tools
-    git
-    vim
-    htop
-    rsync
     curl
-    wget
+    git
+    htop
     jq
+    rsync
     tmux
+    vim
+    wget
   ];
 
   # Pin the installer launcher and a terminal to the dock, alongside

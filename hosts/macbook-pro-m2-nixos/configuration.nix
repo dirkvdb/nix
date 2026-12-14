@@ -128,19 +128,19 @@ in
       };
 
       services = {
+        fwupd.enable = true;
+        hyprmoncfg.enable = false;
         nordvpn = {
           enable = true;
           localDns = true;
         };
-        hyprmoncfg.enable = false;
-        ssh.enable = true;
-        fwupd.enable = true;
+        power-profiles-daemon.enable = true;
         printing.enable = true;
+        ssh.enable = true;
         syncthing = {
           enable = true;
           shares.secrets = true;
         };
-        power-profiles-daemon.enable = true;
         tailscale.enable = true;
         vpnjumphost = {
           enable = true;
@@ -166,20 +166,26 @@ in
         celluloid.enable = true;
         chatgpt.enable = true;
         direnv.enable = true;
-        matrix.enable = true;
+        flea.enable = true;
+        foliate.enable = true;
+        ghostty.enable = true;
         herdr.enable = true;
         hermes = {
           enable = true;
           desktop.enable = true;
         };
-        mqtt.enable = true;
-        topq.enable = true;
-        spotifast.enable = true;
-        foliate.enable = true;
-        flea.enable = true;
+        keepassxc = {
+          enable = true;
+          databasePaths = [
+            "${config.local.services.syncthing.shares.secretsPath}/Desktop.kdbx"
+          ];
+          keyfilePath = "${user.homeDir}/.local/share/desktop.key";
+        };
         localsend.enable = true;
         map.enable = true;
+        matrix.enable = true;
         moonlight.enable = true;
+        mqtt.enable = true;
         neovim.enable = true;
         obsidian = {
           enable = true;
@@ -189,6 +195,15 @@ in
         panda-reader.enable = true;
         pi-coding-agent.enable = true;
         solidcraft.enable = true;
+        sops = {
+          enable = true;
+          ageKeyFile = {
+            path = "${user.homeDir}/.config/sops/age/keys.txt";
+          };
+        };
+        spotifast.enable = true;
+        teams.enable = true;
+        topq.enable = true;
         whatsapp.enable = true;
         zathura.enable = true;
         zed = {
@@ -197,22 +212,6 @@ in
           localModels = true;
         };
         zedRemoteOpen.receiver.enable = true;
-
-        sops = {
-          enable = true;
-          ageKeyFile = {
-            path = "${user.homeDir}/.config/sops/age/keys.txt";
-          };
-        };
-        ghostty.enable = true;
-        teams.enable = true;
-        keepassxc = {
-          enable = true;
-          databasePaths = [
-            "${config.local.services.syncthing.shares.secretsPath}/Desktop.kdbx"
-          ];
-          keyfilePath = "${user.homeDir}/.local/share/desktop.key";
-        };
       };
     };
 
@@ -229,16 +228,6 @@ in
       options hid_apple fnmode=2
       options appledrm show_notch=1
     '';
-
-    services.libinput = {
-      enable = true;
-      touchpad = {
-        disableWhileTyping = true;
-        middleEmulation = false;
-        tapping = true;
-        naturalScrolling = true;
-      };
-    };
 
     # Remap Caps Lock to Escape (tap) / arrow layer (hold) using kanata (only for built-in keyboard)
     # The hardware address (2a9b30000) is stable for this M2 MacBook Pro model
@@ -303,18 +292,28 @@ in
       };
     };
 
+    services.libinput = {
+      enable = true;
+      touchpad = {
+        disableWhileTyping = true;
+        middleEmulation = false;
+        tapping = true;
+        naturalScrolling = true;
+      };
+    };
+
     # The NixOS hardening default sets vm.mmap_rnd_bits=33, but the Apple Silicon
     # kernel only supports a maximum of 18 for this value on aarch64.
     boot.kernel.sysctl."vm.mmap_rnd_bits" = 18;
 
     environment.systemPackages = with pkgs; [
+      brightnessctl
       flea
       gliff
       make-slack-great-again
-      vulkan-tools
-      brightnessctl
       music-assistant-desktop
       stream-tube-desktop
+      vulkan-tools
     ];
   };
 }

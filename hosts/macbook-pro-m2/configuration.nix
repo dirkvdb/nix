@@ -30,13 +30,10 @@
       theme.preset = "everforest";
 
       apps = {
-        direnv.enable = true;
-        raycast.enable = true;
-        karabiner.enable = true;
         bitwarden.enable = false;
-        localsend.enable = true;
-        skhd.enable = true;
+        direnv.enable = true;
         ghostty.enable = true;
+        karabiner.enable = true;
         keepassxc = {
           enable = true;
           databasePaths = [
@@ -44,6 +41,9 @@
           ];
           keyfilePath = "/Users/dirk/.local/share/desktop.key";
         };
+        localsend.enable = true;
+        raycast.enable = true;
+        skhd.enable = true;
       };
 
       tools = {
@@ -84,38 +84,38 @@
 
       casks = [
         # Not available for macOS in nixpkgs:
+        # autodesk-fusion
         "balenaetcher"
-        "cyberduck"
-        "google-chrome"
-        "dropbox"
-        "es-de"
-        "cemu"
         # bruno
+        "cemu"
+        "cyberduck"
+        "db-browser-for-sqlite"
+        "dropbox"
+        "dymo-connect"
+        "es-de"
+        "fork"
         "garmin-express"
         "ghostty"
-        "fork"
-        "microsoft-teams"
-        "microsoft-outlook"
-        "microsoft-excel"
+        "google-chrome"
         "microsoft-auto-update"
-        "visual-studio-code"
+        "microsoft-excel"
+        "microsoft-outlook"
+        "microsoft-teams"
         "orbstack"
-        "db-browser-for-sqlite"
-        "dymo-connect"
-        #"qgis"
-        # autodesk-fusion
+        "passepartout"
         "prusaslicer"
+        #"qgis"
         "raycast"
         "spotify"
-        "passepartout"
+        "visual-studio-code"
         "whatsapp"
         "zed"
         "zen"
       ];
 
       brews = [
-        "openconnect"
         "ocproxy"
+        "openconnect"
       ];
     };
   };

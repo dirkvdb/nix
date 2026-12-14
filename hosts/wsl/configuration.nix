@@ -106,8 +106,8 @@
       };
 
       apps = {
-        neovim.enable = true;
         direnv.enable = true;
+        neovim.enable = true;
         sops.enable = true;
       };
 

@@ -153,34 +153,34 @@
       };
 
       services = {
-        nixcfg-update.enable = true;
+        docker.enable = true;
+        eid.enable = true;
+        fwupd.enable = true;
         hyprmoncfg.enable = true;
+        nixcfg-update.enable = true;
         nordvpn = {
           enable = true;
           localDns = true;
         };
+        officework = {
+          enable = true;
+          autostart = false;
+        };
+        power-profiles-daemon.enable = true;
+        printing.enable = true;
         ssh = {
           enable = true;
           disablePasswordAuth = false;
         };
-        fwupd.enable = true;
-        eid.enable = true;
-        printing.enable = true;
         sunshine.enable = true;
         syncthing = {
           enable = true;
           shares.secrets = true;
         };
-        docker.enable = true;
-        power-profiles-daemon.enable = true;
         vpnjumphost = {
           enable = true;
           autostart = false;
           pac.enable = false;
-        };
-        officework = {
-          enable = true;
-          autostart = false;
         };
       };
 
@@ -192,11 +192,10 @@
 
       apps = {
         aichat.enable = true;
+        bitwarden.enable = true;
         celluloid.enable = true;
         chatgpt.enable = true;
-        bitwarden.enable = true;
         direnv.enable = true;
-        spotifast.enable = true;
         fladder.enable = true;
         flea.enable = true;
         ghostty.enable = true;
@@ -212,25 +211,21 @@
           ];
           keyfilePath = "${config.local.user.homeDir}/.local/share/desktop.key";
         };
-
         localsend.enable = true;
-        matrix.enable = true;
         map.enable = true;
+        matrix.enable = true;
         moonlight.enable = true;
         mqtt.enable = true;
-        solidcraft.enable = true;
-        topq.enable = true;
         neovim.enable = true;
         obsidian = {
           enable = true;
           vaults.notes = "Documents/Notes";
         };
-        opencode.enable = true;
         onlyoffice.enable = true;
+        opencode.enable = true;
         panda-reader.enable = true;
         prusa-slicer.enable = true;
         qgis.enable = true;
-        voxtype.enable = true;
         remmina = {
           enable = true;
           connections = {
@@ -251,9 +246,13 @@
         };
         retro-emulation.enable = true;
         slack.enable = true;
+        solidcraft.enable = true;
         sops.enable = true;
+        spotifast.enable = true;
         spotify.enable = true;
         teams.enable = true;
+        topq.enable = true;
+        voxtype.enable = true;
         vscode.enable = true;
         whatsapp.enable = true;
         winboat.enable = true;
@@ -264,7 +263,6 @@
           useLatestUpstream = true;
           localModels = true;
         };
-
       };
     };
 
@@ -348,10 +346,10 @@
       freecad
       gliff
       gnumeric
+      openlogi
+      openscad
       orca-slicer
       orrery
-      openscad
-      openlogi
       stream-tube-desktop
     ];
   };
