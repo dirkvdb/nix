@@ -175,7 +175,7 @@ in
         # Bulk vendoring avoids a remote build and transfer for every unpacked crate.
         cargoDeps = nativePkgs.rustPlatform.fetchCargoVendor {
           inherit (old) pname version src;
-          hash = "sha256-iYhPGUo6Qqv8YqxSp/E9onTA0CMe3C6WOtvNUNb0TrY=";
+          hash = "sha256-2CQzNBCkqC2m+DjeFuzdxycYfSTG127kvsf032OWT+s=";
         };
       });
 
