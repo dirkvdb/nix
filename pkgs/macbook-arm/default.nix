@@ -27,6 +27,7 @@ let
       gitcomet = import ../gitcomet/cross.nix {
         inherit (inputs) nixpkgs rust-overlay;
       };
+      skwir = import ../skwir/cross.nix { inherit (inputs) skwir; };
       zed-editor = import ../zed-editor/cross.nix {
         nixpkgs = inputs.nixpkgs-unstable;
         inherit (inputs) rust-overlay;
@@ -55,7 +56,7 @@ in
     localPackages
     // (removeAttrs inputPackages [ "tabulite-duckdb" ])
     // {
-      inherit (crossPackages) gitcomet zed-editor;
+      inherit (crossPackages) gitcomet skwir zed-editor;
     };
 
   bundle = nativePkgs.linkFarm "aarch64-apps" (

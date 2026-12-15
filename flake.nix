@@ -120,6 +120,11 @@
     };
 
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.4";
+
+    skwir = {
+      url = "github:skwir-org/skwir/v0.9.3";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -171,6 +176,7 @@
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
         zed-remote-open = prev.callPackage ./pkgs/zed-remote-open { };
         stream-tube-desktop = prev.callPackage ./pkgs/stream-tube-desktop { };
+        skwir = inputs.skwir.packages.${prev.stdenv.hostPlatform.system}.default;
         gitcomet =
           let
             rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
@@ -321,7 +327,7 @@
               inherit (pkgs) all-smi;
             }
             // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-              inherit (pkgs) stream-tube-desktop;
+              inherit (pkgs) skwir stream-tube-desktop;
             }
             // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") (
               nixpkgs.lib.mapAttrs' (
