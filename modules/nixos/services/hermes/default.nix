@@ -129,6 +129,9 @@ in
         extraDependencyGroups = lib.optional (cfg.matrix.enable && cfg.matrix.e2ee.enable) "matrix-e2ee";
 
         backend.mode = "none";
+        mcpServers.dockhand = lib.mkIf config.local.apps.mcp.dockhand.enable {
+          inherit (config.home-manager.users.${user}.programs.mcp.servers.dockhand) command;
+        };
         mcpServers.openobserve = {
           url = "http://nas.fritz.box:9429/api/default/mcp";
           headers.Authorization = "Basic \${OPENOBSERVE_MCP_BASIC_AUTH}";

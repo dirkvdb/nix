@@ -293,6 +293,7 @@
 
       apps = {
         herdr.enable = true;
+        mcp.dockhand.enable = true;
         sops.enable = true;
       };
 

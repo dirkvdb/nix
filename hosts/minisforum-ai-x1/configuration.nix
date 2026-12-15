@@ -214,6 +214,7 @@
         localsend.enable = true;
         map.enable = true;
         matrix.enable = true;
+        mcp.dockhand.enable = true;
         moonlight.enable = true;
         mqtt.enable = true;
         neovim.enable = true;

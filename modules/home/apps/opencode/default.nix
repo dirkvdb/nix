@@ -14,6 +14,7 @@ let
   cfg = config.local.apps.opencode;
   sopsEnabled = config.local.apps.sops.enable or false;
   sopsAvailable = options ? sops.templates;
+  dockhandEnabled = config.local.apps.mcp.dockhand.enable or false;
   jenkinsRmaEnabled = config.local.apps.mcp.jenkins-rma.enable or false;
   jiraEnabled =
     (config.local.apps.mcp.jira.enable or false) && config.local.services.vpnjumphost.enable;
@@ -57,6 +58,12 @@ let
   };
   opencodeMcpSettings =
     solidcraftMcpSettings
+    // lib.optionalAttrs (sopsAvailable && dockhandEnabled) {
+      dockhand = {
+        type = "local";
+        command = [ config.home-manager.users.${user.name}.programs.mcp.servers.dockhand.command ];
+      };
+    }
     // lib.optionalAttrs (sopsAvailable && jenkinsRmaEnabled) {
       jenkins-rma = {
         type = "local";

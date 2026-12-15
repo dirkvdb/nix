@@ -40,6 +40,11 @@ in
           owner = user.name;
         };
 
+        secrets.dockhand_nas_mcp_token = lib.mkIf config.local.apps.mcp.dockhand.enable {
+          owner = user.name;
+          mode = "0400";
+        };
+
         secrets.jenkins_rma_mcp_token = lib.mkIf config.local.apps.mcp.jenkins-rma.enable {
           owner = user.name;
           mode = "0400";

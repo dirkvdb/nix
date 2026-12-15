@@ -11,12 +11,13 @@ let
   vpnjumphostEnabled = config.local.services.vpnjumphost.enable;
   jiraEnabled = config.local.apps.mcp.jira.enable && vpnjumphostEnabled;
   jenkinsRmaEnabled = config.local.apps.mcp.jenkins-rma.enable;
-  jenkinsRmaPython = pkgs.python3.withPackages (ps: [
+  dockhandEnabled = config.local.apps.mcp.dockhand.enable;
+  mcpProxyPython = pkgs.python3.withPackages (ps: [
     (ps.toPythonModule pkgs.mcp-proxy)
     ps.socksio
   ]);
   jenkinsRmaCommand = pkgs.writeScript "jenkins-rma-mcp" ''
-    #!${jenkinsRmaPython}/bin/python3
+    #!${mcpProxyPython}/bin/python3
     import asyncio
     import os
     from pathlib import Path
@@ -40,8 +41,32 @@ let
         auth=BasicAuth(${builtins.toJSON config.local.apps.mcp.jenkins-rma.username}, token),
     ))
   '';
+  dockhandCommand = pkgs.writeScript "dockhand-mcp" ''
+    #!${mcpProxyPython}/bin/python3
+    import asyncio
+    import os
+    from pathlib import Path
+
+    from mcp_proxy.streamablehttp_client import run_streamablehttp_client
+
+    token = Path(${builtins.toJSON config.sops.secrets.dockhand_nas_mcp_token.path}).read_text().strip()
+    if not token:
+        raise SystemExit("The Dockhand MCP token is empty.")
+
+    # Keep the LAN connection direct even when the editor inherits proxy settings.
+    no_proxy = ",".join(filter(None, [os.environ.get("no_proxy", os.environ.get("NO_PROXY")), "nas.fritz.box"]))
+    os.environ.update(NO_PROXY=no_proxy, no_proxy=no_proxy)
+
+    asyncio.run(run_streamablehttp_client(
+        "http://nas.fritz.box:8222/mcp",
+        headers={"Authorization": f"Bearer {token}"},
+    ))
+  '';
 in
 {
+  options.local.apps.mcp.dockhand.enable =
+    lib.mkEnableOption "Dockhand MCP integration in OpenCode and Zed";
+
   options.local.apps.mcp.jenkins-rma = {
     enable = lib.mkEnableOption "Jenkins RMA MCP integration in OpenCode and Zed";
     username = lib.mkOption {
@@ -62,14 +87,22 @@ in
   options.local.apps.mcp.workplacify.enable =
     lib.mkEnableOption "Workplacify MCP integration in OpenCode";
 
-  config.assertions = lib.optional jenkinsRmaEnabled {
-    assertion = vpnjumphostEnabled;
-    message = "local.apps.mcp.jenkins-rma.enable requires local.services.vpnjumphost.enable.";
-  };
+  config.assertions =
+    lib.optional jenkinsRmaEnabled {
+      assertion = vpnjumphostEnabled;
+      message = "local.apps.mcp.jenkins-rma.enable requires local.services.vpnjumphost.enable.";
+    }
+    ++ lib.optional dockhandEnabled {
+      assertion = config.local.apps.sops.enable;
+      message = "local.apps.mcp.dockhand.enable requires local.apps.sops.enable.";
+    };
 
   config.home-manager.users.${user} = {
     programs.mcp = {
       enable = true;
+      servers.dockhand = lib.mkIf dockhandEnabled {
+        command = "${dockhandCommand}";
+      };
       servers.jenkins-rma = lib.mkIf jenkinsRmaEnabled {
         command = "${jenkinsRmaCommand}";
       };
