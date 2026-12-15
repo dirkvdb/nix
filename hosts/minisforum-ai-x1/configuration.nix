@@ -199,6 +199,7 @@
         fladder.enable = true;
         flea.enable = true;
         ghostty.enable = true;
+        gridcraft.enable = true;
         herdr.enable = true;
         hermes = {
           enable = true;
@@ -222,7 +223,7 @@
           enable = true;
           vaults.notes = "Documents/Notes";
         };
-        onlyoffice.enable = true;
+
         opencode.enable = true;
         panda-reader.enable = true;
         prusa-slicer.enable = true;
@@ -258,6 +259,7 @@
         whatsapp.enable = true;
         winboat.enable = true;
         wine.enable = true;
+        wordcraft.enable = true;
         zathura.enable = true;
         zed = {
           enable = true;
