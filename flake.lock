@@ -599,11 +599,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797237067,
-        "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
+        "lastModified": 1797345060,
+        "narHash": "sha256-ArqAq2Ja6u1/b2z9/UBzr/jKD0Os53QsfKOf2TpoWUU=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
+        "rev": "ff454c7be1850e2c32742fb5613b39ebcd682166",
         "type": "github"
       },
       "original": {
@@ -625,11 +625,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797256094,
-        "narHash": "sha256-+La03qSc9UNOwb0FZJjh1Xwv90WGrW6EFSgveDPxXkA=",
+        "lastModified": 1797317593,
+        "narHash": "sha256-FPl2ZXyNGjzNt+R7t9S6OILOz5lcB/SjdXPaw5WXzJQ=",
         "ref": "main",
-        "rev": "1c9e9de1c0a7a639ea3b8c58880af5dfd5be8f56",
-        "revCount": 157,
+        "rev": "f2f4d939c3f19dc804a4e31876e03c15417dbaf5",
+        "revCount": 158,
         "type": "git",
         "url": "https://github.com/dirkvdb/map.git"
       },
@@ -826,11 +826,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "lastModified": 1797189117,
+        "narHash": "sha256-vrZ57D6py3H5lm1PIVOoIsn2MKetRMkXCz/YKuyb19A=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "github"
       },
       "original": {
@@ -935,11 +935,11 @@
     },
     "nixpkgs_8": {
       "locked": {
-        "lastModified": 1797125402,
-        "narHash": "sha256-slJytNvXdFu/FBQyRqqU1AQ5BKncl0tQv/tYfo0+hu0=",
+        "lastModified": 1797243615,
+        "narHash": "sha256-cYyke1a3amlesLdu33moyhg7741pkxk5mSHfta6kYyo=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "93e159b2eb4521db5e8710e175eec9cbbe4043c5",
+        "rev": "58ac2f0e900fb9d4929b18f4e4c5864aeabeb978",
         "type": "github"
       },
       "original": {
@@ -1527,11 +1527,11 @@
         "rust-overlay": "rust-overlay_5"
       },
       "locked": {
-        "lastModified": 1797058403,
-        "narHash": "sha256-9zM83m2wfIWu25/iLe8vughvog5KogAOryg+I0Q1AUI=",
+        "lastModified": 1797352628,
+        "narHash": "sha256-HzlfYUhqwBW7wl2avQQpLBxq2QA3Q3CzntNUoIiAc/U=",
         "owner": "dirkvdb",
         "repo": "topq",
-        "rev": "865165c8c0f97bb60c3a07c0bd51eb9e8c3778dd",
+        "rev": "af1d413cff782ed33a6da96ee04fd19a37c84f2e",
         "type": "github"
       },
       "original": {
