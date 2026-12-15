@@ -8,25 +8,22 @@ jobs:
     name: "validate flake configurations"
     runs-on: ubuntu-latest
     permissions:
-      actions: write
+      contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@v31
-        with:
-          extra_nix_config: |
-            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - uses: nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
-          gc-max-store-size-linux: 1G
-          purge: true
-          purge-prefixes: nix-${{ runner.os }}-
-          purge-created: 0
-          purge-last-accessed: P1DT12H
-          purge-primary-key: never
+      # Do not cache the Nix store: validation fetches a private flake input.
       - name: "Validate flake outputs"
+        env:
+          VPN_JUMPHOST_READ_TOKEN: ${{ secrets.VPN_JUMPHOST_READ_TOKEN }}
         run: |
+          if [ -z "$VPN_JUMPHOST_READ_TOKEN" ]; then
+            echo '::error::The VPN_JUMPHOST_READ_TOKEN Actions secret is required.'
+            exit 1
+          fi
+          export NIX_CONFIG="access-tokens = github.com=$VPN_JUMPHOST_READ_TOKEN"
           nix flake show
           nix eval --raw .#nixosConfigurations.mini.config.system.build.toplevel.type
           nix eval --raw .#nixosConfigurations.wsl.config.system.build.toplevel.type
