@@ -176,7 +176,10 @@
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
         zed-remote-open = prev.callPackage ./pkgs/zed-remote-open { };
         stream-tube-desktop = prev.callPackage ./pkgs/stream-tube-desktop { };
-        skwir = inputs.skwir.packages.${prev.stdenv.hostPlatform.system}.default;
+        skwir = import ./pkgs/skwir/media-plugins.nix {
+          inherit (inputs) skwir;
+          inherit (prev.stdenv.hostPlatform) system;
+        } inputs.skwir.packages.${prev.stdenv.hostPlatform.system}.default;
         gitcomet =
           let
             rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
