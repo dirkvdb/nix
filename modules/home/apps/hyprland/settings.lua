@@ -182,6 +182,9 @@ hl.workspace_rule({ workspace = "9", persistent = true })
 -- Disable window opacity
 hl.window_rule({ match = { class = ".*" }, opacity = "1 1" })
 
+-- Stream Tube feels sluggish at the trackpad's 0.3 scroll factor.
+hl.window_rule({ match = { class = "streamtube" }, scroll_touchpad = 1.0 })
+
 -- Floating windows
 hl.window_rule({ match = { tag = "floating-window" }, float = true })
 hl.window_rule({ match = { tag = "floating-window" }, center = true })
