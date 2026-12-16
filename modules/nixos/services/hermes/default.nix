@@ -11,6 +11,16 @@ let
   homepage = config.services.homepage-dashboard;
   baseUrl = "http://mini.fritz.box:13305/v1";
 
+  # Resolved GitHub inputs expose the commit, not the requested release tag.
+  lock = builtins.fromJSON (builtins.readFile ../../../../flake.lock);
+  hermesInput = lock.nodes.${lock.nodes.${lock.root}.inputs.hermes-agent};
+  hermesTag = hermesInput.original.ref or "";
+  hermesVersion =
+    if builtins.match "v[0-9]+[.][0-9]+[.][0-9]+" hermesTag != null then
+      lib.removePrefix "v" hermesTag
+    else
+      throw "The Hermes Agent package requires a vMAJOR.MINOR.PATCH flake input tag.";
+
   webapp = {
     enabled = true;
     host = cfg.lanAddress;
@@ -125,6 +135,10 @@ in
       services.hermes-agent = {
         enable = true;
         gateway.enable = true;
+        # Upstream's Nix build stamps 0.0.0 unless given a release version.
+        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+          version = hermesVersion;
+        };
         extraPackages = [ pkgs.signal-cli ];
         extraDependencyGroups = lib.optional (cfg.matrix.enable && cfg.matrix.e2ee.enable) "matrix-e2ee";
 
