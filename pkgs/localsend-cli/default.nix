@@ -4,7 +4,7 @@
   fetchFromGitHub,
 }:
 let
-  version = "1.18.2";
+  version = "1.19.0";
   cargoFlags = [
     "-p"
     "localsend-cli"
@@ -18,10 +18,10 @@ rustPlatform.buildRustPackage {
     owner = "localsend";
     repo = "localsend";
     tag = "v${version}";
-    hash = "sha256-hP4whBkBQ/FEnUOjgeC+HIzrWhtbME6HGxmwwvTSSeI=";
+    hash = "sha256-9HDKDdYhiDow71C3xlgkBNnTFKM18QoTa3YADh6Dz88=";
   };
 
-  cargoHash = "sha256-lgg+f7gLHUG4pYUAJW+nIrS8vUX4x+daupgCG8jct/Q=";
+  cargoHash = "sha256-Wkkn+gpYcvmYTVejwuq9PfVsfFm3IwwZQpRUuC7Ir8M=";
   cargoBuildFlags = cargoFlags;
   cargoInstallFlags = cargoFlags;
   doCheck = false;
