@@ -5,11 +5,20 @@ let
   crossPkgs = nativePkgs.pkgsCross.aarch64-multiplatform;
   inherit (nativePkgs) lib;
 
+  rustPkgs = import inputs.nixpkgs {
+    system = "x86_64-linux";
+    overlays = [ inputs.rust-overlay.overlays.default ];
+  };
+  fleaRustToolchain = rustPkgs.rust-bin.stable."1.100.1".default.override {
+    targets = [ "aarch64-unknown-linux-gnu" ];
+  };
+
   localPackages = import ./local.nix {
     inherit nativePkgs armPkgs crossPkgs;
-    unstableRustPlatform =
-      (import inputs.nixpkgs-unstable { system = "x86_64-linux"; })
-      .pkgsCross.aarch64-multiplatform.rustPlatform;
+    fleaRustPlatform = crossPkgs.makeRustPlatform {
+      cargo = fleaRustToolchain;
+      rustc = fleaRustToolchain;
+    };
   };
   inputPackages = import ./input-apps.nix {
     inherit

@@ -54,7 +54,7 @@
   zstd,
 }:
 let
-  version = "0.4.3";
+  version = "0.5.0";
   terminalLauncher = writeShellScriptBin "xdg-terminal-exec" ''
     # Host terminals must use their own libraries, not Flea's bundled runtime.
     unset LD_LIBRARY_PATH
@@ -132,12 +132,12 @@ rustPlatform.buildRustPackage {
     owner = "thisisgm";
     repo = "flea";
     tag = "v${version}";
-    hash = "sha256-/s2ego3S/gqqZABrEEa3Z0PSWxwUvntLA4GMLVcUZaE=";
+    hash = "sha256-zVNNwDlu/XFH6/yLvVPtZT2iK4Ma9t+Lr0Eoi8CnBYA=";
   };
 
   patches = [ ./system-icons.patch ];
 
-  cargoHash = "sha256-Hj7lC1WrUD+amqV+AKoAuIs88HYjCeWYTbWGcPVCpCw=";
+  cargoHash = "sha256-R/zXvP4Y7LFUzjLl5tJ5bo9uA8Q/onPWbdzy/b1HuYI=";
   cargoBuildFlags = [
     "--workspace"
     "--bins"
@@ -163,23 +163,10 @@ rustPlatform.buildRustPackage {
   buildInputs = runtimeLibs;
 
   postPatch = ''
-        old="$(printf '%s\n' '    "/usr",' '    "/usr",' '    "--ro-bind",' '    "/etc",' '    "/etc",')"
-        new="$(printf '%s\n' '    "/usr",' '    "/usr",' '    "--ro-bind",' '    "/nix",' '    "/nix",' '    "--ro-bind",' '    "/etc",' '    "/etc",')"
-        substituteInPlace src/backend/sandbox.rs --replace-fail "$old" "$new"
-        # Store binaries are already mounted read-only. FHS user namespaces map
-        # their root owner to nobody, so rebinding them fails the external-tool check.
-        substituteInPlace src/backend/thumbbind.rs \
-          --replace-fail 'const JAIL_ROOTS: [&str; 6] = ["/usr", "/etc", "/bin", "/sbin", "/lib", "/lib64"];' \
-            'const JAIL_ROOTS: [&str; 7] = ["/usr", "/etc", "/bin", "/sbin", "/lib", "/lib64", "/nix/store"];' \
-          --replace-fail 'const MOUNTED: [&str; 2] = ["/usr", "/etc"];' \
-            'const MOUNTED: [&str; 3] = ["/usr", "/etc", "/nix/store"];'
         # The media sandbox re-execs the Nix ELF directly, so restore its packaged
         # library path after --clearenv removes the wrapper environment.
         substituteInPlace crates/flea-gui/src/g2/media_preview/sandbox.rs \
           --replace-fail '        "--clearenv",' '        "--clearenv",
-                "--ro-bind",
-                "/nix/store",
-                "/nix/store",
                 "--setenv",
                 "LD_LIBRARY_PATH",
                 "${lib.makeLibraryPath runtimeLibs}",'
@@ -222,14 +209,10 @@ rustPlatform.buildRustPackage {
             }
         }
         let options = Options {'
-        # --print-cmd resolves a terminal that Flea then spawns directly, bypassing
-        # terminalLauncher. Do not pass Flea's runtime libraries to that host binary.
+        # Resolved terminals may bypass terminalLauncher and start a host binary.
         substituteInPlace src/terminal.rs \
-          --replace-fail '    match terminal.spawn() {' '    terminal.env_remove("LD_LIBRARY_PATH");
-    match terminal.spawn() {'
-        substituteInPlace src/defaults.rs \
-          --replace-fail '/usr/lib/flea/flea-filemanager1' \
-            '${placeholder "out"}/lib/flea/flea-filemanager1'
+          --replace-fail '    detach(&mut terminal);' '    terminal.env_remove("LD_LIBRARY_PATH");
+    detach(&mut terminal);'
   '';
 
   postInstall = ''
@@ -240,6 +223,8 @@ rustPlatform.buildRustPackage {
     install -Dm755 tools/flea-portal $out/lib/flea/flea-portal
     install -Dm755 tools/flea-filemanager1 $out/lib/flea/flea-filemanager1
     install -Dm755 tools/flea-mpris $out/lib/flea/flea-mpris
+    install -Dm644 tools/flea_helper.py tools/flea_portal_request.py \
+      tools/flea_udisks_properties.py tools/flea_udisks_volume.py -t $out/lib/flea
 
     install -Dm644 packaging/flea.portal $out/share/xdg-desktop-portal/portals/flea.portal
     install -Dm644 packaging/org.freedesktop.impl.portal.desktop.flea.service \
@@ -248,8 +233,9 @@ rustPlatform.buildRustPackage {
       $out/share/dbus-1/services/com.thisisgm.flea.FileManager1.service
     install -Dm644 packaging/com.thisisgm.flea.desktop \
       $out/share/applications/com.thisisgm.flea.desktop
-    install -Dm644 packaging/com.thisisgm.flea.svg \
-      $out/share/icons/hicolor/scalable/apps/com.thisisgm.flea.svg
+    install -Dm644 packaging/com.thisisgm.flea.svg packaging/com.thisisgm.flea-logo.svg \
+      -t $out/share/icons/hicolor/scalable/apps
+    install -Dm644 packaging/com.thisisgm.flea.metainfo.xml -t $out/share/metainfo
     install -Dm644 LICENSE THIRD-PARTY-LICENSES.txt -t $out/share/licenses/flea
 
     install -Dm644 ui/qmldir ui/*.qml ui/*.js -t $out/share/flea/ui
@@ -268,8 +254,6 @@ rustPlatform.buildRustPackage {
       --replace-fail '/usr/lib/flea/flea-portal' "$out/lib/flea/flea-portal"
     substituteInPlace $out/share/dbus-1/services/com.thisisgm.flea.FileManager1.service \
       --replace-fail '/usr/lib/flea/flea-filemanager1' "$out/lib/flea/flea-filemanager1"
-    substituteInPlace $out/lib/flea/flea-portal $out/lib/flea/flea-filemanager1 \
-      --replace-fail '/usr/bin/flea' "$out/bin/flea"
   '';
 
   postFixup = ''
@@ -286,7 +270,7 @@ rustPlatform.buildRustPackage {
   passthru = { inherit runtimeInputs; };
 
   meta = {
-    description = "Fast, keyboard-first file manager for Omarchy";
+    description = "Fast, keyboard-first file manager for Linux";
     homepage = "https://github.com/thisisgm/flea";
     license = with lib.licenses; [
       asl20

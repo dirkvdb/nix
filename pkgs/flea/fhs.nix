@@ -75,6 +75,7 @@ buildFHSEnv {
     substituteInPlace $out/share/dbus-1/services/com.thisisgm.flea.FileManager1.service \
       --replace-fail '${flea-unwrapped}/lib/flea/flea-filemanager1' "$out/bin/flea --flea-filemanager1"
     ln -s ${flea-unwrapped}/share/icons $out/share/icons
+    ln -s ${flea-unwrapped}/share/metainfo $out/share/metainfo
     ln -s ${flea-unwrapped}/share/xdg-desktop-portal $out/share/xdg-desktop-portal
   '';
   meta = flea-unwrapped.meta // {

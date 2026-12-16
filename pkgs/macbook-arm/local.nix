@@ -2,7 +2,7 @@
   nativePkgs,
   armPkgs,
   crossPkgs,
-  unstableRustPlatform,
+  fleaRustPlatform,
 }:
 let
   inherit (nativePkgs) lib;
@@ -177,7 +177,7 @@ in
 
   flea-unwrapped =
     (crossPkgs.callPackage ../flea/default.nix {
-      rustPlatform = unstableRustPlatform;
+      rustPlatform = fleaRustPlatform;
       localsend-cli = crossPkgs.callPackage ../localsend-cli/default.nix { };
       inherit (armPkgs)
         alsa-lib
@@ -228,10 +228,22 @@ in
       inherit (buildPkgs) cmake makeWrapper pkg-config;
       writeShellScriptBin = crossPkgs.writeShellScriptBin;
     }).overrideAttrs
-      (_old: {
+      (old: {
         strictDeps = true;
         # The focused GUI tests must not execute ARM binaries on the x86 builder.
         doCheck = false;
+        env = (old.env or { }) // {
+          # Rust 1.100 defaults to lld on x86_64, which rejects ARM libraries
+          # on the search path when linking native build scripts.
+          RUSTC_WRAPPER = buildPkgs.writeShellScript "flea-rustc-wrapper" ''
+            for arg in "$@"; do
+              if [[ "$arg" == --target ]]; then
+                exec "$@"
+              fi
+            done
+            exec "$@" -C linker-features=-lld
+          '';
+        };
       });
 
   lazybw = crossPkgs.callPackage ../lazybw/default.nix {

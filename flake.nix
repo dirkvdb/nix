@@ -193,7 +193,7 @@
         };
         flea-unwrapped = prev.callPackage ./pkgs/flea {
           localsend-cli = final.localsend-cli;
-          inherit (prev) rustPlatform;
+          rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.1";
         };
         flea = prev.callPackage ./pkgs/flea/fhs.nix {
           inherit (final) flea-unwrapped;
