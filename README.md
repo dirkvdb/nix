@@ -7,6 +7,28 @@ sudo sbctl create-keys
 Register the KeePassXC Git credential helper:
 - git-credential-keepassxc configure
 
+## Unattended Tailscale enrollment for personal devices
+
+The MacBook and Dell use untagged Tailscale enrollment so they can use Taildrop.
+Generate an auth key from the Tailscale account that owns both devices. Leave
+**Tags** and **Ephemeral** off, and enable **Reusable** to enroll both with one
+key. Use a short expiry; enrollment persists after the auth key expires.
+
+From the repo root, open `sops edit modules/nixos/apps/sops/secrets.yaml` and set
+`tailscale_personal_auth_key` to the new key. Leave `tailscale_client_secret`
+unchanged; other hosts still use it for tagged enrollment.
+
+A device that is already connected as `tag:nixos` won't be automatically
+re-enrolled. After applying the configuration, migrate it once from a local
+terminal (reauthentication can interrupt tailnet connectivity):
+
+```bash
+sudo tailscale login --advertise-tags= --auth-key=file:/run/secrets/tailscale_personal_auth_key
+```
+
+Run `tailscale file cp --targets` to check for eligible peers. Once both devices
+are enrolled, you can revoke the reusable key without disconnecting them.
+
 # Install home manager config on a non nixos system
 ```bash
 nix run github:nix-community/home-manager/release-26.11 -- \

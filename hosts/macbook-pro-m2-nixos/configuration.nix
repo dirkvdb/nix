@@ -141,7 +141,10 @@ in
           enable = true;
           shares.secrets = true;
         };
-        tailscale.enable = true;
+        tailscale = {
+          enable = true;
+          personalEnrollment = true;
+        };
         vpnjumphost = {
           enable = true;
           autostart = false;
