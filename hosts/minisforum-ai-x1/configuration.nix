@@ -292,6 +292,7 @@
           "http://mini.fritz.box:13305"
           "https://ai.hl.vandenboer.eu/"
         ];
+        recipeOptions."builtin.lfm3-1.7b-FLM".ctx_size = 32768;
         recipeOptions."builtin.qwen3.6-moe-35b-a3b-FLM" = {
           ctx_size = 65536;
           flm_args = "--prefill-chunk-len 8192";
@@ -327,20 +328,25 @@
                 "--presence-penalty 0.0"
                 "--repeat-penalty 1.0"
                 "--spec-draft-n-max 2"
+                # Read the Engram embedding table from disk on demand instead of keeping it in VRAM.
+                "--load-mode mmap"
+                "--lazy-mode on"
+                "-ot per_layer_token_embd=CPU"
               ];
             };
           };
 
-          "Qwen4-35B-A3B-GGUF-UD-Q2_K_XL" = Qwen4-35B-A3B // {
-            checkpoint = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q2_K_XL";
+          "Qwen4-35B-A3B-GGUF-UD-Q6_K_XL" = Qwen4-35B-A3B // {
+            checkpoint = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q6_K_XL";
           };
         };
 
         models = [
+          "lfm3-1.7b-FLM"
           "qwen3.6-moe-35b-a3b-FLM"
           "Qwen3.8-Flash-Next-MTP"
           "Qwen4-35B-A3B"
-          "Qwen4-35B-A3B-GGUF-UD-Q2_K_XL"
+          "Qwen4-35B-A3B-GGUF-UD-Q6_K_XL"
         ];
       };
     };

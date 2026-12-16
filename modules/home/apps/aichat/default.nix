@@ -19,6 +19,11 @@ in
       type = lib.types.listOf lib.types.attrs;
       default = [
         {
+          name = "lfm3-1.7b-FLM";
+          max_input_tokens = 32768;
+          supports_function_calling = true;
+        }
+        {
           name = "qwen3.5-9b-FLM";
           supports_vision = true;
           supports_function_calling = true;
@@ -33,6 +38,10 @@ in
         }
         {
           name = "Qwen4-35B-A3B";
+          supports_function_calling = true;
+        }
+        {
+          name = "Qwen4-35B-A3B-GGUF-UD-Q6_K_XL";
           supports_function_calling = true;
         }
       ];
