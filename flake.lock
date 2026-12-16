@@ -617,11 +617,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797410883,
-        "narHash": "sha256-/qTsEk8lo6VmwqQIos1m8Yfe0HwyrXkbozcQsW5XhRI=",
+        "lastModified": 1797417168,
+        "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "015f19d66ea247e667bbfb87c78caf1b01556741",
+        "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
         "type": "github"
       },
       "original": {
@@ -643,11 +643,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797366240,
-        "narHash": "sha256-AoiymX0/lmM1D7PmJXKyInqXDCQ+9ZV3bm0mqRJenEY=",
+        "lastModified": 1797426969,
+        "narHash": "sha256-5w80s6GNIpoFiqRCgSqbu04BeTLWghAt9y4w39e/hsw=",
         "ref": "main",
-        "rev": "f982c42fb2ab05e7ae67976b79d8efb0ac2787a4",
-        "revCount": 159,
+        "rev": "74a7e853d885058389536c797ab0e7675e9d359e",
+        "revCount": 166,
         "type": "git",
         "url": "https://github.com/dirkvdb/map.git"
       },
@@ -696,11 +696,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1797408816,
-        "narHash": "sha256-jIKrN7AAupzmw2/YuODU69yFKwPYKoc9K0nfP5JVypo=",
+        "lastModified": 1797426102,
+        "narHash": "sha256-10JLuE6kjaz+ciSCwYb59h4ufL/FgFLw9Sq9TnXpSE8=",
         "owner": "noamsto",
         "repo": "nix-amd-ai",
-        "rev": "29ae06c74416b3b56a2d80f00e17da35abd2703f",
+        "rev": "89acba259b5c0602bbd9fcc4ac42f4228c20eca8",
         "type": "github"
       },
       "original": {
@@ -844,11 +844,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797189117,
-        "narHash": "sha256-vrZ57D6py3H5lm1PIVOoIsn2MKetRMkXCz/YKuyb19A=",
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       },
       "original": {
@@ -953,11 +953,11 @@
     },
     "nixpkgs_8": {
       "locked": {
-        "lastModified": 1797243615,
-        "narHash": "sha256-cYyke1a3amlesLdu33moyhg7741pkxk5mSHfta6kYyo=",
+        "lastModified": 1797330049,
+        "narHash": "sha256-SLcNXthx/POOy9VnQ0bF5uYRz3e6WL+MZzaslFSGesA=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "58ac2f0e900fb9d4929b18f4e4c5864aeabeb978",
+        "rev": "1a164748c5d5451df848db85587cb879247d700a",
         "type": "github"
       },
       "original": {
@@ -1608,11 +1608,11 @@
         "rust-overlay": "rust-overlay_6"
       },
       "locked": {
-        "lastModified": 1797352628,
-        "narHash": "sha256-HzlfYUhqwBW7wl2avQQpLBxq2QA3Q3CzntNUoIiAc/U=",
+        "lastModified": 1797411663,
+        "narHash": "sha256-xgafMkP0xQSrAdDS7F0+Y0+53d6Vv5GMBFwMK8orPx8=",
         "owner": "dirkvdb",
         "repo": "topq",
-        "rev": "af1d413cff782ed33a6da96ee04fd19a37c84f2e",
+        "rev": "b01b82cc96cc769c04f910f7fb61eb54784ce80d",
         "type": "github"
       },
       "original": {
