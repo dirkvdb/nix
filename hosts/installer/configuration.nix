@@ -403,11 +403,14 @@ in
     wget
   ];
 
+  environment.gnome.excludePackages = [ pkgs.nautilus ];
+  services.gnome.sushi.enable = false;
+
   # Pin the installer launcher and a terminal to the dock, alongside
   # Firefox for handling captive portals during Wi-Fi setup.
   services.desktopManager.gnome.favoriteAppsOverride = lib.mkForce ''
     [org.gnome.shell]
-    favorite-apps=[ 'deploy-config.desktop', 'firefox.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Nautilus.desktop', 'gparted.desktop' ]
+    favorite-apps=[ 'deploy-config.desktop', 'firefox.desktop', 'org.gnome.Terminal.desktop', 'gparted.desktop' ]
   '';
 
   # Enable SSH so you can connect remotely during install

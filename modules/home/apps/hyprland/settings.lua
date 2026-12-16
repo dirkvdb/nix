@@ -205,12 +205,12 @@ hl.window_rule({ match = { class = "com.thisisgm.flea.picker" }, size = "1200 80
 
 -- Tag floating windows
 hl.window_rule({
-    match = { class = "(blueberry.py|io.github.kaii_lb.Overskride|Impala|Wiremix|org.gnome.NautilusPreviewer|com.gabm.satty|About|TUI.float|org.keepassxc.KeePassXC)" },
+    match = { class = "(blueberry.py|io.github.kaii_lb.Overskride|Impala|Wiremix|com.gabm.satty|About|TUI.float|org.keepassxc.KeePassXC)" },
     tag = "+floating-window",
 })
 hl.window_rule({
     match = {
-        class = "(xdg-desktop-portal-gtk|sublime_text|DesktopEditors|org.gnome.Nautilus)",
+        class = "(xdg-desktop-portal-gtk|sublime_text|DesktopEditors)",
         title = "^(Open.*Files?|Open [F|f]older.*|Save.*Files?|Save.*As|Save|All Files)",
     },
     tag = "+floating-window",
@@ -246,7 +246,7 @@ hl.window_rule({ match = { class = "^(Bitwarden|org.keepassxc.KeePassXC)$" }, no
 -- Workspace assignments
 hl.window_rule({ match = { class = "(vivaldi-stable)" }, workspace = "1" })
 hl.window_rule({ match = { class = "(firefox|Firefox|librewolf)" }, workspace = "1" })
-hl.window_rule({ match = { class = "(com.thisisgm.flea|org.gnome.Nautilus|thunar)" }, workspace = "5" })
+hl.window_rule({ match = { class = "(com.thisisgm.flea|thunar)" }, workspace = "5" })
 hl.window_rule({ match = { class = "(spotify|Spotify|spotifast|chrome-open\\.spotify\\.com__.*)" }, workspace = "9" })
 hl.window_rule({ match = { class = "(sublime_merge)" }, workspace = "6" })
 hl.window_rule({ match = { class = "gitcomet" }, workspace = "6" })

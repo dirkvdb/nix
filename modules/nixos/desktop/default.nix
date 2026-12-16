@@ -10,13 +10,6 @@ let
 in
 {
   options.local.desktop.mimeTypes = {
-    nautilus = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [
-        "inode/directory"
-      ];
-      description = "MIME types for which Nautilus is the default handler.";
-    };
 
     fileRoller = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -77,7 +70,7 @@ in
       eyedropper
       font-manager
       gsettings-qt
-      nautilus
+
       ffmpegthumbnailer
       file-roller # archive manager
       notify-desktop # cmd for sending notifications
@@ -85,21 +78,17 @@ in
     ];
 
     services = {
-      gvfs.enable = true; # Nautilus
+      gvfs.enable = true;
       devmon.enable = true; # automatic device mounting daemon
       udisks2.enable = true; # DBus service that allows applications to query and manipulate storage devices
       # upower.enable = true; # D-Bus service for power management.
       # power-profiles-daemon.enable = true;
-
-      gnome = {
-        sushi.enable = true; # a quick previewer for nautilus
-      };
     };
 
     home-manager.users.${user.name} = {
-      xdg.mimeApps.defaultApplications =
-        lib.genAttrs cfg.mimeTypes.nautilus (_: "org.gnome.Nautilus.desktop")
-        // lib.genAttrs cfg.mimeTypes.fileRoller (_: "org.gnome.FileRoller.desktop");
+      xdg.mimeApps.defaultApplications = lib.genAttrs cfg.mimeTypes.fileRoller (
+        _: "org.gnome.FileRoller.desktop"
+      );
     };
   };
 }
