@@ -17,6 +17,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   mkHome,
   ...
@@ -25,6 +26,7 @@
 let
   inherit (config.local) user;
   cfg = config.local.services.vpnjumphost;
+  sopsAvailable = options ? sops.templates;
   mkUserHome = mkHome user.name;
 
   configName = "vpn-jumphost-config.toml";
@@ -108,11 +110,15 @@ in
       {
         assertions = [
           {
-            assertion = config.local.apps.sops.enable;
-            message = "local.services.vpnjumphost.enable requires local.apps.sops.enable for the VPN endpoint configuration.";
+            assertion = sopsAvailable && (config.local.apps.sops.enable or false);
+            message = "local.services.vpnjumphost.enable requires system-level SOPS support and local.apps.sops.enable for the VPN endpoint configuration.";
           }
         ];
 
+        local.system.network.proxy.pacUrl =
+          lib.mkIf cfg.pac.enable "http://127.0.0.1:${toString cfg.pac.port}/proxy.pac";
+      }
+      (lib.optionalAttrs sopsAvailable {
         sops.secrets."vito_vpn/url" = { };
         sops.secrets."vito_vpn/host" = { };
         sops.templates.${configName} = {
@@ -136,10 +142,7 @@ in
             password_file = "/run/secrets/vito_password"
           '';
         };
-
-        local.system.network.proxy.pacUrl =
-          lib.mkIf cfg.pac.enable "http://127.0.0.1:${toString cfg.pac.port}/proxy.pac";
-      }
+      })
       (mkUserHome {
 
         home.packages = [
