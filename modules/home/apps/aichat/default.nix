@@ -19,7 +19,7 @@ in
       type = lib.types.listOf lib.types.attrs;
       default = [
         {
-          name = "lfm3-1.7b-FLM";
+          name = "lfm3-dspark-1.7b-FLM";
           max_input_tokens = 32768;
           supports_function_calling = true;
         }

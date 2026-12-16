@@ -292,7 +292,7 @@
           "http://mini.fritz.box:13305"
           "https://ai.hl.vandenboer.eu/"
         ];
-        recipeOptions."builtin.lfm3-1.7b-FLM".ctx_size = 32768;
+        recipeOptions."builtin.lfm3-dspark-1.7b-FLM".ctx_size = 32768;
         recipeOptions."builtin.qwen3.6-moe-35b-a3b-FLM" = {
           ctx_size = 65536;
           flm_args = "--prefill-chunk-len 8192";
@@ -342,7 +342,7 @@
         };
 
         models = [
-          "lfm3-1.7b-FLM"
+          "lfm3-dspark-1.7b-FLM"
           "qwen3.6-moe-35b-a3b-FLM"
           "Qwen3.8-Flash-Next-MTP"
           "Qwen4-35B-A3B"
