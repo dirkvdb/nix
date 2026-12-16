@@ -8,7 +8,8 @@
 #   - PAC HTTP server
 #   - Sleep/wake detection and automatic reconnection
 #
-# Configuration is written to ~/.config/vpn-jumphost/config.toml.
+# SOPS renders the endpoint and its bypass hostname into the runtime config
+# linked at ~/.config/vpn-jumphost/config.toml.
 # Credentials (username + password) are read from sops secrets:
 #   /run/secrets/vito_username
 #   /run/secrets/vito_password
@@ -26,27 +27,10 @@ let
   cfg = config.local.services.vpnjumphost;
   mkUserHome = mkHome user.name;
 
-  tomlFormat = pkgs.formats.toml { };
-
-  configFile = tomlFormat.generate "vpn-jumphost-config.toml" {
-    vpn_url = cfg.vpnUrl;
-    vpn_protocol = cfg.vpnProtocol;
-    socks_port = cfg.socksPort;
-    ocproxy_keepalive = 60;
-    check_interval = 300;
-    verbose = true;
-    serve_pac = true;
-
-    domains = {
-      proxy = cfg.domains.proxy;
-      direct = cfg.domains.direct;
-    };
-
-    credentials = {
-      username_file = "/run/secrets/vito_username";
-      password_file = "/run/secrets/vito_password";
-    };
-  };
+  configName = "vpn-jumphost-config.toml";
+  configLink = pkgs.runCommand "vpn-jumphost-config-link" { } ''
+    ln -s ${lib.escapeShellArg config.sops.templates.${configName}.path} "$out"
+  '';
 
 in
 {
@@ -58,12 +42,6 @@ in
 
   options.local.services.vpnjumphost = {
     enable = lib.mkEnableOption "VITO VPN jumphost (openconnect + ocproxy SOCKS5 userspace tunnel)";
-
-    vpnUrl = lib.mkOption {
-      type = lib.types.str;
-      default = "https://byod.vito.be";
-      description = "F5 VPN endpoint URL.";
-    };
 
     vpnProtocol = lib.mkOption {
       type = lib.types.str;
@@ -96,8 +74,8 @@ in
 
       direct = lib.mkOption {
         type = lib.types.listOf lib.types.str;
-        default = [ "byod.vito.be" ];
-        description = "Domains that must always bypass the tunnel.";
+        default = [ ];
+        description = "Additional domains that must always bypass the tunnel, alongside the VPN endpoint hostname.";
       };
     };
 
@@ -128,6 +106,37 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
+        assertions = [
+          {
+            assertion = config.local.apps.sops.enable;
+            message = "local.services.vpnjumphost.enable requires local.apps.sops.enable for the VPN endpoint configuration.";
+          }
+        ];
+
+        sops.secrets."vito_vpn/url" = { };
+        sops.secrets."vito_vpn/host" = { };
+        sops.templates.${configName} = {
+          owner = user.name;
+          mode = "0400";
+          content = ''
+            vpn_url = ${builtins.toJSON config.sops.placeholder."vito_vpn/url"}
+            vpn_protocol = ${builtins.toJSON cfg.vpnProtocol}
+            socks_port = ${toString cfg.socksPort}
+            ocproxy_keepalive = 60
+            check_interval = 300
+            verbose = true
+            serve_pac = true
+
+            [domains]
+            proxy = ${builtins.toJSON cfg.domains.proxy}
+            direct = ${builtins.toJSON ([ config.sops.placeholder."vito_vpn/host" ] ++ cfg.domains.direct)}
+
+            [credentials]
+            username_file = "/run/secrets/vito_username"
+            password_file = "/run/secrets/vito_password"
+          '';
+        };
+
         local.system.network.proxy.pacUrl =
           lib.mkIf cfg.pac.enable "http://127.0.0.1:${toString cfg.pac.port}/proxy.pac";
       }
@@ -153,9 +162,7 @@ in
           "https://git.vito.be/".proxy = "socks5h://${cfg.socksProxyUrl}";
         };
 
-        xdg.configFile."vpn-jumphost/config.toml" = {
-          source = configFile;
-        };
+        xdg.configFile."vpn-jumphost/config.toml".source = configLink;
 
         systemd.user.services.vpn-jumphost = {
           Unit = {
