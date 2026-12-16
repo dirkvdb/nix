@@ -6,7 +6,7 @@
   rustPlatform,
 }:
 let
-  zedPinnedVersion = "1.32.0";
+  zedPinnedVersion = "1.33.0";
   # Newer nixpkgs take `rustPackages_1_100` instead of `rustPlatform`.
   zedArgs = lib.functionArgs zed-editor.override;
   rustOverride =
@@ -20,20 +20,25 @@ in
   doCheck = false;
   doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
   patches = (old.patches or [ ]) ++ [
-    ../../modules/home/apps/zed/wayland-kinetic-scroll.patch
     # Render ```mermaid blocks in notebook Markdown cells and Jupyter Markdown outputs.
     ../../modules/home/apps/zed/repl-mermaid-diagrams.patch
   ];
+  # GPUI is a git dependency; patch the writable copy prepared by the Cargo setup hook.
+  postPatch = (old.postPatch or "") + ''
+    patch --batch --forward --fuzz=0 -p1 \
+      --directory "$cargoDepsCopy"/source-git-*/gpui_linux-* \
+      --input ${../../modules/home/apps/zed/wayland-kinetic-scroll.patch}
+  '';
   src = fetchFromGitHub {
     owner = "zed-industries";
     repo = "zed";
     tag = "v${version}";
-    hash = "sha256-qE0c3XmFmE1HZdWqkMZG3AYCSdBaevOcGfd5xtK7lx4=";
+    hash = "sha256-/bZjcpmOZG18KfIeGY0tcJ1RBvnbWj3vofp3HKMAEQA=";
   };
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit src;
     name = "${old.pname}-${version}";
-    hash = "sha256-hUQpODR8jx4zdh/ThjywGYwnkZ229TNIpuXRwuIRNwU=";
+    hash = "sha256-RX4r3PquHxSF7DiXTyKcz2YNpfAYG8CZ2OIl6PKe/Mg=";
   };
   env =
     (old.env or { })

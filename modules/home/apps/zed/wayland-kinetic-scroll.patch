@@ -1,7 +1,7 @@
-diff --git a/crates/gpui_linux/src/linux/wayland.rs b/crates/gpui_linux/src/linux/wayland.rs
---- a/crates/gpui_linux/src/linux/wayland.rs
-+++ b/crates/gpui_linux/src/linux/wayland.rs
-@@ -3,6 +3,7 @@
+diff --git a/src/linux/wayland.rs b/src/linux/wayland.rs
+--- a/src/linux/wayland.rs
++++ b/src/linux/wayland.rs
+@@ -3,6 +3,7 @@ mod clipboard;
  mod cursor;
  mod display;
  mod popup;
@@ -9,10 +9,10 @@ diff --git a/crates/gpui_linux/src/linux/wayland.rs b/crates/gpui_linux/src/linu
  mod serial;
  mod window;
  
-diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/src/linux/wayland/client.rs
---- a/crates/gpui_linux/src/linux/wayland/client.rs
-+++ b/crates/gpui_linux/src/linux/wayland/client.rs
-@@ -45,7 +45,7 @@
+diff --git a/src/linux/wayland/client.rs b/src/linux/wayland/client.rs
+--- a/src/linux/wayland/client.rs
++++ b/src/linux/wayland/client.rs
+@@ -45,7 +45,7 @@ use wayland_protocols::ext::background_effect::v1::client::{
      ext_background_effect_manager_v1, ext_background_effect_surface_v1,
  };
  use wayland_protocols::wp::pointer_gestures::zv1::client::{
@@ -21,7 +21,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
  };
  use wayland_protocols::wp::primary_selection::zv1::client::zwp_primary_selection_offer_v1::{
      self, ZwpPrimarySelectionOfferV1,
-@@ -81,6 +81,7 @@
+@@ -84,6 +84,7 @@ use xkbcommon::xkb::{self, KEYMAP_COMPILE_NO_FLAGS, Keycode};
  
  use super::{
      display::{WaylandDisplay, refresh_interval_from_millihertz},
@@ -29,7 +29,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
      window::{ImeInput, WaylandWindowStatePtr},
  };
  
-@@ -359,6 +360,7 @@
+@@ -365,6 +366,7 @@ pub(crate) struct WaylandClientState {
      wl_seat: wl_seat::WlSeat, // TODO: Multi seat support
      wl_pointer: Option<wl_pointer::WlPointer>,
      pinch_gesture: Option<zwp_pointer_gesture_pinch_v1::ZwpPointerGesturePinchV1>,
@@ -37,7 +37,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
      pinch_scale: f32,
      wl_keyboard: Option<wl_keyboard::WlKeyboard>,
      cursor_shape_device: Option<wp_cursor_shape_device_v1::WpCursorShapeDeviceV1>,
-@@ -392,9 +394,13 @@
+@@ -399,9 +401,13 @@ pub(crate) struct WaylandClientState {
      pub mouse_location: Option<Point<Pixels>>,
      continuous_scroll_delta: Option<Point<Pixels>>,
      discrete_scroll_delta: Option<Point<f32>>,
@@ -51,7 +51,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
      enter_token: Option<()>,
      button_pressed: Option<MouseButton>,
      mouse_focused_window: Option<WaylandWindowStatePtr>,
-@@ -868,6 +874,12 @@
+@@ -877,6 +883,12 @@ impl WaylandClientState {
              scale,
          );
      }
@@ -64,7 +64,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
  }
  
  /// A connection to the Wayland compositor.
-@@ -1064,6 +1076,7 @@
+@@ -1072,6 +1084,7 @@ impl WaylandConnection {
              wl_pointer: None,
              wl_keyboard: None,
              pinch_gesture: None,
@@ -72,7 +72,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
              pinch_scale: 1.0,
              cursor_shape_device: None,
              data_device,
-@@ -1110,10 +1123,14 @@
+@@ -1119,10 +1132,14 @@ impl WaylandConnection {
              },
              capslock: Capslock { on: false },
              scroll_event_received: false,
@@ -87,7 +87,9 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
              vertical_modifier: -1.0,
              horizontal_modifier: -1.0,
              button_pressed: None,
-@@ -1697,3 +1714,20 @@
+@@ -1717,7 +1734,24 @@ impl Dispatch<WlCallback, ObjectId> for WaylandClientStatePtr {
+         let Some(window) = get_window(&mut state, surface_id) else {
+             return;
          };
 +        let kinetic_input = if let wl_callback::Event::Done { .. } = event
 +            && let Some(target) = state.kinetic_scroll_target.clone()
@@ -108,7 +110,9 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
 +            window.handle_input(input);
 +        }
  
-@@ -2024,6 +2058,17 @@
+         // The callback's timestamp uses a clock the protocol leaves unspecified,
+         // so frame timing measures from receipt, as the other platforms do.
+@@ -2022,6 +2056,17 @@ impl Dispatch<wl_seat::WlSeat, ()> for WaylandClientStatePtr {
                      },
                  );
  
@@ -126,7 +130,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                  if let Some(wl_pointer) = &state.wl_pointer {
                      wl_pointer.release();
                  }
-@@ -2458,6 +2503,7 @@
+@@ -2487,6 +2532,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                  }
                  state.mouse_location = Some(point(px(surface_x as f32), px(surface_y as f32)));
                  state.restore_cursor_after_hide();
@@ -134,7 +138,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
  
                  if let Some(window) = state.mouse_focused_window.clone() {
                      if window.is_blocked() {
-@@ -2498,6 +2544,9 @@
+@@ -2527,6 +2573,9 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                          modifiers: state.modifiers,
                      });
                      drop(state);
@@ -144,7 +148,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                      window.handle_input(input);
                  }
              }
-@@ -2597,6 +2646,7 @@
+@@ -2634,6 +2683,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
              }
              wl_pointer::Event::Axis {
                  axis: WEnum::Value(axis),
@@ -152,7 +156,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                  value,
                  ..
              } => {
-@@ -2627,6 +2677,9 @@
+@@ -2664,6 +2714,9 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                      }
                      _ => unreachable!(),
                  }
@@ -162,7 +166,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
              }
              wl_pointer::Event::AxisDiscrete {
                  axis: WEnum::Value(axis),
-@@ -2683,33 +2736,61 @@
+@@ -2720,13 +2773,32 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                      _ => unreachable!(),
                  }
              }
@@ -196,7 +200,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                              let input = PlatformInput::Scroll(ScrollEvent {
                                  position: state.mouse_location.unwrap(),
                                  delta: ScrollDelta::Pixels(continuous),
-                                 modifiers: state.modifiers,
+@@ -2734,11 +2806,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                                  touch_phase: TouchPhase::Moved,
                                  source: ScrollSource::Pointer,
                              });
@@ -210,8 +214,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                      {
                          let input = PlatformInput::Scroll(ScrollEvent {
                              position: state.mouse_location.unwrap(),
-                             delta: ScrollDelta::Lines(discrete),
-                             modifiers: state.modifiers,
+@@ -2747,6 +2818,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                              touch_phase: TouchPhase::Moved,
                              source: ScrollSource::Pointer,
                          });
@@ -228,7 +231,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                          drop(state);
                          window.handle_input(input);
                      }
-@@ -2760,6 +2841,7 @@
+@@ -2797,6 +2878,7 @@ impl Dispatch<zwp_pointer_gesture_pinch_v1::ZwpPointerGesturePinchV1, ()>
                  surface: _,
                  fingers: _,
              } => {
@@ -236,7 +239,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                  state.pinch_scale = 1.0;
                  let input = PlatformInput::Pinch(PinchEvent {
                      position: state.mouse_location.unwrap_or(point(px(0.0), px(0.0))),
-@@ -2768,6 +2850,9 @@
+@@ -2805,6 +2887,9 @@ impl Dispatch<zwp_pointer_gesture_pinch_v1::ZwpPointerGesturePinchV1, ()>
                      phase: TouchPhase::Started,
                  });
                  drop(state);
@@ -246,7 +249,7 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
                  window.handle_input(input);
              }
              zwp_pointer_gesture_pinch_v1::Event::Update { time: _, scale, .. } => {
-@@ -2804,6 +2889,26 @@
+@@ -2841,6 +2926,26 @@ impl Dispatch<zwp_pointer_gesture_pinch_v1::ZwpPointerGesturePinchV1, ()>
          }
      }
  }
@@ -273,10 +276,10 @@ diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/s
  
  impl Dispatch<wp_fractional_scale_v1::WpFractionalScaleV1, ObjectId> for WaylandClientStatePtr {
      fn event(
-diff --git a/crates/gpui_linux/src/linux/wayland/scroll.rs b/crates/gpui_linux/src/linux/wayland/scroll.rs
+diff --git a/src/linux/wayland/scroll.rs b/src/linux/wayland/scroll.rs
 new file mode 100644
 --- /dev/null
-+++ b/crates/gpui_linux/src/linux/wayland/scroll.rs
++++ b/src/linux/wayland/scroll.rs
 @@ -0,0 +1,235 @@
 +use std::{collections::VecDeque, time::Instant};
 +
