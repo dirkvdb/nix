@@ -247,6 +247,7 @@
           };
         };
         retro-emulation.enable = true;
+        skwir.enable = true;
         slack.enable = true;
         solidcraft.enable = true;
         sops.enable = true;
