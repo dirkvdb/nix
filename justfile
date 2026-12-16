@@ -22,7 +22,7 @@ build-arm-cache:
 deploy-mediastation:
     nh os switch . \
         --hostname mediastation \
-        --build-host mediastation \
+        --build-host mini \
         --target-host mediastation
 
 # Build all selected aarch64 user-space apps on x86_64, without QEMU
