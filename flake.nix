@@ -123,6 +123,7 @@
 
     skwir = {
       url = "github:skwir-org/skwir/v0.9.3";
+      inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
   };
