@@ -2,7 +2,6 @@
   nativePkgs,
   armPkgs,
   crossPkgs,
-  fleaRustPlatform,
 }:
 let
   inherit (nativePkgs) lib;
@@ -174,77 +173,6 @@ in
       inherit (nativePkgs) writeText;
     }
   );
-
-  flea-unwrapped =
-    (crossPkgs.callPackage ../flea/default.nix {
-      rustPlatform = fleaRustPlatform;
-      localsend-cli = crossPkgs.callPackage ../localsend-cli/default.nix { };
-      inherit (armPkgs)
-        alsa-lib
-        avahi
-        bat
-        bubblewrap
-        bzip2
-        coreutils
-        expect
-        ffmpegthumbnailer
-        fontconfig
-        gdk-pixbuf
-        git
-        glycin-thumbnailer
-        gzip
-        glib
-        gvfs
-        hicolor-icon-theme
-        hyprland
-        imagemagick
-        jq
-        libarchive
-        libglvnd
-        libxcb
-        libxkbcommon
-        mpv
-        poppler
-        p7zip
-        poppler-utils
-        python3
-        quickjs-ng
-        qt6
-        ripgrep
-        shared-mime-info
-        tailscale
-        udisks2
-        usbmuxd
-        util-linux
-        vulkan-loader
-        wayland
-        wl-clipboard
-        xdg-terminal-exec
-        xdg-utils
-        xz
-        zoxide
-        zstd
-        ;
-      inherit (buildPkgs) cmake makeWrapper pkg-config;
-      writeShellScriptBin = crossPkgs.writeShellScriptBin;
-    }).overrideAttrs
-      (old: {
-        strictDeps = true;
-        # The focused GUI tests must not execute ARM binaries on the x86 builder.
-        doCheck = false;
-        env = (old.env or { }) // {
-          # Rust 1.100 defaults to lld on x86_64, which rejects ARM libraries
-          # on the search path when linking native build scripts.
-          RUSTC_WRAPPER = buildPkgs.writeShellScript "flea-rustc-wrapper" ''
-            for arg in "$@"; do
-              if [[ "$arg" == --target ]]; then
-                exec "$@"
-              fi
-            done
-            exec "$@" -C linker-features=-lld
-          '';
-        };
-      });
 
   lazybw = crossPkgs.callPackage ../lazybw/default.nix {
     inherit (armPkgs) bitwarden-cli;

@@ -5,20 +5,8 @@ let
   crossPkgs = nativePkgs.pkgsCross.aarch64-multiplatform;
   inherit (nativePkgs) lib;
 
-  rustPkgs = import inputs.nixpkgs {
-    system = "x86_64-linux";
-    overlays = [ inputs.rust-overlay.overlays.default ];
-  };
-  fleaRustToolchain = rustPkgs.rust-bin.stable."1.100.1".default.override {
-    targets = [ "aarch64-unknown-linux-gnu" ];
-  };
-
   localPackages = import ./local.nix {
     inherit nativePkgs armPkgs crossPkgs;
-    fleaRustPlatform = crossPkgs.makeRustPlatform {
-      cargo = fleaRustToolchain;
-      rustc = fleaRustToolchain;
-    };
   };
   inputPackages = import ./input-apps.nix {
     inherit
@@ -29,10 +17,10 @@ let
       ;
   };
   crossPackages =
-    (removeAttrs localPackages [ "flea-unwrapped" ])
+    localPackages
     // inputPackages
     // {
-      flea = localPackages.flea-unwrapped;
+      flea = import ../flea/cross.nix { inherit (inputs) flea; };
       gitcomet = import ../gitcomet/cross.nix {
         inherit (inputs) nixpkgs rust-overlay;
       };
@@ -65,7 +53,13 @@ in
     localPackages
     // (removeAttrs inputPackages [ "tabulite-duckdb" ])
     // {
-      inherit (crossPackages) gitcomet skwir zed-editor;
+      inherit (crossPackages)
+        flea
+        gitcomet
+        skwir
+        zed-editor
+        ;
+      localsend-cli = crossPkgs.callPackage ../localsend-cli/default.nix { };
     };
 
   bundle = nativePkgs.linkFarm "aarch64-apps" (

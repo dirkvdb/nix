@@ -89,7 +89,7 @@ let
       showHome = true;
       showRecent = false;
       showNetwork = true;
-      showDevices = false;
+      showDevices = true;
       showTrash = true;
       driveSize = false;
       trashCount = false;
@@ -157,12 +157,25 @@ let
   };
 in
 {
+  imports = [
+    (mkUserHome {
+      imports = [ inputs.flea.homeManagerModules.default ];
+    })
+  ];
+
   options.local.apps.flea.enable = lib.mkEnableOption "Flea file manager";
 
   config =
     lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux && (config.local.desktop.enable or false))
       (mkUserHome {
-        home.packages = [ pkgs.flea ];
+        programs.flea = {
+          enable = true;
+          package = pkgs.flea;
+          portalEnable = true;
+          fileManager1Enable = true;
+        };
+
+        home.packages = [ pkgs.localsend-cli ];
 
         # Flea writes its UI state here; copy instead of linking the generated settings from the store.
         home.activation.fleaSettings = inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''

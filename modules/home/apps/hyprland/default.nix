@@ -108,10 +108,7 @@ in
     xdg.portal = {
       enable = true;
       xdgOpenUsePortal = true;
-      extraPortals = [
-        pkgs.xdg-desktop-portal-gtk
-      ]
-      ++ lib.optionals isFleaEnabled [ pkgs.flea ];
+      extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
       config.common = {
         default = [
           "gtk"

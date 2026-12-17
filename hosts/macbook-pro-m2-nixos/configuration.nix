@@ -313,7 +313,6 @@ in
 
     environment.systemPackages = with pkgs; [
       brightnessctl
-      flea
       gliff
       make-slack-great-again
       music-assistant-desktop

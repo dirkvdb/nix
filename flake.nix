@@ -122,6 +122,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    flea = {
+      url = "github:thisisgm/flea/v0.5.1";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
@@ -188,13 +193,11 @@
         zed-editor-pinned = prev.callPackage ./pkgs/zed-editor {
           rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
         };
-        flea-unwrapped = prev.callPackage ./pkgs/flea {
-          localsend-cli = final.localsend-cli;
-          rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.1";
-        };
-        flea = prev.callPackage ./pkgs/flea/fhs.nix {
-          inherit (final) flea-unwrapped;
-        };
+        flea = import ./pkgs/flea (
+          inputs.flea.packages.${prev.stdenv.hostPlatform.system}.flea.override {
+            installDesktopServices = false;
+          }
+        );
 
         xilo-cli = inputs.xilo.packages.${prev.stdenv.hostPlatform.system}.xilo-cli;
         ai-usagebar =

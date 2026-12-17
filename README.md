@@ -44,9 +44,9 @@ QEMU or remote builders:
 just publish-aarch64-apps
 ```
 
-Build Flea alone with `just build-aarch64-app flea`. This cross-compiles its
-binaries and LocalSend CLI dependency; the MacBook retains its native FHS
-launcher and cached ARM runtime libraries.
+Build Flea alone with `just build-aarch64-app flea`. This cross-compiles Flea
+using its upstream package definition; Home Manager configures its desktop
+integrations.
 
 ## Remote cross-builds from the MacBook
 

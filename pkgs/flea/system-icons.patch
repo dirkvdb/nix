@@ -1,37 +1,37 @@
-Flea 0.5.0: use session icon-theme assets for native file marks
+Flea 0.5.1: use session icon-theme assets for native file marks
 
 diff --git a/crates/flea-gui/src/columns/element/paint.rs b/crates/flea-gui/src/columns/element/paint.rs
-index b209383..1126d25 100644
+index 376fa81..a9a19d1 100644
 --- a/crates/flea-gui/src/columns/element/paint.rs
 +++ b/crates/flea-gui/src/columns/element/paint.rs
-@@ -154,16 +154,17 @@ impl TrackElement {
-                                 }
-                                 #[cfg(test)]
-                                 crate::bfx_cols_tests::record_mark(&key, at);
--                                if window
--                                    .paint_svg(
--                                        at,
--                                        key.clone(),
--                                        Some(data),
--                                        TransformationMatrix::unit(),
--                                        inks.mark,
--                                        cx,
--                                    )
--                                    .is_ok()
-+                                if !prepared.mark.paint_theme(at, inks.mark.a, window, cx)
-+                                    && window
-+                                        .paint_svg(
-+                                            at,
-+                                            key.clone(),
-+                                            Some(data),
-+                                            TransformationMatrix::unit(),
-+                                            inks.mark,
-+                                            cx,
-+                                        )
-+                                        .is_ok()
-                                     && row_at(&view.rows, held, *index).is_some()
-                                 {
-                                     paint.language_paint.borrow_mut().push(
+@@ -166,16 +166,17 @@ impl TrackElement {
+                                     }
+                                     #[cfg(test)]
+                                     crate::bfx_cols_tests::record_mark(&key, slot);
+-                                    if window
+-                                        .paint_svg(
+-                                            slot,
+-                                            key.clone(),
+-                                            Some(data),
+-                                            TransformationMatrix::unit(),
+-                                            inks.mark,
+-                                            cx,
+-                                        )
+-                                        .is_ok()
++                                    if !prepared.mark.paint_theme(slot, inks.mark.a, window, cx)
++                                        && window
++                                            .paint_svg(
++                                                slot,
++                                                key.clone(),
++                                                Some(data),
++                                                TransformationMatrix::unit(),
++                                                inks.mark,
++                                                cx,
++                                            )
++                                            .is_ok()
+                                         && row_at(&view.rows, held, *index).is_some()
+                                     {
+                                         paint.language_paint.borrow_mut().push(
 diff --git a/crates/flea-gui/src/g2/file_clipboard/carry_wire.rs b/crates/flea-gui/src/g2/file_clipboard/carry_wire.rs
 index 2d1ac4c..ea5c1e9 100644
 --- a/crates/flea-gui/src/g2/file_clipboard/carry_wire.rs
@@ -251,6 +251,41 @@ index 7e10485..827e7c3 100644
                  },
                  marked: view.is_selected(&row.uri),
                  thumb: Some(view.thumbs.file_for(view.first + at, view.policy))
+diff --git a/crates/flea-gui/src/grid/element/tile_paint.rs b/crates/flea-gui/src/grid/element/tile_paint.rs
+index f6c06b9..73fd506 100644
+--- a/crates/flea-gui/src/grid/element/tile_paint.rs
++++ b/crates/flea-gui/src/grid/element/tile_paint.rs
+@@ -74,16 +74,20 @@ impl GridElement {
+                         .then(|| ink.accent.opacity(crate::list::CURSOR_WASH));
+                     icons.on(role.opacity(dim), wash, drop)
+                 };
+-                if window
+-                    .paint_svg(
+-                        slot,
+-                        key,
+-                        Some(data),
+-                        TransformationMatrix::unit(),
+-                        mark_ink,
+-                        cx,
+-                    )
+-                    .is_ok()
++                if !drawn
++                    .tile
++                    .as_ref()
++                    .is_some_and(|tile| tile.mark.paint_theme(slot, mark_ink.a, window, cx))
++                    && window
++                        .paint_svg(
++                            slot,
++                            key,
++                            Some(data),
++                            TransformationMatrix::unit(),
++                            mark_ink,
++                            cx,
++                        )
++                        .is_ok()
+                     && self.held.row(drawn.listing).is_some()
+                 {
+                     drawn
 diff --git a/crates/flea-gui/src/grid/tile.rs b/crates/flea-gui/src/grid/tile.rs
 index e17a49b..51fa419 100644
 --- a/crates/flea-gui/src/grid/tile.rs
@@ -278,13 +313,13 @@ index def1b0b..731332d 100644
              "langMarks {on} drew {mark:?} for main.rs"
          );
 diff --git a/crates/flea-gui/src/list/picker.rs b/crates/flea-gui/src/list/picker.rs
-index ef1ec18..07a9dd6 100644
+index 0c3ecd5..29148ab 100644
 --- a/crates/flea-gui/src/list/picker.rs
 +++ b/crates/flea-gui/src/list/picker.rs
-@@ -224,7 +224,10 @@ pub(super) fn paint_icon(
+@@ -238,7 +238,10 @@ pub(super) fn paint_icon(
+         .or_else(|| shown.prepared.as_ref().map(|prepared| prepared.mark))
          .unwrap_or(Mark::File);
      let (key, data) = mark.svg();
-     let slot = Bounds::new(at, size(px(metrics.mark), px(metrics.mark)));
 -    if paint_mark(key, data, at, metrics.mark, ink, window, cx) && row.is_some() {
 +    if !mark.paint_theme(slot, ink.a, window, cx)
 +        && paint_mark(key, data, at, metrics.mark, ink, window, cx)
@@ -474,7 +509,7 @@ index 5256c20..442463e 100644
  impl Language {
 diff --git a/crates/flea-gui/src/row/marks/system_icons.rs b/crates/flea-gui/src/row/marks/system_icons.rs
 new file mode 100644
-index 0000000..54394b3
+index 0000000..e9014ee
 --- /dev/null
 +++ b/crates/flea-gui/src/row/marks/system_icons.rs
 @@ -0,0 +1,240 @@
@@ -999,38 +1034,3 @@ index 15dac6e..7b19d98 100644
                  Some(Glyph::Row(expected))
              );
          }
-diff --git a/crates/flea-gui/src/grid/element/tile_paint.rs b/crates/flea-gui/src/grid/element/tile_paint.rs
-index df276e7..b6e1f0d 100644
---- a/crates/flea-gui/src/grid/element/tile_paint.rs
-+++ b/crates/flea-gui/src/grid/element/tile_paint.rs
-@@ -58,16 +58,20 @@ impl GridElement {
-                     .then(|| ink.accent.opacity(crate::list::CURSOR_WASH));
-                 icons.on(role.opacity(dim), wash, drop)
-             };
--            if window
--                .paint_svg(
--                    slot,
--                    key,
--                    Some(data),
--                    TransformationMatrix::unit(),
--                    mark_ink,
--                    cx,
--                )
--                .is_ok()
-+            if !drawn
-+                .tile
-+                .as_ref()
-+                .is_some_and(|tile| tile.mark.paint_theme(slot, mark_ink.a, window, cx))
-+                && window
-+                    .paint_svg(
-+                        slot,
-+                        key,
-+                        Some(data),
-+                        TransformationMatrix::unit(),
-+                        mark_ink,
-+                        cx,
-+                    )
-+                    .is_ok()
-                 && self.held.row(drawn.listing).is_some()
-             {
-                 drawn
