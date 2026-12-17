@@ -48,7 +48,10 @@
     };
 
     home-manager.users.dirk.services.hermes-agent.settings.agent = {
-      reasoning_overrides."Qwen4-35B-A3B" = "low";
+      reasoning_overrides = {
+        "qwen4-dflash2-35b-a3b-FLM" = "low";
+        "Qwen4-35B-A3B" = "low";
+      };
       # Both configured Hermes models are Qwen4; Hermes applies toolset exclusions instance-wide.
       disabled_toolsets = [ "code_execution" ];
     };
@@ -240,7 +243,6 @@
       home-assistant.enable = false;
       lgtv2mqtt.enable = true;
       music-assistant.enable = true;
-      openclaw.enable = false;
       spottarr.enable = true;
       stromer2mqtt.enable = true;
       tasmoadmin.enable = true;
@@ -301,8 +303,9 @@
         fwupd.enable = true;
         hermes = {
           enable = true;
-          model = "Qwen4-35B-A3B";
-          fallbackModels = [ "Qwen4-35B-A3B-GGUF-UD-Q2_K_XL" ];
+          model = "qwen4-dflash2-35b-a3b-FLM";
+          contextLength = 131072;
+          fallbackModels = [ "Qwen4-35B-A3B" ];
           lanAddress = "192.168.1.52";
           publicUrl = "https://hermes.hl.vandenboer.eu";
           matrix = {

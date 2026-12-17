@@ -71,19 +71,9 @@ in
       type = lib.types.listOf lib.types.attrs;
       default = [
         {
-          name = "lfm3-dspark-1.7b-FLM";
-          display_name = "LFM3 D-Spark 1.7B NPU (FLM)";
-          max_tokens = 32768;
-        }
-        {
-          name = "qwen3.6-moe-35b-a3b-FLM";
-          display_name = "Qwen 3.6 MoE 35B-A3B NPU (FLM)";
-          max_tokens = 65536;
-        }
-        {
-          name = "Qwen3.8-Flash-Next-MTP";
-          display_name = "Qwen 3.8 Flash Next (MTP)";
-          max_tokens = 65536;
+          name = "qwen4-dflash2-35b-a3b-FLM";
+          display_name = "Qwen 4 DFlash2 35B-A3B NPU (FLM)";
+          max_tokens = 131072;
         }
         {
           name = "Qwen4-35B-A3B";

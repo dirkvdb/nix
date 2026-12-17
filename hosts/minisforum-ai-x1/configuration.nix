@@ -292,11 +292,8 @@
           "http://mini.fritz.box:13305"
           "https://ai.hl.vandenboer.eu/"
         ];
-        recipeOptions."builtin.lfm3-dspark-1.7b-FLM".ctx_size = 32768;
-        recipeOptions."builtin.qwen3.6-moe-35b-a3b-FLM" = {
-          ctx_size = 65536;
-          flm_args = "--prefill-chunk-len 8192";
-        };
+
+        recipeOptions."builtin.qwen4-dflash2-35b-a3b-FLM".ctx_size = 131072;
 
         customModels = rec {
           "Qwen4-35B-A3B" = {
@@ -342,9 +339,7 @@
         };
 
         models = [
-          "lfm3-dspark-1.7b-FLM"
-          "qwen3.6-moe-35b-a3b-FLM"
-          "Qwen3.8-Flash-Next-MTP"
+          "qwen4-dflash2-35b-a3b-FLM"
           "Qwen4-35B-A3B"
           "Qwen4-35B-A3B-GGUF-UD-Q6_K_XL"
         ];

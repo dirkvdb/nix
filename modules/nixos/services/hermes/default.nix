@@ -48,6 +48,12 @@ in
       description = "Default model ID served by the custom provider.";
     };
 
+    contextLength = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 65536;
+      description = "Context window in tokens for the default model.";
+    };
+
     fallbackModels = lib.mkOption {
       type = lib.types.listOf lib.types.nonEmptyStr;
       default = [ ];
@@ -183,7 +189,7 @@ in
             provider = "custom";
             default = cfg.model;
             base_url = baseUrl;
-            context_length = 65536;
+            context_length = cfg.contextLength;
           };
 
           fallback_providers = map (model: {

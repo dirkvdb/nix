@@ -19,21 +19,15 @@ in
       type = lib.types.listOf lib.types.attrs;
       default = [
         {
-          name = "lfm3-dspark-1.7b-FLM";
-          max_input_tokens = 32768;
-          supports_function_calling = true;
-        }
-        {
           name = "qwen3.5-9b-FLM";
           supports_vision = true;
           supports_function_calling = true;
         }
+
         {
-          name = "qwen3.6-moe-35b-a3b-FLM";
-          supports_function_calling = true;
-        }
-        {
-          name = "qwen3.8-mtp-27b-FLM";
+          name = "qwen4-dflash2-35b-a3b-FLM";
+          max_input_tokens = 131072;
+          supports_vision = true;
           supports_function_calling = true;
         }
         {
@@ -53,7 +47,7 @@ in
     programs.aichat = {
       enable = true;
       settings = {
-        model = "lemonade:qwen3.6-moe-35b-a3b-FLM";
+        model = "lemonade:qwen4-dflash2-35b-a3b-FLM";
         clients = [
           {
             type = "openai-compatible";
@@ -65,7 +59,7 @@ in
       };
     };
 
-    home.shellAliases.ai = "aichat --model lemonade:qwen3.6-moe-35b-a3b-FLM";
+    home.shellAliases.ai = "aichat --model lemonade:qwen4-dflash2-35b-a3b-FLM";
     home.shellAliases.aiai = "aichat --model lemonade:Qwen4-35B-A3B";
 
   });
