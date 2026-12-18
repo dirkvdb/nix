@@ -27,7 +27,7 @@
 
     # Map's static package overlay needs the Nixpkgs revision pinned by pkgs-mod.
     map = {
-      url = "git+https://github.com/dirkvdb/map.git?ref=main";
+      url = "github:dirkvdb/map";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -115,7 +115,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.5";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.7";
 
     skwir = {
       url = "github:skwir-org/skwir/v0.9.3";
