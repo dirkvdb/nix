@@ -126,7 +126,7 @@
     };
 
     flea = {
-      url = "github:thisisgm/flea/v0.5.1";
+      url = "github:thisisgm/flea/v0.5.2";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };

@@ -475,16 +475,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797464053,
-        "narHash": "sha256-WQhTbWL+4O6yHtvp68eDwtWv70mB2TC7B2u2YB/QeWM=",
+        "lastModified": 1797615979,
+        "narHash": "sha256-fvTufpOsScrN0LMtQkY4RJ4CkojMyvMvB11uDn98tbo=",
         "owner": "thisisgm",
         "repo": "flea",
-        "rev": "1965db2e02e114a6b401c1e28d9ff7e8acec0cd5",
+        "rev": "04f9ebb138bfcb683d4a295a9ee6002121662a48",
         "type": "github"
       },
       "original": {
         "owner": "thisisgm",
-        "ref": "v0.5.1",
+        "ref": "v0.5.2",
         "repo": "flea",
         "type": "github"
       }
