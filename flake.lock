@@ -665,16 +665,15 @@
       "locked": {
         "lastModified": 1797519626,
         "narHash": "sha256-jwgYKo8YPMMdtIANH5U8pR51aAKI6Nx2GCHKXa54yWM=",
-        "ref": "main",
+        "owner": "dirkvdb",
+        "repo": "map",
         "rev": "8020a7337ba27a7e111f1888e24b9a36bc678543",
-        "revCount": 168,
-        "type": "git",
-        "url": "https://github.com/dirkvdb/map.git"
+        "type": "github"
       },
       "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "https://github.com/dirkvdb/map.git"
+        "owner": "dirkvdb",
+        "repo": "map",
+        "type": "github"
       }
     },
     "mkdocs-catppuccin": {
