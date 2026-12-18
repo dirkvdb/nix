@@ -175,7 +175,12 @@ in
           fileManager1Enable = true;
         };
 
-        home.packages = [ pkgs.localsend-cli ];
+        home.packages = with pkgs; [
+          # Flea discovers supported image and video formats via .thumbnailer files.
+          ffmpegthumbnailer
+          glycin-thumbnailer
+          localsend-cli
+        ];
 
         # Flea writes its UI state here; copy instead of linking the generated settings from the store.
         home.activation.fleaSettings = inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''

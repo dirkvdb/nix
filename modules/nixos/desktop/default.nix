@@ -71,7 +71,6 @@ in
       font-manager
       gsettings-qt
 
-      ffmpegthumbnailer
       file-roller # archive manager
       notify-desktop # cmd for sending notifications
       xdg-terminal-exec
