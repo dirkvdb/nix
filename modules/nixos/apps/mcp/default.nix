@@ -81,6 +81,9 @@ in
     description = "Enable the Jira Atlassian MCP server.";
   };
 
+  options.local.apps.mcp.lightcraft.enable =
+    lib.mkEnableOption "LightCraft MCP integration for AI clients";
+
   options.local.apps.mcp.solidcraft.enable =
     lib.mkEnableOption "Solidcraft MCP integration for AI clients";
 
@@ -105,6 +108,10 @@ in
       };
       servers.jenkins-rma = lib.mkIf jenkinsRmaEnabled {
         command = "${jenkinsRmaCommand}";
+      };
+      servers.lightcraft = lib.mkIf config.local.apps.mcp.lightcraft.enable {
+        command = "${unstablePkgs.lightcraft}/bin/lightcraft-cli";
+        args = [ "mcp" ];
       };
       servers.solidcraft = lib.mkIf config.local.apps.mcp.solidcraft.enable {
         command = "${unstablePkgs.solidcraft}/bin/solidcraft-cli";

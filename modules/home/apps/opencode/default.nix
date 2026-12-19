@@ -58,6 +58,16 @@ let
   };
   opencodeMcpSettings =
     solidcraftMcpSettings
+    // lib.optionalAttrs (config.local.apps.mcp.lightcraft.enable or false) {
+      lightcraft =
+        let
+          server = config.home-manager.users.${user.name}.programs.mcp.servers.lightcraft;
+        in
+        {
+          type = "local";
+          command = [ server.command ] ++ server.args;
+        };
+    }
     // lib.optionalAttrs (sopsAvailable && dockhandEnabled) {
       dockhand = {
         type = "local";
