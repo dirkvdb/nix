@@ -76,21 +76,6 @@ let
         command = [ "${jiraCommand}" ];
       };
     }
-    // lib.optionalAttrs (sopsAvailable && cfg.homeAssistantMcp.enable) {
-      "home-assistant" = {
-        type = "local";
-        command = [
-          "uvx"
-          "--with"
-          "mcp<2"
-          "mcp-proxy"
-          "--transport=streamablehttp"
-          "--stateless"
-          "https://ha.egstraat.synology.me/api/mcp"
-        ];
-        environment.API_ACCESS_TOKEN = config.sops.placeholder.home_assistant_api_key;
-      };
-    }
     // lib.optionalAttrs workplacifyEnabled {
       workplacify = {
         type = "remote";
@@ -108,11 +93,7 @@ let
   };
 in
 {
-  options.local.apps.opencode = {
-    enable = lib.mkEnableOption "OpenCode AI coding agent";
-    homeAssistantMcp.enable = lib.mkEnableOption "Home Assistant MCP server";
-
-  };
+  options.local.apps.opencode.enable = lib.mkEnableOption "OpenCode AI coding agent";
 
   config = lib.mkIf cfg.enable (
     lib.mkMerge [

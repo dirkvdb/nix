@@ -90,7 +90,7 @@ in
     assertions = [
       {
         assertion = config.local.apps.sops.enable;
-        message = "local.services.hermes requires local.apps.sops.enable for OpenObserve credentials";
+        message = "local.services.hermes requires local.apps.sops.enable for MCP credentials";
       }
     ];
 
@@ -106,6 +106,15 @@ in
         };
       })
       {
+        secrets.home_assistant_mcp_endpoint = { };
+        templates."hermes-home-assistant-env" = {
+          owner = user;
+          mode = "0400";
+          content = ''
+            HOME_ASSISTANT_MCP_ENDPOINT='${config.sops.placeholder.home_assistant_mcp_endpoint}'
+            HOME_ASSISTANT_TOKEN='${config.sops.placeholder.home_assistant_api_key}'
+          '';
+        };
         secrets."hermes/openobserve_mcp_basic_auth" = { };
         templates."hermes-openobserve-env" = {
           owner = user;
@@ -152,6 +161,10 @@ in
         mcpServers.dockhand = lib.mkIf config.local.apps.mcp.dockhand.enable {
           inherit (config.home-manager.users.${user}.programs.mcp.servers.dockhand) command;
         };
+        mcpServers.home-assistant = {
+          url = "\${HOME_ASSISTANT_MCP_ENDPOINT}";
+          headers.Authorization = "Bearer \${HOME_ASSISTANT_TOKEN}";
+        };
         mcpServers.openobserve = {
           url = "http://nas.fritz.box:9429/api/default/mcp";
           headers.Authorization = "Basic \${OPENOBSERVE_MCP_BASIC_AUTH}";
@@ -178,6 +191,7 @@ in
           }
         );
         environmentFiles = [
+          config.sops.templates."hermes-home-assistant-env".path
           config.sops.templates."hermes-openobserve-env".path
         ]
         ++ lib.optional cfg.matrix.enable config.sops.templates."hermes-matrix-env".path;
