@@ -14,13 +14,8 @@ let
   isHeadless = config.local.headless or false;
   isHyprlandEnabled = config.local.desktop.hyprland.enable or false;
 
-  # Upstream nixpkgs only builds the base `voxtype` binary; the floating
-  # waveform OSD (`voxtype-osd` + `voxtype-osd-gtk4`) is gated behind the
-  # `osd-gtk4` Cargo feature, which nixpkgs's package.nix doesn't enable.
-  # Build it ourselves so dictation gets a visual overlay instead of running
-  # as a silent background daemon. Also turn on `vulkanSupport` (a real
-  # package.nix argument) so whisper.cpp uses the Vulkan GPU backend instead
-  # of CPU-only inference.
+  # The native waveform overlay creates its window on incoming audio frames
+  # and tears it down when idle. Keep Vulkan enabled for whisper.cpp.
   voxtypeWithOsd = (pkgs.voxtype.override { vulkanSupport = true; }).overrideAttrs (old: {
     # NB: `rustPlatform.buildRustPackage`'s `buildFeatures` argument is only
     # read while constructing the derivation; by the time `overrideAttrs`
@@ -28,14 +23,24 @@ let
     # `cargoBuildFeatures`/`cargoCheckFeatures` derivation attributes, which
     # is what the `cargoBuildHook`/`cargoCheckHook` actually read. Those are
     # the attributes we need to extend here.
-    cargoBuildFeatures = (old.cargoBuildFeatures or [ ]) ++ [ "osd-gtk4" ];
-    cargoCheckFeatures = (old.cargoCheckFeatures or [ ]) ++ [ "osd-gtk4" ];
+    cargoBuildFeatures = (old.cargoBuildFeatures or [ ]) ++ [ "osd-native" ];
+    cargoCheckFeatures = (old.cargoCheckFeatures or [ ]) ++ [ "osd-native" ];
     buildInputs = (old.buildInputs or [ ]) ++ [
-      pkgs.gtk4
-      pkgs.gtk4-layer-shell
-      pkgs.cairo
-      pkgs.glib
+      pkgs.libxkbcommon
+      pkgs.wayland
     ];
+    postInstall = old.postInstall + ''
+      # The native frontend opens Wayland and the graphics loaders dynamically.
+      wrapProgram "$out/bin/voxtype-osd-native" \
+        --prefix LD_LIBRARY_PATH : ${
+          lib.makeLibraryPath [
+            pkgs.libglvnd
+            pkgs.libxkbcommon
+            pkgs.vulkan-loader
+            pkgs.wayland
+          ]
+        }
+    '';
   });
 in
 {
@@ -52,7 +57,7 @@ in
           loadModels = [ "base.en" ];
 
           settings = {
-            # Compositor keybinding (SUPER + SHIFT + X, see
+            # Compositor keybinding (SUPER + ALT + X, see
             # ../hyprland/bindings.nix) drives recording via
             # `voxtype record toggle` instead of the built-in evdev hotkey, so
             # no membership in the `input` group is required.
@@ -61,35 +66,13 @@ in
 
             whisper.model = "base.en";
 
-            osd.frontend = "gtk4";
+            # Voxtype supervises the overlay itself.
+            osd.frontend = "native";
+            osd.position = "bottom-center";
+            osd.margin_px = 120;
 
             output.notification.on_transcription = true;
           };
-        };
-
-        systemd.user.services.voxtype.Unit.After = [ "graphical-session.target" ];
-
-        # The OSD is a separate long-running process from the voxtype daemon;
-        # it watches the daemon's state over its state file and shows/hides the
-        # waveform overlay automatically, so it needs to stay running rather
-        # than being launched per-keypress. It also renders a GTK4 window, so it
-        # needs the same Wayland-session ordering as the daemon above.
-        systemd.user.services.voxtype-osd = {
-          Unit = {
-            Description = "Voxtype dictation OSD overlay";
-            PartOf = [ "default.target" ];
-            After = [
-              "voxtype.service"
-              "graphical-session.target"
-            ];
-          };
-          Service = {
-            Type = "exec";
-            ExecStart = "${voxtypeWithOsd}/bin/voxtype-osd";
-            Restart = "on-failure";
-            RestartSec = "5s";
-          };
-          Install.WantedBy = [ "default.target" ];
         };
       });
 }

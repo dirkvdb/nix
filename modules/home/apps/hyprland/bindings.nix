@@ -32,7 +32,7 @@ in
       }), { description = "Music" })
       ${lib.optionalString vpnjumphostEnabled ''hl.bind("SUPER + ALT + J", hl.dsp.exec_cmd("nixcfg-toggle-vpn-jumphost"), { description = "Toggle VPN jumphost" })''}
       ${lib.optionalString officeworkEnabled ''hl.bind("SUPER + ALT + O", hl.dsp.exec_cmd("nixcfg-toggle-officework"), { description = "Toggle officework services" })''}
-      ${lib.optionalString voxtypeEnabled ''hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("voxtype record toggle"), { description = "Toggle dictation" })''}
+      ${lib.optionalString voxtypeEnabled ''hl.bind("SUPER + ALT + X", hl.dsp.exec_cmd("voxtype record toggle"), { description = "Toggle dictation" })''}
     '';
   });
 }
