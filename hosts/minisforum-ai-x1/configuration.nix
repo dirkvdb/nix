@@ -212,6 +212,7 @@
           ];
           keyfilePath = "${config.local.user.homeDir}/.local/share/desktop.key";
         };
+        lightcraft.enable = true;
         localsend.enable = true;
         map.enable = true;
         matrix.enable = true;
