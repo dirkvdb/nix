@@ -5,12 +5,22 @@
   inputs,
   ...
 }:
+let
+  primaryHermes = config.home-manager.users.dirk.services.hermes-agent;
+  secendaryHermes = rec {
+    user = "aline";
+    port = 9120;
+    url = "http://hermes-aline.localhost:${toString port}";
+  };
+
+in
 {
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/import.nix
     ../../modules/home/import.nix
 
+    inputs.hermes-agent.nixosModules.default
     inputs.stylix.nixosModules.stylix
     inputs.nixos-hardware.nixosModules.common-cpu-intel
     inputs.nixos-hardware.nixosModules.common-pc-ssd
@@ -54,6 +64,62 @@
       };
       # Both configured Hermes models are Qwen4; Hermes applies toolset exclusions instance-wide.
       disabled_toolsets = [ "code_execution" ];
+    };
+
+    users.users.${secendaryHermes.user} = {
+      packages = [
+        primaryHermes.package
+        pkgs.python3
+      ];
+      openssh.authorizedKeys.keys = [
+        "restrict,port-forwarding,pty ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICFx+H0HAgDLWboJtt+BqcQNax68HxHoJMP5DpyPRF6m aline-hermes-mediastation"
+      ];
+    };
+
+    services.hermes-agent = {
+      enable = true;
+      inherit (primaryHermes) package;
+      inherit (secendaryHermes) user;
+      group = secendaryHermes.user;
+      stateDir = "/var/lib/hermes-aline";
+      backend.mode = "none";
+      mcpServers = { };
+      settings = {
+        inherit (primaryHermes.settings) model fallback_providers agent;
+        webapp = {
+          enabled = true;
+          host = "127.0.0.1";
+          inherit (secendaryHermes) port;
+          # An explicit hostname other than localhost makes Hermes require sign-in on loopback.
+          public_url = secendaryHermes.url;
+        };
+      };
+    };
+
+    sops.secrets."hermes/secondary_webapp_username" = { };
+    sops.secrets."hermes/secondary_webapp_password" = { };
+    sops.templates."hermes-secondary-webapp-env" = {
+      owner = "root";
+      mode = "0400";
+      restartUnits = [ "hermes-agent.service" ];
+      content = ''
+        HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${config.sops.placeholder."hermes/secondary_webapp_username"}
+        HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder."hermes/secondary_webapp_password"}
+      '';
+    };
+
+    systemd.services.hermes-agent = {
+      after = lib.optional config.sops.useSystemdActivation "sops-install-secrets.service";
+      requires = lib.optional config.sops.useSystemdActivation "sops-install-secrets.service";
+      serviceConfig = {
+        EnvironmentFile = config.sops.templates."hermes-secondary-webapp-env".path;
+        InaccessiblePaths = [
+          "-/home"
+          "-/root"
+          "-/run/secrets"
+          "-/run/secrets.d"
+        ];
+      };
     };
 
     home-manager.users.dirk.xdg.configFile."btop".source = lib.mkForce (
@@ -103,6 +169,17 @@
         target = "_self";
       };
       services = [
+        {
+          AI = [
+            {
+              "Secondary Hermes" = {
+                href = secendaryHermes.url;
+                description = "Separate Hermes Webapp (SSH tunnel required)";
+                icon = "mdi:robot";
+              };
+            }
+          ];
+        }
         {
           Administration = [
             {
