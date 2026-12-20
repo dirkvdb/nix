@@ -425,6 +425,7 @@ in
                   name = "HDTV-720p";
                   enabled = false;
                 }
+                { name = "Unknown"; }
               ];
             }
           ];
