@@ -48,7 +48,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Map's static package overlay needs the Nixpkgs revision pinned by pkgs-mod.
     map = {
       url = "github:dirkvdb/map";
       inputs.nixpkgs.follows = "nixpkgs";
