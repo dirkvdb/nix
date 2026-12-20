@@ -13,7 +13,7 @@ in
   options.local.services.nordvpn = {
     enable = lib.mkEnableOption "NordVPN service";
 
-    localDns = lib.mkEnableOption "Route .arr domains to the local DNS server (192.168.1.13), bypassing the VPN";
+    localDns = lib.mkEnableOption "Resolve .arr domains through the home FRITZ!Box while connected to NordVPN";
   };
 
   config = lib.mkIf cfg.enable {
@@ -30,12 +30,10 @@ in
 
     networking.firewall.checkReversePath = "loose";
 
-    # Route .arr queries to the local DNS server instead of the VPN's DNS.
-    services.resolved.settings = lib.mkIf cfg.localDns {
-      Resolve = {
-        DNS = "192.168.1.13";
-        Domains = "~arr";
-      };
+    # ~arr takes precedence over NordVPN’s ~. route.
+    services.resolved.settings.Resolve = lib.mkIf cfg.localDns {
+      DNS = "192.168.1.1";
+      Domains = "~arr";
     };
 
     # Reapply LAN discovery whenever the daemon starts (including restarts).
