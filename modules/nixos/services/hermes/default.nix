@@ -60,6 +60,8 @@ in
       description = "Ordered fallback model IDs served by the same custom provider.";
     };
 
+    mistral.enable = lib.mkEnableOption "Mistral AI as a selectable provider with an API key from SOPS";
+
     matrix = {
       enable = lib.mkEnableOption "the Matrix gateway with credentials from SOPS";
       e2ee.enable = lib.mkEnableOption "requiring end-to-end encryption support for the Matrix gateway";
@@ -95,6 +97,16 @@ in
     ];
 
     sops = lib.mkMerge [
+      (lib.mkIf cfg.mistral.enable {
+        secrets."hermes/mistral_api_key" = { };
+        templates."hermes-mistral-env" = {
+          owner = user;
+          mode = "0400";
+          content = ''
+            MISTRAL_API_KEY='${config.sops.placeholder."hermes/mistral_api_key"}'
+          '';
+        };
+      })
       (lib.mkIf cfg.matrix.enable {
         secrets."hermes/matrix_password" = { };
         templates."hermes-matrix-env" = {
@@ -194,7 +206,8 @@ in
           config.sops.templates."hermes-home-assistant-env".path
           config.sops.templates."hermes-openobserve-env".path
         ]
-        ++ lib.optional cfg.matrix.enable config.sops.templates."hermes-matrix-env".path;
+        ++ lib.optional cfg.matrix.enable config.sops.templates."hermes-matrix-env".path
+        ++ lib.optional cfg.mistral.enable config.sops.templates."hermes-mistral-env".path;
 
         settings = {
           inherit webapp;
@@ -211,6 +224,13 @@ in
             provider = "custom";
             base_url = baseUrl;
           }) cfg.fallbackModels;
+        }
+        // lib.optionalAttrs cfg.mistral.enable {
+          providers.mistral = {
+            name = "Mistral AI";
+            base_url = "https://api.mistral.ai/v1";
+            key_env = "MISTRAL_API_KEY";
+          };
         };
       };
     };

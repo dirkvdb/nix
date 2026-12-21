@@ -380,6 +380,7 @@ in
         fwupd.enable = true;
         hermes = {
           enable = true;
+          mistral.enable = true;
           model = "qwen4-dflash2-35b-a3b-FLM";
           contextLength = 131072;
           fallbackModels = [ "Qwen4-35B-A3B" ];
