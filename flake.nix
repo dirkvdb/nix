@@ -99,7 +99,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixflix.url = "github:kiriwalawren/nixflix/v7.0.0";
+    nixflix.url = "github:kiriwalawren/nixflix/v7.1.0";
 
     vpn-jumphost = {
       url = "github:VITO-RMA/vpn-jumphost";
@@ -116,7 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.7";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";
 
     skwir = {
       url = "github:skwir-org/skwir/v0.9.3";
