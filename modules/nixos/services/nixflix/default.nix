@@ -377,6 +377,27 @@ in
         config.radarr.radarr = {
           base_url = "http://127.0.0.1:7878";
           api_key._secret = config.sops.secrets."radarr/api_key".path;
+          # Keep the SQP Streaming minimums and preferences without rejecting large releases.
+          quality_definition = {
+            type = "sqp-streaming";
+            qualities =
+              map
+                (name: {
+                  inherit name;
+                  max = "unlimited";
+                })
+                [
+                  "WEBDL-720p"
+                  "WEBRip-720p"
+                  "WEBDL-1080p"
+                  "WEBRip-1080p"
+                  "Bluray-720p"
+                  "Bluray-1080p"
+                  "WEBDL-2160p"
+                  "WEBRip-2160p"
+                  "Bluray-2160p"
+                ];
+          };
           quality_profiles = [
             {
               name = "Kids";
