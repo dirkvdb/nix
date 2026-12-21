@@ -41,8 +41,6 @@ in
       ];
     };
 
-    networking.hosts."192.168.1.13" = [ "nas.local" ];
-
     environment.systemPackages = [
       pkgs.dix # diffing snapshots
       pkgs.ghostty.terminfo
@@ -384,7 +382,7 @@ in
           model = "qwen4-dflash2-35b-a3b-FLM";
           contextLength = 131072;
           fallbackModels = [ "Qwen4-35B-A3B" ];
-          lanAddress = "192.168.1.52";
+          lanAddress = "10.10.0.23";
           publicUrl = "https://hermes.hl.vandenboer.eu";
           matrix = {
             enable = true;

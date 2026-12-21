@@ -35,7 +35,7 @@ in
         {
           name = "HP-LaserJet-MFP-M426fdw";
           location = "Office";
-          deviceUri = "ipp://192.168.1.45/ipp/print";
+          deviceUri = "ipp://10.10.0.60/ipp/print";
           model = "HP/HP-LaserJet-MFP-M426fdw.ppd";
           ppdOptions = {
             InputSlot = "Tray2";

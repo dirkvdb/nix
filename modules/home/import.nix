@@ -59,7 +59,11 @@ in
     ];
 
     home.sessionVariables = {
-      BROWSER = "zen";
+      BROWSER =
+        if pkgs.stdenv.hostPlatform.isLinux && (config.local.desktop.enable or false) then
+          "zen-beta"
+        else
+          "zen";
     };
 
     home.packages =

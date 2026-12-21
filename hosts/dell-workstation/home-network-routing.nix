@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 let
   homeSSID = "Network";
-  homeSubnet = "192.168.1.0/24";
+  homeSubnet = "10.10.0.0/23";
   # Ahead of Tailscale's rules (5210-5270). Suppress the default route so
   # traffic can still fall through to Tailscale if the LAN route is absent.
   rule = "priority 2500 to ${homeSubnet} lookup main suppress_prefixlength 0";

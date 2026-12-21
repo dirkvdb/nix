@@ -335,7 +335,7 @@ in
       vpn = {
         enable = true;
         wgConfFile = config.sops.secrets."vpn/nordvpn-be.conf".path;
-        allowedIngress = [ "192.168.1.0/24" ];
+        allowedIngress = [ "10.10.0.0/23" ];
       };
 
       mediaDir = "/nas/media";
@@ -572,8 +572,7 @@ in
         serverConfig.Preferences.WebUI.Locale = "nl";
         serverConfig.Preferences.WebUI.Username = config.local.user.name;
         serverConfig.Preferences.WebUI.Password_PBKDF2 = "@ByteArray(GOT/oxX4EohRRMf1FOoGAA==:nNroSP4qegzAps3jIK/qQsWAXuC/F7slljkkN4UdVbbFO6/O7QYPhi36ZBqqE/k8Ra9BWFCaxiLs0Yq5XqjFhg==)";
-        serverConfig.Preferences.WebUI.AuthSubnetWhitelistEnabled = true;
-        serverConfig.Preferences.WebUI.AuthSubnetWhitelist = "192.168.1.0/24";
+        serverConfig.Preferences.WebUI.AuthSubnetWhitelistEnabled = false;
       };
 
       usenetClients.sabnzbd = {

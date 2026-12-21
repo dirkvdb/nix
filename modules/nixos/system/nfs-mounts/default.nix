@@ -16,7 +16,7 @@ in
     hosts = lib.mkOption {
       description = "Additional /etc/hosts entries, useful for pinning NFS server hostnames to IPv4 when IPv6 is also enabled";
       default = {
-        "192.168.1.13" = [ "nas.local" ];
+        "10.10.0.20" = [ "nas.local" ];
       };
       type = lib.types.attrsOf (lib.types.listOf lib.types.str);
     };

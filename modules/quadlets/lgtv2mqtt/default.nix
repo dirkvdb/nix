@@ -53,7 +53,7 @@
       Volume=/opt/stacks/lgtv2mqtt/data:/data
       Volume=/run/lgtv2mqtt/mqtt.crt:/certs/mqtt.crt:ro
       EnvironmentFile=${config.sops.templates."lgtv2mqtt-env".path}
-      Environment=LGTV2MQTT_TV=192.168.1.18
+      Environment=LGTV2MQTT_TV=10.10.0.52
       Environment=LGTV2MQTT_VERIFY_CERT=tofu
       Environment=LGTV2MQTT_MQTT_TLS_CA=/certs/mqtt.crt
 

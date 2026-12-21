@@ -32,7 +32,7 @@ in
 
     # ~arr takes precedence over NordVPN’s ~. route.
     services.resolved.settings.Resolve = lib.mkIf cfg.localDns {
-      DNS = "192.168.1.1";
+      DNS = "10.10.0.1";
       Domains = "~arr";
     };
 
