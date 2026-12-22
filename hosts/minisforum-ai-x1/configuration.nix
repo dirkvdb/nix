@@ -197,7 +197,7 @@
         chatgpt.enable = true;
         direnv.enable = true;
         fladder.enable = true;
-        flea.enable = true;
+
         ghostty.enable = true;
         gridcraft.enable = true;
         herdr.enable = true;

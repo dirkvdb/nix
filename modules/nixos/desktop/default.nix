@@ -28,6 +28,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    local.apps.flea.enable = lib.mkIf cfg.noctalia.enable (lib.mkDefault true);
+
     # Let systemd-oomd kill the memory-hungry application cgroup before the
     # kernel has to invoke the global OOM killer, which can terminate the
     # graphical session along with the application.

@@ -302,7 +302,7 @@
         celluloid.enable = true;
         chatgpt.enable = true;
         direnv.enable = true;
-        flea.enable = true;
+
         ghostty.enable = true;
         gridcraft.enable = true;
         herdr.enable = true;
