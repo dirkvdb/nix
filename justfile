@@ -78,10 +78,11 @@ switch_on_boot:
 update:
     nix flake update
 
-# Check all configurations that do not require host-local firmware
+# Check all configurations
 check:
     nix flake show
     nix eval --raw .#nixosConfigurations.mini.config.system.build.toplevel.type
+    nix eval --raw .#nixosConfigurations.macbook-pro.config.system.build.toplevel.type
     nix eval --raw .#nixosConfigurations.wsl.config.system.build.toplevel.type
     nix eval --raw .#nixosConfigurations.mediastation.config.system.build.toplevel.type
     nix eval --raw .#nixosConfigurations.macmini.config.system.build.toplevel.type
