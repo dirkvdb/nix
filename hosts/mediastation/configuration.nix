@@ -58,7 +58,6 @@ in
     home-manager.users.dirk.services.hermes-agent.settings.agent = {
       reasoning_overrides = {
         "qwen4-dflash2-35b-a3b-FLM" = "low";
-        "Qwen4-35B-A3B" = "low";
       };
       # Both configured Hermes models are Qwen4; Hermes applies toolset exclusions instance-wide.
       disabled_toolsets = [ "code_execution" ];

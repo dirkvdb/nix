@@ -306,7 +306,6 @@
 
             labels = [
               "chat"
-              "reasoning"
               "tool-calling"
               "mtp"
             ];
@@ -322,6 +321,7 @@
                 "--cache-type-k f16"
                 "--cache-type-v f16"
                 "--parallel 1"
+                "--reasoning off"
                 "--temp 1.0"
                 "--top-p 0.95"
                 "--top-k 20"
