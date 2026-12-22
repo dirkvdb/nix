@@ -41,31 +41,33 @@ let
         auth=BasicAuth(${builtins.toJSON config.local.apps.mcp.jenkins-rma.username}, token),
     ))
   '';
-  dockhandCommand = pkgs.writeScript "dockhand-mcp" ''
-    #!${mcpProxyPython}/bin/python3
-    import asyncio
-    import os
-    from pathlib import Path
+  mkDockhandCommand =
+    host: token:
+    pkgs.writeScript "dockhand-mcp" ''
+      #!${mcpProxyPython}/bin/python3
+      import asyncio
+      import os
+      from pathlib import Path
 
-    from mcp_proxy.streamablehttp_client import run_streamablehttp_client
+      from mcp_proxy.streamablehttp_client import run_streamablehttp_client
 
-    token = Path(${builtins.toJSON config.sops.secrets.dockhand_nas_mcp_token.path}).read_text().strip()
-    if not token:
-        raise SystemExit("The Dockhand MCP token is empty.")
+      token = Path(${builtins.toJSON config.sops.secrets.${token}.path}).read_text().strip()
+      if not token:
+          raise SystemExit("The Dockhand MCP token is empty.")
 
-    # Keep the LAN connection direct even when the editor inherits proxy settings.
-    no_proxy = ",".join(filter(None, [os.environ.get("no_proxy", os.environ.get("NO_PROXY")), "nas.fritz.box"]))
-    os.environ.update(NO_PROXY=no_proxy, no_proxy=no_proxy)
+      # Keep the connection direct even when the client inherits proxy settings.
+      no_proxy = ",".join(filter(None, [os.environ.get("no_proxy", os.environ.get("NO_PROXY")), ${builtins.toJSON host}]))
+      os.environ.update(NO_PROXY=no_proxy, no_proxy=no_proxy)
 
-    asyncio.run(run_streamablehttp_client(
-        "http://nas.fritz.box:8222/mcp",
-        headers={"Authorization": f"Bearer {token}"},
-    ))
-  '';
+      asyncio.run(run_streamablehttp_client(
+          "http://${host}:8222/mcp",
+          headers={"Authorization": f"Bearer {token}"},
+      ))
+    '';
 in
 {
   options.local.apps.mcp.dockhand.enable =
-    lib.mkEnableOption "Dockhand MCP integration in OpenCode and Zed";
+    lib.mkEnableOption "Dockhand MCP integration for AI clients";
 
   options.local.apps.mcp.jenkins-rma = {
     enable = lib.mkEnableOption "Jenkins RMA MCP integration in OpenCode and Zed";
@@ -104,7 +106,10 @@ in
     programs.mcp = {
       enable = true;
       servers.dockhand = lib.mkIf dockhandEnabled {
-        command = "${dockhandCommand}";
+        command = "${mkDockhandCommand "nas.fritz.box" "dockhand_nas_mcp_token"}";
+      };
+      servers.dockhand-mediastation = lib.mkIf (dockhandEnabled && config.quadlets.dockhand.mcp.enable) {
+        command = "${mkDockhandCommand "127.0.0.1" "dockhand_mediastation_mcp_token"}";
       };
       servers.jenkins-rma = lib.mkIf jenkinsRmaEnabled {
         command = "${jenkinsRmaCommand}";

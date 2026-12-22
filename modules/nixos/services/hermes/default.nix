@@ -170,9 +170,16 @@ in
         extraDependencyGroups = lib.optional (cfg.matrix.enable && cfg.matrix.e2ee.enable) "matrix-e2ee";
 
         backend.mode = "none";
-        mcpServers.dockhand = lib.mkIf config.local.apps.mcp.dockhand.enable {
+        mcpServers.dockhand-nas = lib.mkIf config.local.apps.mcp.dockhand.enable {
           inherit (config.home-manager.users.${user}.programs.mcp.servers.dockhand) command;
         };
+        mcpServers.dockhand-mediastation =
+          lib.mkIf (config.local.apps.mcp.dockhand.enable && config.quadlets.dockhand.mcp.enable)
+            {
+              inherit (config.home-manager.users.${user}.programs.mcp.servers.dockhand-mediastation)
+                command
+                ;
+            };
         mcpServers.home-assistant = {
           url = "\${HOME_ASSISTANT_MCP_ENDPOINT}";
           headers.Authorization = "Bearer \${HOME_ASSISTANT_TOKEN}";

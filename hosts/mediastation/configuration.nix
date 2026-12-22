@@ -310,6 +310,7 @@ in
       dockhand = {
         enable = true;
         stacksDirectory = "/nas/docker";
+        mcp.enable = true;
       };
       freshrss.enable = true;
       frigate.enable = true;
