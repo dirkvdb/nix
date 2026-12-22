@@ -119,7 +119,7 @@
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";
 
     skwir = {
-      url = "github:skwir-org/skwir/v0.9.3";
+      url = "github:skwir-org/skwir/v0.11.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
