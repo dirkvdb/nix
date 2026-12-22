@@ -354,6 +354,7 @@ in
         enable = true;
         config = {
           apiKey._secret = config.sops.secrets."sonarr/api_key".path;
+          hostConfig.username = "arr";
           hostConfig.password._secret = config.sops.secrets."arr/password".path;
         };
       };
@@ -362,6 +363,7 @@ in
         enable = true;
         config = {
           apiKey._secret = config.sops.secrets."radarr/api_key".path;
+          hostConfig.username = "arr";
           hostConfig.password._secret = config.sops.secrets."arr/password".path;
         };
       };
@@ -508,6 +510,7 @@ in
         enable = true;
         config = {
           apiKey._secret = config.sops.secrets."lidarr/api_key".path;
+          hostConfig.username = "arr";
           hostConfig.password._secret = config.sops.secrets."arr/password".path;
         };
       };
@@ -516,6 +519,7 @@ in
         enable = true;
         config = {
           apiKey._secret = config.sops.secrets."prowlarr/api_key".path;
+          hostConfig.username = "arr";
           hostConfig.password._secret = config.sops.secrets."arr/password".path;
           indexers = [
             {
