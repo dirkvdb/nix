@@ -137,6 +137,7 @@ in
     );
 
     virtualisation.podman.enable = true;
+    systemd.units."podman-auto-update.timer".wantedBy = [ "timers.target" ];
 
     services.cockpit = {
       enable = true;
@@ -312,6 +313,7 @@ in
         stacksDirectory = "/nas/docker";
         mcp.enable = true;
       };
+      easynews.enable = true;
       freshrss.enable = true;
       frigate.enable = true;
       homarr.enable = true;

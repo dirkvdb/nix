@@ -79,6 +79,10 @@ in
     systemd.services.sonarr.unitConfig.RequiresMountsFor = nasMounts;
     systemd.services.lidarr.unitConfig.RequiresMountsFor = nasMounts;
     systemd.services.prowlarr.unitConfig.RequiresMountsFor = nasMounts;
+    systemd.services.prowlarr-indexers = lib.mkIf config.quadlets.easynews.enable {
+      after = [ "podman-easynews.service" ];
+      wants = [ "podman-easynews.service" ];
+    };
     systemd.services.qbittorrent.unitConfig.RequiresMountsFor = nasMounts;
     systemd.services.sabnzbd.unitConfig.RequiresMountsFor = nasMounts;
     systemd.services.jellyfin.unitConfig.RequiresMountsFor = nasMounts;
@@ -317,6 +321,9 @@ in
       "sabnzbd/nzb_key" = { };
       "usenet/eweka/username" = { };
       "usenet/eweka/password" = { };
+      "usenet/easynews/api_key" = lib.mkIf config.quadlets.easynews.enable {
+        restartUnits = [ "prowlarr-indexers.service" ];
+      };
       "lidarr/api_key" = { };
       "seerr/api_key" = { };
       "rutracker/username" = { };
@@ -566,7 +573,16 @@ in
             #   username._secret = config.sops.secrets."eztvl/username".path;
             #   password._secret = config.sops.secrets."eztvl/password".path;
             # }
-          ];
+          ]
+          ++ lib.optional config.quadlets.easynews.enable {
+            name = "Easynews";
+            schemaName = "Generic Newznab";
+            enable = true;
+            baseUrl = "http://127.0.0.1:8081";
+            apiPath = "/api";
+            apiKey._secret = config.sops.secrets."usenet/easynews/api_key".path;
+            redirect = true; # Prowlarr requires redirects for Generic Newznab.
+          };
         };
       };
 
