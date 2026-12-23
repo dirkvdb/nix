@@ -28,7 +28,7 @@ let
 
   # Auto-start applications launched via hl.on("hyprland.start", ...)
   startupCommands = [
-    "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent"
+    config.local.desktop.hyprland.polkitAgentCommand
     "wl-paste --watch --primary wl-copy"
     # NOTE: must be "regular" (not "both"). Persisting the PRIMARY
     # selection causes wl-clip-persist to instantly reclaim ownership of it

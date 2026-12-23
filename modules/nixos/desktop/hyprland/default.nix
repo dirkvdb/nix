@@ -11,6 +11,13 @@ in
   options.local.desktop.hyprland = {
     enable = lib.mkEnableOption "Enable hyprland desktop environment";
 
+    polkitAgentCommand = lib.mkOption {
+      type = lib.types.str;
+      default = "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent";
+      defaultText = lib.literalExpression ''"''${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent"'';
+      description = "Polkit authentication agent command to start with Hyprland.";
+    };
+
     devWorkspaceGapSize = lib.mkOption {
       type = lib.types.ints.unsigned;
       default = 0;

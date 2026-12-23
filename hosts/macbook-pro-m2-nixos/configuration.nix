@@ -1,11 +1,24 @@
 {
   pkgs,
+  lib,
   inputs,
   config,
   ...
 }:
 let
   inherit (config.local) user;
+
+  hyprpolkitagentPatched = pkgs.hyprpolkitagent.override {
+    hyprtoolkit = pkgs.hyprtoolkit.overrideAttrs (old: {
+      # Backport the null-window guard in textbox text-load callbacks from Hyprtoolkit 0.8.0.
+      patches = (old.patches or [ ]) ++ [
+        (pkgs.fetchurl {
+          url = "https://github.com/hyprwm/hyprtoolkit/commit/a1d87da0feeca4fdb3f10060079da9411d07607d.patch";
+          hash = "sha256-5ZwMA4hS6LiIT315pXNmPbrOu/qF1iegZDWjlbuMBJI=";
+        })
+      ];
+    });
+  };
 
   # Reuse Aurora's checked Stage 2 build without importing its installer or desktop.
   aurora = inputs.aurora.nixosConfigurations;
@@ -175,6 +188,7 @@ in
       desktop = {
         enable = true;
         displayScale = 2.0;
+        hyprland.polkitAgentCommand = "${hyprpolkitagentPatched}/libexec/hyprpolkitagent";
         noctalia = {
           enable = true;
           fingerprint.enable = true;
@@ -183,6 +197,7 @@ in
 
       apps = {
         aichat.enable = true;
+        bitwarden.enable = true;
         celluloid.enable = true;
         chatgpt.enable = true;
         direnv.enable = true;
@@ -239,6 +254,10 @@ in
 
     assertions = [
       {
+        assertion = lib.versionOlder pkgs.hyprtoolkit.version "0.8.0";
+        message = "Hyprtoolkit ${pkgs.hyprtoolkit.version} includes the textbox fix. Remove hyprpolkitagentPatched and the MacBook's polkitAgentCommand override.";
+      }
+      {
         assertion =
           stage2Config.boot.kernelPackages.kernel.outPath == config.boot.kernelPackages.kernel.outPath;
         message = "Aurora Stage 2 device trees must come from the MacBook's configured kernel.";
@@ -263,10 +282,10 @@ in
     # Autologin and SSH-agent sudo do not supply a password to re-arm Touch ID.
     aurora.sep.requirePasswordAfterBoot = false;
 
-    # Noctalia talks directly to fprintd. Opt out of Aurora's sudo and polkit PAM defaults.
     services.fprintd.package = inputs.aurora.packages.${pkgs.stdenv.hostPlatform.system}.fprintd;
     security.pam.services.sudo.fprintAuth = false;
-    security.pam.services.polkit-1.fprintAuth = false;
+    # Bitwarden uses the shared polkit PAM stack, unlike Noctalia's direct fprintd access.
+    security.pam.services.polkit-1.fprintAuth = config.local.apps.bitwarden.enable;
 
     # The hardware-only module hardwires speakerguardd v2. This Mac lacks its
     # tuning bundle, so use Aurora's supported Asahi DSP + speakersafetyd stack.
@@ -380,15 +399,24 @@ in
       };
     };
 
-    environment.systemPackages = with pkgs; [
-      auroraPkgs.aurora-alsa-utils
-      auroraPkgs.aurora-speaker-stack
-      brightnessctl
-      gliff
-      make-slack-great-again
-      music-assistant-desktop
-      stream-tube-desktop
-      vulkan-tools
-    ];
+    environment.systemPackages =
+      with pkgs;
+      [
+        auroraPkgs.aurora-alsa-utils
+        auroraPkgs.aurora-speaker-stack
+        brightnessctl
+        gliff
+        make-slack-great-again
+        music-assistant-desktop
+        stream-tube-desktop
+        vulkan-tools
+      ]
+      ++ pkgs.lib.optional config.local.apps.bitwarden.enable (
+        pkgs.runCommand "bitwarden-polkit-policy" { } ''
+          actions=share/polkit-1/actions
+          install -Dm644 "${pkgs.bitwarden-desktop}/$actions/com.bitwarden.Bitwarden.policy" \
+            "$out/$actions/com.bitwarden.Bitwarden.policy"
+        ''
+      );
   };
 }
