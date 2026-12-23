@@ -1,4 +1,4 @@
-{ inputs }:
+{ inputs, kiriRustPlatformFor }:
 let
   nativePkgs = import inputs.nixpkgs { system = "x86_64-linux"; };
   armPkgs = import inputs.nixpkgs { system = "aarch64-linux"; };
@@ -7,6 +7,10 @@ let
 
   localPackages = import ./local.nix {
     inherit nativePkgs armPkgs crossPkgs;
+    kiriRustPlatform = kiriRustPlatformFor {
+      inherit (crossPkgs.stdenv.buildPlatform) system;
+      crossSystem = crossPkgs.stdenv.hostPlatform;
+    };
   };
   inputPackages = import ./input-apps.nix {
     inherit

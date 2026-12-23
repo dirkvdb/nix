@@ -143,13 +143,21 @@
     let
 
       rustPlatformFor =
-        system: version:
+        {
+          system,
+          version,
+          crossSystem ? null,
+        }:
         let
           pkgs = import nixpkgs {
             inherit system;
+            inherit crossSystem;
             overlays = [ inputs.rust-overlay.overlays.default ];
           };
-          rustToolchain = pkgs.rust-bin.stable.${version}.default;
+          rustToolchain = pkgs.buildPackages.rust-bin.stable.${version}.default.override {
+            targets = lib.optional (crossSystem != null) pkgs.stdenv.hostPlatform.rust.rustcTarget;
+          };
+          inherit (pkgs) lib;
         in
         pkgs.makeRustPlatform {
           cargo = rustToolchain;
@@ -158,7 +166,9 @@
 
       llmAgentsPkgs = system: inputs.llm-agents.packages.${system};
       unstablePkgsFor = system: inputs.nixpkgs-unstable.legacyPackages.${system};
-      macbookArmApps = import ./pkgs/macbook-arm { inherit inputs; };
+      # GPUI uses DropGuard, stabilized in Rust 1.100.
+      kiriRustPlatformFor = platform: rustPlatformFor (platform // { version = "1.100.1"; });
+      macbookArmApps = import ./pkgs/macbook-arm { inherit inputs kiriRustPlatformFor; };
 
       # Custom packages overlay
       overlay = final: prev: {
@@ -176,7 +186,9 @@
         lazybw = prev.callPackage ./pkgs/lazybw { };
         all-smi = prev.callPackage ./pkgs/all-smi { };
         gliff = prev.callPackage ./pkgs/gliff { };
-        kiri = prev.callPackage ./pkgs/kiri { };
+        kiri = prev.callPackage ./pkgs/kiri {
+          rustPlatform = kiriRustPlatformFor { inherit (prev.stdenv.hostPlatform) system; };
+        };
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
         zed-remote-open = prev.callPackage ./pkgs/zed-remote-open { };
         stream-tube-desktop = prev.callPackage ./pkgs/stream-tube-desktop { };
@@ -186,14 +198,20 @@
         } inputs.skwir.packages.${prev.stdenv.hostPlatform.system}.default;
         gitcomet =
           let
-            rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.1";
+            rustPlatform = rustPlatformFor {
+              inherit (prev.stdenv.hostPlatform) system;
+              version = "1.100.1";
+            };
           in
           prev.callPackage ./pkgs/gitcomet {
             inherit rustPlatform;
             gitcomet = prev.gitcomet.override { inherit rustPlatform; };
           };
         zed-editor-pinned = prev.callPackage ./pkgs/zed-editor {
-          rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
+          rustPlatform = rustPlatformFor {
+            inherit (prev.stdenv.hostPlatform) system;
+            version = "1.100.0";
+          };
         };
         flea = import ./pkgs/flea (
           inputs.flea.packages.${prev.stdenv.hostPlatform.system}.flea.override {

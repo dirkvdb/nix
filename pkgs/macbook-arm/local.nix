@@ -2,6 +2,7 @@
   nativePkgs,
   armPkgs,
   crossPkgs,
+  kiriRustPlatform,
 }:
 let
   inherit (nativePkgs) lib;
@@ -160,6 +161,7 @@ in
 
   kiri = withZstd (
     crossPkgs.callPackage ../kiri/default.nix {
+      rustPlatform = kiriRustPlatform;
       inherit (armPkgs)
         fontconfig
         freetype
