@@ -179,6 +179,7 @@ in
           # Flea discovers supported image and video formats via .thumbnailer files.
           ffmpegthumbnailer
           glycin-thumbnailer
+          libarchive # Provides bsdtar for archive extraction.
           localsend-cli
         ];
 
