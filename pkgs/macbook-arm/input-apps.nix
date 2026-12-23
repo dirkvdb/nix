@@ -172,11 +172,7 @@ in
       (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ buildPkgs.pkg-config ];
         buildInputs = (old.buildInputs or [ ]) ++ [ armPkgs.sqlite ];
-        # Bulk vendoring avoids a remote build and transfer for every unpacked crate.
-        cargoDeps = nativePkgs.rustPlatform.fetchCargoVendor {
-          inherit (old) pname version src;
-          hash = "sha256-2CQzNBCkqC2m+DjeFuzdxycYfSTG127kvsf032OWT+s=";
-        };
+
       });
 
 }

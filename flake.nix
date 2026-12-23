@@ -35,7 +35,7 @@
     };
 
     xilo = {
-      url = "github:stubbedev/xilo/v2.0.5";
+      url = "github:stubbedev/xilo/v2.0.6";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
@@ -64,7 +64,7 @@
     };
 
     ai-usagebar = {
-      url = "github:akitaonrails/ai-usagebar/v1.59.0";
+      url = "github:akitaonrails/ai-usagebar/v1.60.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -116,7 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.0";
 
     skwir = {
       url = "github:skwir-org/skwir/v0.11.0";
