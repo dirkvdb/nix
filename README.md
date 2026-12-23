@@ -52,10 +52,8 @@ integrations.
 
 The MacBook uses `mini.fritz.box` as an x86_64 remote builder for the existing
 ARM cross-packages when their outputs are missing from the configured caches.
-The Asahi kernel and major boot packages also cross-compile on mini using
-`hardware.asahi.pkgsSystem = "x86_64-linux"`. Other native ARM packages still
-build locally. Runtime x86_64 emulation remains enabled, but Nix does not schedule
-local builds through QEMU.
+Native ARM packages still build locally. Runtime x86_64 emulation remains
+enabled, but Nix does not schedule local builds through QEMU.
 
 Deploy mini's configuration first, then the MacBook's configuration. The Nix
 daemon authenticates using the MacBook's `/etc/ssh/ssh_host_ed25519_key`; mini
@@ -68,6 +66,61 @@ Use normal system builds (`just build`) on the MacBook. The
 x86_64 machine and explicitly disable remote builders. Remote build results are
 copied back to the MacBook, but are not automatically uploaded to Xilo. If mini
 is unavailable, uncached x86_64 builds cannot complete until it is reachable.
+
+## MacBook Apple Silicon support
+
+`macbook-pro` uses Aurora's hardware-only module from `channel-testing`.
+Aurora keeps its own Nixpkgs pin for the kernel, Mesa, and audio packages so
+these can come from its signed binary cache.
+
+### Stage 2 on the M2 MacBook Pro
+
+The NixOS systemd-boot installer creates or replaces `/boot/m1n1/boot.bin`
+from Aurora's checked Stage 2 build (aura, kernel device trees, and U-Boot).
+No previous `boot.bin` is required. The build requires the `j414s` board and
+checks that the device trees come from the configured kernel. To build just
+the image and inspect `manifest.json` without installing it:
+
+```sh
+nix build .#nixosConfigurations.macbook-pro.config.system.build.auroraStage2 --out-link result-stage2
+cat result-stage2/manifest.json
+```
+
+A fresh NixOS install still needs Apple Silicon Stage 1 provisioned for
+`m1n1/boot.bin`, the Mac's `vendorfw/firmware.cpio` on the EFI partition,
+and that partition mounted at `/boot` in the target system. This uses NixOS
+`extraFiles`, not Aurora's trial boot or automatic recovery services. Keep a
+known-working copy of `boot.bin` accessible from macOS before upgrading.
+Stage 2 runs before the generation menu; reinstalling a generation that omits
+this file can remove it.
+
+For the first build, the running system may not know about Aurora's cache yet.
+Pass the cache settings for that build without changing the running system:
+
+```sh
+NIX_CONFIG='extra-substituters = https://pkgs.aurorasilicon.org/nixos-aurora/cache
+extra-trusted-public-keys = aurora-nixos-1:ZxmPNEWsrzgXai+W+dlTE8cachb1xaatfXKK8X8go14=' just build
+```
+
+### Touch ID for Noctalia
+
+Noctalia uses Aurora's patched `fprintd` directly to unlock the MacBook.
+An enrolled finger can unlock the screen after a restart without first entering
+a password. Password unlock remains available. PAM fingerprint authentication
+is disabled, and `sudo` can still use the SSH agent.
+
+The first boot initializes persistent Secure Enclave state and extracts missing
+calibration data from the Mac. Check readiness before enrolling:
+
+```sh
+systemctl status aurora-sep.service aurora-sep-ready.service
+fprintd-list dirk
+fprintd-enroll -f right-index-finger dirk
+fprintd-verify -f right-index-finger dirk
+```
+
+Run the fingerprint commands as `dirk`, not root. Enrollment stores a print;
+skip enrollment if the finger is already registered. See [Aurora's SEP documentation](https://github.com/aurora-silicon/nixos-aurora/blob/main/sep/README.md).
 
 # Podman Quadlets
 

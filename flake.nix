@@ -84,10 +84,8 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    apple-silicon = {
-      url = "github:nix-community/nixos-apple-silicon/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Keep Aurora's own nixpkgs pin for its prebuilt hardware packages.
+    aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -362,11 +360,8 @@
         macbook-pro = mkNixos {
           system = "aarch64-linux";
           hostPath = ./hosts/macbook-pro-m2-nixos/configuration.nix;
-          extraModules = [ inputs.apple-silicon.nixosModules.apple-silicon-support ];
-          extraOverlays = [
-            inputs.apple-silicon.overlays.apple-silicon-overlay
-            macbookArmApps.overlay
-          ];
+          extraModules = [ inputs.aurora.nixosModules.hardware ];
+          extraOverlays = [ macbookArmApps.overlay ];
         };
 
         wsl = mkNixos {

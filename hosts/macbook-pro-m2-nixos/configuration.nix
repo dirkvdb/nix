@@ -6,12 +6,32 @@
 }:
 let
   inherit (config.local) user;
+
+  # Reuse Aurora's checked Stage 2 build without importing its installer or desktop.
+  aurora = inputs.aurora.nixosConfigurations;
+  auroraPkgs = aurora.aurora-minimal.pkgs;
+  stage2System =
+    if config.aurora.hardware.edge then aurora.aurora-minimal-edge else aurora.aurora-minimal;
+  stage2Config =
+    (stage2System.extendModules {
+      modules = [ { aurora.stage2.requiredBoards = [ "j414s" ]; } ];
+    }).config;
 in
 {
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/import.nix
     ../../modules/home/import.nix
+
+    # The hardware-only module omits SEP. Scope Aurora's patched packages to
+    # its SEP module rather than overlaying the host's package set.
+    (
+      { config, lib, ... }:
+      import "${inputs.aurora}/modules/sep.nix" {
+        inherit config lib;
+        pkgs = aurora.aurora-minimal.pkgs;
+      }
+    )
 
     inputs.stylix.nixosModules.stylix
     inputs.nixos-hardware.nixosModules.common-hidpi
@@ -129,7 +149,7 @@ in
 
       services = {
         fwupd.enable = true;
-        hyprmoncfg.enable = false;
+        hyprmoncfg.enable = true;
         nordvpn = {
           enable = true;
           localDns = true;
@@ -149,19 +169,16 @@ in
           enable = true;
           autostart = false;
         };
-        wluma = {
-          enable = true;
-          alsIioPath = "/sys/devices/platform/soc/2a6c00000.aop/als.1.auto";
-          backlightName = "eDP-1";
-          backlightPath = "/sys/class/backlight/apple-panel-bl";
-          logLevel = "info";
-        };
+
       };
 
       desktop = {
         enable = true;
         displayScale = 2.0;
-        noctalia.enable = true;
+        noctalia = {
+          enable = true;
+          fingerprint.enable = true;
+        };
       };
 
       apps = {
@@ -220,10 +237,69 @@ in
       };
     };
 
-    hardware.asahi.enable = true;
-    # Cross-build the kernel and Asahi boot packages on the x86_64 mini builder.
-    hardware.asahi.pkgsSystem = "x86_64-linux";
-    hardware.asahi.avd.vaapi-support = true;
+    assertions = [
+      {
+        assertion =
+          stage2Config.boot.kernelPackages.kernel.outPath == config.boot.kernelPackages.kernel.outPath;
+        message = "Aurora Stage 2 device trees must come from the MacBook's configured kernel.";
+      }
+    ];
+    system.build.auroraStage2 = stage2Config.system.build.auroraStage2;
+    boot.loader.systemd-boot.extraFiles."m1n1/boot.bin" =
+      "${config.system.build.auroraStage2}/boot.bin";
+
+    # Aurora uses a separate vendor firmware search path. On this install,
+    # /lib/firmware already exists, so Aurora cannot link it to the system tree.
+    system.activationScripts.macbookAvdFirmware = {
+      deps = [ "auroraFirmwarePath" ];
+      text = ''
+        if [ -d /lib/firmware ] && [ ! -L /lib/firmware ] \
+          && [ ! -e /lib/firmware/apple ] && [ ! -L /lib/firmware/apple ]; then
+          ln -s /run/current-system/firmware/apple /lib/firmware/apple
+        fi
+      '';
+    };
+
+    # Autologin and SSH-agent sudo do not supply a password to re-arm Touch ID.
+    aurora.sep.requirePasswordAfterBoot = false;
+
+    # Noctalia talks directly to fprintd. Keep fingerprint authentication out of PAM.
+    services.fprintd = {
+      package = inputs.aurora.packages.${pkgs.stdenv.hostPlatform.system}.fprintd;
+      enablePam = false;
+    };
+    security.pam.services.sudo.fprintAuth = false;
+    security.pam.services.polkit-1.fprintAuth = false;
+
+    # The hardware-only module hardwires speakerguardd v2. This Mac lacks its
+    # tuning bundle, so use Aurora's supported Asahi DSP + speakersafetyd stack.
+    aurora.hardware.audio.enable = false;
+    services.pipewire = {
+      package = auroraPkgs.aurora-pipewire;
+      wireplumber = {
+        enable = true;
+        configPackages = [
+          auroraPkgs.asahi-audio
+          auroraPkgs.aurora-audio-legacy-speakers
+        ];
+        extraLv2Packages = auroraPkgs.aurora-audio-legacy-speakers.requiredLv2Packages;
+      };
+    };
+    environment.variables.ALSA_CONFIG_UCM2 = "${auroraPkgs.alsa-ucm-conf-asahi}/share/alsa/ucm2";
+    environment.etc."pulse/client.conf".text = "autospawn = no\n";
+    environment.etc."aurora/speaker-stack.conf".text = "stack=speakersafetyd\n";
+    environment.etc."aurora/wireplumber-data-dirs".text =
+      config.systemd.user.services.wireplumber.environment.XDG_DATA_DIRS;
+
+    systemd.packages = [ auroraPkgs.speakersafetyd-nixpkgs ];
+    services.udev.packages = [ auroraPkgs.speakersafetyd-nixpkgs ];
+    systemd.services.speakersafetyd = {
+      overrideStrategy = "asDropin";
+      path = [ auroraPkgs.aurora-alsa-utils ];
+      serviceConfig.ExecStartPre = [
+        "+${auroraPkgs.aurora-speaker-stack}/bin/aurora-speaker-stack interlock-apply"
+      ];
+    };
 
     # Swap fn and left ctrl keys on MacBook keyboard
     # fnmode=2 Use function keys by default
@@ -312,6 +388,8 @@ in
     boot.kernel.sysctl."vm.mmap_rnd_bits" = 18;
 
     environment.systemPackages = with pkgs; [
+      auroraPkgs.aurora-alsa-utils
+      auroraPkgs.aurora-speaker-stack
       brightnessctl
       gliff
       make-slack-great-again
