@@ -10,7 +10,7 @@ let
   armPkgs = import nixpkgs { system = "aarch64-linux"; };
   crossPkgs = nativePkgs.pkgsCross.aarch64-multiplatform;
   buildPkgs = crossPkgs.buildPackages;
-  rustToolchain = nativePkgs.rust-bin.stable."1.100.0".default.override {
+  rustToolchain = nativePkgs.rust-bin.stable."1.100.1".default.override {
     targets = [ "aarch64-unknown-linux-gnu" ];
   };
   rustPlatform = crossPkgs.makeRustPlatform {

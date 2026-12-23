@@ -186,7 +186,7 @@
         } inputs.skwir.packages.${prev.stdenv.hostPlatform.system}.default;
         gitcomet =
           let
-            rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.0";
+            rustPlatform = rustPlatformFor prev.stdenv.hostPlatform.system "1.100.1";
           in
           prev.callPackage ./pkgs/gitcomet {
             inherit rustPlatform;
