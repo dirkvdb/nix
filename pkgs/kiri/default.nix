@@ -4,6 +4,7 @@
   fetchFromGitHub,
   copyDesktopItems,
   makeDesktopItem,
+  makeWrapper,
   pkg-config,
   nasm,
   patchelf,
@@ -23,21 +24,21 @@ let
     "nld"
   ];
 in
-rustPlatform.buildRustPackage {
+rustPlatform.buildRustPackage rec {
   pname = "kiri";
-  version = "0.4.0-unstable-2026-12-23";
+  version = "0.4.1";
 
   src = fetchFromGitHub {
     owner = "Moltenship";
     repo = "kiri";
-    # Return to release tags once a release includes the Wayland clipboard fix (PR #18).
-    rev = "e8d7f7435ec9a99cc40dc0e007b05900e45721b7";
-    hash = "sha256-P0cA/5O8V0MNqUxe6sk4L8rBQ8Il1hnHt3EnWL4/g1g=";
+    tag = "v${version}";
+    hash = "sha256-WtTEwRabPQYP9nA2zcC07gu17FbAiVqW42KyMEfl6nc=";
   };
-  cargoHash = "sha256-j5z2OhkbLKh1nkM4plGJHfzUd6TMRCI2mWsB6bTDZ5Y=";
+  cargoHash = "sha256-pHRHLn13UUzJy6BcUrCWsCL1S8evre/DjreSLr3Jf4Q=";
 
   nativeBuildInputs = [
     copyDesktopItems
+    makeWrapper
     pkg-config
     nasm
     patchelf
@@ -49,18 +50,6 @@ rustPlatform.buildRustPackage {
     libxkbcommon
     wayland
   ];
-
-  postPatch = ''
-    # The Nix store owns the executable and desktop entry, not Kiri's updater.
-    substituteInPlace src/main.rs \
-      --replace-fail '            linux::install_menu_entry();' "" \
-      --replace-fail '            update::start(cx);' ""
-
-    substituteInPlace src/linux.rs \
-      --replace-fail 'Command::new("xdg-user-dir")' 'Command::new("${lib.getExe xdg-user-dirs}")'
-    substituteInPlace src/linux/ocr.rs \
-      --replace-fail 'Command::new("tesseract")' 'Command::new("${lib.getExe tesseractForKiri}")'
-  '';
 
   desktopItems = [
     (makeDesktopItem {
@@ -88,6 +77,17 @@ rustPlatform.buildRustPackage {
         vulkan-loader
       ]
     }' "$out/bin/kiri"
+
+    # Kiri skips self-updates and menu registration for binaries under a Cargo target directory.
+    mkdir -p "$out/libexec/target"
+    mv "$out/bin/kiri" "$out/libexec/target/kiri"
+    makeWrapper "$out/libexec/target/kiri" "$out/bin/kiri" \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          tesseractForKiri
+          xdg-user-dirs
+        ]
+      }
   '';
 
   meta = {

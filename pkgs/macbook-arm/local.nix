@@ -171,6 +171,7 @@ in
         ;
       inherit (buildPkgs)
         copyDesktopItems
+        makeWrapper
         pkg-config
         nasm
         patchelf
