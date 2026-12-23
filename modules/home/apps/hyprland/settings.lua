@@ -248,7 +248,7 @@ hl.window_rule({ match = { class = "(vivaldi-stable)" }, workspace = "1" })
 hl.window_rule({ match = { class = "(firefox|Firefox|librewolf)" }, workspace = "1" })
 hl.window_rule({ match = { class = "(com.thisisgm.flea|thunar)" }, workspace = "5" })
 hl.window_rule({ match = { class = "(spotify|Spotify|spotifast|chrome-open\\.spotify\\.com__.*)" }, workspace = "9" })
-hl.window_rule({ match = { class = "(sublime_merge)" }, workspace = "6" })
+
 hl.window_rule({ match = { class = "gitcomet" }, workspace = "6" })
 hl.window_rule({ match = { class = "(slack)" }, workspace = "7" })
 hl.window_rule({ match = { class = "(outlook-for-linux|chrome-outlook\\.office365\\.com__.*)" }, workspace = "8 silent" })

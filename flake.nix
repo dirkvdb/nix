@@ -214,16 +214,6 @@
         tabulite = inputs.tabulite.packages.${prev.stdenv.hostPlatform.system}.default;
         topq = inputs.topq.packages.${prev.stdenv.hostPlatform.system}.default;
 
-        # Pin Sublime Merge to Build 2136
-        sublime-merge = prev.callPackage (import
-          "${inputs.nixpkgs}/pkgs/applications/version-management/sublime-merge/common.nix"
-          {
-            buildVersion = "2136";
-            aarch64sha256 = "sha256-YtEnzifgq/eQWtrTtp7A/7N8W1bLQsYr82islf1IoqM=";
-            x64sha256 = "sha256-gwnbtxd2gphEzgYZzWcx/EYNnmhW5O0orEcgWZRgTE0=";
-          }
-        ) { };
-
         # Do not publish Secret Service until the startup database is unlocked, so early
         # clients cannot turn the normal key-file load into an interactive unlock prompt.
         keepassxc = prev.keepassxc.overrideAttrs (old: {

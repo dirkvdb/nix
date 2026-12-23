@@ -51,8 +51,6 @@ in
     # Per-directory XDG config entries for dotfiles
     xdg.configFile."btop".source = ./dotfiles/btop;
 
-    xdg.configFile."sublime-merge/Packages/User".source = ./dotfiles/sublime-merge/Packages/User;
-
     # Add ~/.local/bin to PATH
     home.sessionPath = [
       "${user.homeDir}/.local/bin"
@@ -92,12 +90,6 @@ in
         with pkgs;
         [
           sqlitebrowser
-
-          (writeShellScriptBin "sublime_merge" ''
-            exec env \
-              GDK_BACKEND=wayland \
-              ${sublime-merge}/bin/sublime_merge "$@"
-          '')
         ]
       );
 
