@@ -111,8 +111,8 @@ in
       extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
       config.common = {
         default = [
-          "gtk"
           "hyprland"
+          "gtk"
         ];
       }
       // lib.optionalAttrs isFleaEnabled {

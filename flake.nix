@@ -176,6 +176,7 @@
         lazybw = prev.callPackage ./pkgs/lazybw { };
         all-smi = prev.callPackage ./pkgs/all-smi { };
         gliff = prev.callPackage ./pkgs/gliff { };
+        kiri = prev.callPackage ./pkgs/kiri { };
         panda-reader = prev.callPackage ./pkgs/panda-reader { };
         zed-remote-open = prev.callPackage ./pkgs/zed-remote-open { };
         stream-tube-desktop = prev.callPackage ./pkgs/stream-tube-desktop { };
@@ -331,7 +332,7 @@
               inherit (pkgs) all-smi;
             }
             // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-              inherit (pkgs) skwir stream-tube-desktop;
+              inherit (pkgs) kiri skwir stream-tube-desktop;
             }
             // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") (
               nixpkgs.lib.mapAttrs' (

@@ -241,14 +241,6 @@ let
       override_duration = 2000;
       save_history = false;
     };
-    notification.filter.satty = {
-      allow_permanent = true;
-      enabled = true;
-      match = "satty";
-      play_sound = false;
-      save_history = false;
-      show_toast = false;
-    };
 
     # When the disk is encrypted, a password was already entered to boot
     # Only lock the session at boot when the disk is unencrypted

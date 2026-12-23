@@ -33,23 +33,79 @@ in
 
     # Hyprland-specific packages
     environment.systemPackages = with pkgs; [
-      grim # grab images from a Wayland compositor
+      grim # used by the Hyprland screenshot portal
       hyprpolkitagent
       pyprland
       hyprlang
       hyprpicker
-      hyprshot
+
       hyprcursor
       mesa
       nwg-displays
-      satty # screenshot annotation tool
-      slurp # for region selection (screen shot, etc)
+      kiri # one-shot screenshot capture and annotation
+      slurp # used by the screenshot portal and screen recorder
       wf-recorder # screen recording for Wayland
-      wayfreeze # for screenshots
+
       hyprland-qt-support
       hyprshutdown
       wl-clipboard
       wl-clip-persist # Keep clipboard alive after source app closes
     ];
+
+    home-manager.users.${config.local.user.name} =
+      { config, lib, ... }:
+      let
+        pictures =
+          if config.xdg.userDirs.pictures == null then
+            "${config.home.homeDirectory}/pictures"
+          else
+            config.xdg.userDirs.pictures;
+        settings = (pkgs.formats.json { }).generate "kiri-settings.json" {
+          save_folder = "${pictures}/Screenshots";
+          # Allow the Hyprland bindings to invoke --capture without an extra Kiri prompt.
+          automation = true;
+          auto_update = false;
+          styles.Spotlight = {
+            color = 8215551;
+            size = 3.5;
+            variant = 1;
+          };
+        };
+        mergeSettings = pkgs.writeShellApplication {
+          name = "kiri-merge-settings";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.jq
+          ];
+          text = ''
+            target="$1"
+            mkdir -p -- "$(dirname -- "$target")"
+            temporary="$(mktemp -- "$target.XXXXXX")"
+            trap 'rm -f -- "$temporary"' EXIT
+
+            if [ -e "$target" ]; then
+              jq --slurp --slurpfile settings ${settings} '
+                if length != 1 or (.[0] | type) != "object" then
+                  error("Kiri settings must contain one JSON object")
+                else
+                  .[0] as $current | $current * $settings[0] | select(. != $current)
+                end
+              ' "$target" > "$temporary"
+            else
+              cat ${settings} > "$temporary"
+            fi
+
+            if [ -s "$temporary" ]; then
+              mv -fT -- "$temporary" "$target"
+            fi
+          '';
+        };
+      in
+      {
+        # Kiri writes its settings in place, so don't link the file into the store.
+        home.activation.kiriSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${lib.getExe mergeSettings} ${lib.escapeShellArg "${config.xdg.configHome}/kiri/settings.json"}
+        '';
+      };
   };
 }

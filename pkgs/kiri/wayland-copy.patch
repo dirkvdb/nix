@@ -1,0 +1,31 @@
+--- a/src/linux.rs
++++ b/src/linux.rs
+@@ -149,3 +149,28 @@
+ pub fn copy_png(png: &[u8], file: Option<&Path>) {
++    // Copy and Close runs after the editor loses focus. Hand the PNG to a
++    // native Wayland owner instead of relying on the XWayland bridge.
++    if !direct() {
++        use std::io::{self, Write};
++        use std::process::{Command, Stdio};
++
++        let copy = || -> io::Result<()> {
++            let mut child = Command::new(env!("KIRI_WL_COPY"))
++                .args(["--type", "image/png"])
++                .stdin(Stdio::piped())
++                .stdout(Stdio::null())
++                .spawn()?;
++            let written = child.stdin.take().expect("piped stdin").write_all(png);
++            let status = child.wait()?;
++            written?;
++            if !status.success() {
++                return Err(io::Error::other(format!("wl-copy exited with {status}")));
++            }
++            Ok(())
++        };
++        match copy() {
++            Ok(()) => return,
++            Err(err) => eprintln!("kiri: wl-copy failed: {err}; falling back to XWayland"),
++        }
++    }
+     clipboard::copy_png(png, file);
+ }

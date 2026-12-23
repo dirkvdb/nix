@@ -93,9 +93,8 @@ hl.bind(mod .. " + ALT + DOWN", hl.dsp.window.move({ into_group = "d" }), { desc
 hl.bind(mod .. " + ALT + H", hl.dsp.group.next(), { description = "Next window in group" })
 hl.bind(mod .. " + ALT + L", hl.dsp.group.prev(), { description = "Previous window in group" })
 ---- SCREENSHOTS --------
-hl.bind(mod .. " + ALT + 4", hl.dsp.exec_cmd("nixcfg-cmd-screenshot"), { description = "Screenshot of region" })
-hl.bind(mod .. " + ALT + 3", hl.dsp.exec_cmd("nixcfg-cmd-screenshot window"), { description = "Screenshot of window" })
-hl.bind(mod .. " + ALT + 2", hl.dsp.exec_cmd("nixcfg-cmd-screenshot output"), { description = "Screenshot of display" })
+hl.bind(mod .. " + ALT + 4", hl.dsp.exec_cmd("kiri --capture area --once --then edit"), { description = "Screenshot of region" })
+hl.bind(mod .. " + ALT + 2", hl.dsp.exec_cmd("kiri --capture fullscreen --once --then edit"), { description = "Screenshot of all displays" })
 hl.bind(mod .. " + ALT + 5", hl.dsp.exec_cmd("nixcfg-cmd-screenrecord"), { description = "Record screen region" })
 hl.bind(mod .. " + ALT + 6", hl.dsp.exec_cmd("pkill hyprpicker || hyprpicker -a"), { description = "Color picker" })
 ---- WORKSPACE OVERVIEW ----

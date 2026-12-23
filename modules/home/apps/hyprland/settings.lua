@@ -205,7 +205,7 @@ hl.window_rule({ match = { class = "com.thisisgm.flea.picker" }, size = "1200 80
 
 -- Tag floating windows
 hl.window_rule({
-    match = { class = "(blueberry.py|io.github.kaii_lb.Overskride|Impala|Wiremix|com.gabm.satty|About|TUI.float|org.keepassxc.KeePassXC)" },
+    match = { class = "(blueberry.py|io.github.kaii_lb.Overskride|Impala|Wiremix|sh.kiri.Kiri|About|TUI.float|org.keepassxc.KeePassXC)" },
     tag = "+floating-window",
 })
 hl.window_rule({
