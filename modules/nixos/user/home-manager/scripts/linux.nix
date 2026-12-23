@@ -754,6 +754,36 @@ let
       fi
     '')
   ]
+  ++ lib.optionals (config.local.desktop.hyprland.enable or false) [
+    (pkgs.writeShellApplication {
+      name = "nixcfg-cmd-screenshot-window";
+      runtimeInputs = [
+        config.programs.hyprland.package
+        pkgs.grim
+        pkgs.jq
+        pkgs.kiri
+        pkgs.slurp
+      ];
+      text = ''
+        visible_workspaces=$(hyprctl -j monitors | jq -c '[.[] | .activeWorkspace.id, .specialWorkspace.id | numbers]')
+        windows=$(hyprctl -j clients | jq -r --argjson visible "$visible_workspaces" '
+          .[] | select(.mapped and (.hidden | not) and (.workspace.id | IN($visible[])))
+          | select(.size[0] > 0 and .size[1] > 0)
+          | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"
+        ')
+        [[ -n "$windows" ]] || exit 0
+        geometry=$(slurp -r <<< "$windows") || exit 0
+        [[ -n "$geometry" ]] || exit 0
+
+        temp_dir=$(mktemp -d "$XDG_RUNTIME_DIR/kiri-window.XXXXXX")
+        trap 'rm -rf -- "$temp_dir"' EXIT
+        grim -g "$geometry" "$temp_dir/Screenshot.png"
+        kiri --open "$temp_dir/Screenshot.png" --once
+        # An existing Kiri can receive --open asynchronously. Keep the image until logout.
+        trap - EXIT
+      '';
+    })
+  ]
   ++ lib.optionals (config.local.desktop.enable or false) [
     (pkgs.writeShellScriptBin "nixcfg-launch-webapp" ''
       exec setsid ${chromiumPkg}/bin/chromium --app="$1" "''${@:2}"
