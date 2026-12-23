@@ -310,6 +310,7 @@ in
       daikin2mqtt.enable = true;
       dockhand = {
         enable = true;
+        origin = "https://containers.hl.vandenboer.eu";
         stacksDirectory = "/nas/docker";
         mcp.enable = true;
       };

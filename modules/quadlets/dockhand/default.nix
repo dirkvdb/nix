@@ -15,6 +15,11 @@ in
   options.quadlets.dockhand = {
     enable = lib.mkEnableOption "the Dockhand Podman Quadlet";
     mcp.enable = lib.mkEnableOption "a read-only, loopback-only MCP server for Dockhand";
+    origin = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "External HTTPS origin for Dockhand passkeys and the Homepage link";
+    };
     stacksDirectory = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -30,7 +35,11 @@ in
     networking.firewall.allowedTCPPorts = [ 3000 ];
 
     services.homepage-dashboard.quadletEntries.Dockhand = {
-      href = "http://${config.services.homepage-dashboard.publicHostName}:3000";
+      href =
+        if cfg.origin != null then
+          cfg.origin
+        else
+          "http://${config.services.homepage-dashboard.publicHostName}:3000";
       description = "Container and stack management";
       icon = "docker";
       siteMonitor = "http://127.0.0.1:3000";
@@ -132,6 +141,7 @@ in
       Volume=/var/lib/dockhand:/var/lib/dockhand
       ${lib.optionalString (cfg.stacksDirectory != null) "Volume=${cfg.stacksDirectory}:/opt/stacks"}
       Environment=DATA_DIR=/var/lib/dockhand
+      ${lib.optionalString (cfg.origin != null) "Environment=ORIGIN=${cfg.origin}"}
       ${lib.optionalString (cfg.stacksDirectory != null) "Environment=STACKS_DIR=/opt/stacks"}
 
       [Service]
