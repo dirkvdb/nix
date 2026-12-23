@@ -263,11 +263,8 @@ in
     # Autologin and SSH-agent sudo do not supply a password to re-arm Touch ID.
     aurora.sep.requirePasswordAfterBoot = false;
 
-    # Noctalia talks directly to fprintd. Keep fingerprint authentication out of PAM.
-    services.fprintd = {
-      package = inputs.aurora.packages.${pkgs.stdenv.hostPlatform.system}.fprintd;
-      enablePam = false;
-    };
+    # Noctalia talks directly to fprintd. Opt out of Aurora's sudo and polkit PAM defaults.
+    services.fprintd.package = inputs.aurora.packages.${pkgs.stdenv.hostPlatform.system}.fprintd;
     security.pam.services.sudo.fprintAuth = false;
     security.pam.services.polkit-1.fprintAuth = false;
 
@@ -382,10 +379,6 @@ in
         naturalScrolling = true;
       };
     };
-
-    # The NixOS hardening default sets vm.mmap_rnd_bits=33, but the Apple Silicon
-    # kernel only supports a maximum of 18 for this value on aarch64.
-    boot.kernel.sysctl."vm.mmap_rnd_bits" = 18;
 
     environment.systemPackages = with pkgs; [
       auroraPkgs.aurora-alsa-utils
