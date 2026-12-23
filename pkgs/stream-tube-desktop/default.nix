@@ -55,7 +55,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   doCheck = false;
 
-  patches = [ ./charcoal-grove.patch ];
+  patches = [
+    ./charcoal-grove.patch
+    ./pip-app-id.patch
+  ];
 
   postPatch = ''
     cp ${theme} src/ui/charcoal-grove.json

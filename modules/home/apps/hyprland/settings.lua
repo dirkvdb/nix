@@ -228,6 +228,7 @@ hl.window_rule({ match = { class = "([fF]irefox|zen|librewolf)" }, tag = "+firef
 hl.window_rule({ match = { tag = "chromium-based-browser" }, tile = true })
 
 -- Picture-in-picture overlays
+hl.window_rule({ match = { class = "streamtube-pip" }, float = true })
 hl.window_rule({ match = { title = "(Picture.?in.?[Pp]icture)" }, tag = "+pip" })
 hl.window_rule({ match = { tag = "pip" }, float = true })
 hl.window_rule({ match = { tag = "pip" }, pin = true })
