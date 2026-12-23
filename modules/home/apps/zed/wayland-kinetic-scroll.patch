@@ -37,8 +37,8 @@ diff --git a/src/linux/wayland/client.rs b/src/linux/wayland/client.rs
      pinch_scale: f32,
      wl_keyboard: Option<wl_keyboard::WlKeyboard>,
      cursor_shape_device: Option<wp_cursor_shape_device_v1::WpCursorShapeDeviceV1>,
-@@ -399,9 +401,13 @@ pub(crate) struct WaylandClientState {
-     pub mouse_location: Option<Point<Pixels>>,
+@@ -400,9 +402,13 @@ pub(crate) struct WaylandClientState {
+     pub(super) mouse_location: Option<Point<Pixels>>,
      continuous_scroll_delta: Option<Point<Pixels>>,
      discrete_scroll_delta: Option<Point<f32>>,
 +    kinetic_scroll_controller: KineticScrollController,
