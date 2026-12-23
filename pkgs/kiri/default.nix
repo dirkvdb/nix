@@ -14,7 +14,6 @@
   wayland,
   vulkan-loader,
   tesseract,
-  wl-clipboard,
   xdg-user-dirs,
 }:
 let
@@ -25,20 +24,18 @@ let
     ];
   };
 in
-rustPlatform.buildRustPackage (finalAttrs: {
+rustPlatform.buildRustPackage {
   pname = "kiri";
-  version = "0.4.0";
+  version = "0.4.0-unstable-2026-12-23";
 
   src = fetchFromGitHub {
     owner = "Moltenship";
     repo = "kiri";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-w0wjJLi2MYC3BF+Rh0WIH+x7Vqx6FG5t0+pNm2kcEKk=";
+    # Return to release tags once a release includes the Wayland clipboard fix (PR #18).
+    rev = "e8d7f7435ec9a99cc40dc0e007b05900e45721b7";
+    hash = "sha256-P0cA/5O8V0MNqUxe6sk4L8rBQ8Il1hnHt3EnWL4/g1g=";
   };
-  cargoHash = "sha256-u4O+WdlzPE0Ke4+nXgeF8U7SuZrAeOTyysJll15k3+0=";
-
-  patches = [ ./wayland-copy.patch ];
-  env.KIRI_WL_COPY = lib.getExe' wl-clipboard "wl-copy";
+  cargoHash = "sha256-j5z2OhkbLKh1nkM4plGJHfzUd6TMRCI2mWsB6bTDZ5Y=";
 
   nativeBuildInputs = [
     copyDesktopItems
@@ -104,4 +101,4 @@ rustPlatform.buildRustPackage (finalAttrs: {
       "aarch64-linux"
     ];
   };
-})
+}
