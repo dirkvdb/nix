@@ -72,6 +72,25 @@ let
         PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu = "${nativePkgs.zstd.dev}/lib/pkgconfig";
       };
     });
+
+  # Use the cached ARM OCR engine; only the language data and launcher need
+  # assembling, which can run on the build host.
+  tesseractWithLanguages =
+    languages:
+    let
+      inherit (armPkgs.tesseract) tesseractBase;
+      tessdata = nativePkgs.linkFarm "kiri-tessdata" (
+        map (lang: {
+          name = "${lang}.traineddata";
+          path = armPkgs.tesseract.languages.${lang};
+        }) languages
+      );
+    in
+    nativePkgs.writeScriptBin "tesseract" ''
+      #!${armPkgs.runtimeShell}
+      export TESSDATA_PREFIX="''${TESSDATA_PREFIX-${tessdata}}"
+      exec "${lib.getExe tesseractBase}" "$@"
+    '';
 in
 {
 
@@ -138,6 +157,28 @@ in
           NIX_LDFLAGS = "-L${armPkgs.stdenv.cc.cc.lib}/lib -lssp";
         };
       });
+
+  kiri = withZstd (
+    crossPkgs.callPackage ../kiri/default.nix {
+      inherit (armPkgs)
+        fontconfig
+        freetype
+        libxcb
+        libxkbcommon
+        wayland
+        vulkan-loader
+        xdg-user-dirs
+        ;
+      inherit (buildPkgs)
+        copyDesktopItems
+        pkg-config
+        nasm
+        patchelf
+        ;
+      inherit (nativePkgs) makeDesktopItem;
+      inherit tesseractWithLanguages;
+    }
+  );
 
   panda-reader = withZstd (
     crossPkgs.callPackage ../panda-reader/default.nix {

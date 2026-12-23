@@ -14,15 +14,14 @@
   wayland,
   vulkan-loader,
   tesseract,
+  tesseractWithLanguages ? enableLanguages: tesseract.override { inherit enableLanguages; },
   xdg-user-dirs,
 }:
 let
-  tesseractForKiri = tesseract.override {
-    enableLanguages = [
-      "eng"
-      "nld"
-    ];
-  };
+  tesseractForKiri = tesseractWithLanguages [
+    "eng"
+    "nld"
+  ];
 in
 rustPlatform.buildRustPackage {
   pname = "kiri";
