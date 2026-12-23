@@ -109,9 +109,8 @@ in
         Environment=MCP_HOST=127.0.0.1
         Environment=MCP_PORT=8222
         Environment=MCP_ALLOWED_HOSTS=127.0.0.1:8222
-        Environment=MCP_READ_ONLY=false
-        # Allow stack maintenance without exposing log, file, or raw inspect tools.
-        Environment=MCP_TOOLS_ALLOW=get_server_info,self_check,list_environments,list_stacks,list_containers,list_images,list_networks,list_volumes,get_container_stats,get_stack_stats,get_pending_updates,get_vulnerability_count,get_stack_compose,validate_stack_compose,validate_stack_env,update_stack_compose,update_stack_env,deploy_stack,pull_image,restart_container
+        Environment=MCP_READ_ONLY=true
+        Environment=MCP_TOOLS_ALLOW=*,restart_container,update_stack_compose,validate_stack_compose,deploy_stack,update_stack_env,pull_image
         EnvironmentFile=${config.sops.templates."dockhand-mcp-env".path}
 
         [Service]
