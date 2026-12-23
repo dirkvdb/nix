@@ -17,20 +17,30 @@ let
   mkUserHome = mkHome user.name;
 
   # Set bar thickness based on hostname (33 for macbook-pro due to the notch, 26 for others).
-  # The notch also obstructs the bar's center area, so the clock stays in
-  # the start section there instead of being centered.
+
   hostname = config.local.system.network.hostname or "";
   hasNotch = hostname == "macbook-pro";
   # Noctalia's sysmon has no GPU usage backend for the Asahi AGX driver.
-  showGpuUsage = !(config.hardware.asahi.enable or false);
+  showGpuUsage = !(config.aurora.hardware.graphics.enable or false);
   barThickness = if hasNotch then 33 else 26;
 
   # The dell-workstation flake configuration uses the network hostname p260182.
   isDellWorkstation = hostname == "p260182";
 
   voxtypeEnabled = config.local.apps.voxtype.enable or false;
+  centerWidgets = [
+    "clock"
+    "notifications"
+  ]
+  ++ lib.optional voxtypeEnabled "status";
   tailscaleEnabled = config.local.services.tailscale.enable or false;
   devUtilsEnabled = config.local.system.utils.enable && config.local.system.utils.dev;
+  startWidgets = [
+    "launcher"
+    "workspaces"
+    "spacer_2"
+  ]
+  ++ lib.optional devUtilsEnabled "bar";
 
   # stylix's base16 colors don't include the leading "#"; Noctalia's palette
   # JSON requires it.
@@ -96,10 +106,7 @@ let
     bar.default = {
       font_family = config.stylix.fonts.sansSerif.name;
       font_weight = 700;
-      center =
-        lib.optionals (!hasNotch) [ "clock" ]
-        ++ [ "notifications" ]
-        ++ lib.optionals voxtypeEnabled [ "status" ];
+      center = centerWidgets;
       end = [
         "cpu"
         "ram"
@@ -126,18 +133,22 @@ let
       radius = 0;
       shadow = false;
       thickness = barThickness;
-      start = [
-        "launcher"
-        "workspaces"
-        "spacer_2"
-      ]
-      ++ lib.optionals devUtilsEnabled [
-        "bar"
-      ]
-      ++ lib.optionals hasNotch [
-        "spacer_3"
-        "clock"
-      ];
+      start = startWidgets;
+    }
+    // lib.optionalAttrs hasNotch {
+      monitor."eDP-1" = {
+        start =
+          startWidgets
+          ++ [
+            "spacer_3"
+            "clock"
+          ]
+          ++ lib.optional voxtypeEnabled "status";
+        center = [
+          "notch_gap"
+          "notifications"
+        ];
+      };
     }
     // lib.optionalAttrs (displayScale > 1 && displayScale < 2) {
       font_scale = 0.9;
@@ -385,6 +396,14 @@ let
       };
       # Append month + day-of-month after the time (e.g. "14:32  July 20").
       clock.format = "{:%H:%M  %e %B}";
+    }
+    // lib.optionalAttrs hasNotch {
+      notch_gap = {
+        type = "spacer";
+        # Center the gap on the notch, so the bell sits just beyond its right edge.
+        anchor = true;
+        length = 210;
+      };
     }
     // lib.optionalAttrs voxtypeEnabled {
       status.type = "gabedunn/voxtype:status";
