@@ -707,11 +707,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798086822,
-        "narHash": "sha256-GbVe1L+kBYQgGomXvZ2tgt9i3SZsPpVt1Yzh1A1Vtxk=",
+        "lastModified": 1798098734,
+        "narHash": "sha256-P7RRMOomnRNDztQPS9paLNCdJT5gXTIR5lNDA0StgwQ=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "28f2804242f1398d03584562510cc6874f93b188",
+        "rev": "8f717df6f2c6af1899bf5cbe784e9fe7bcbddb41",
         "type": "github"
       },
       "original": {
@@ -1883,16 +1883,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798050896,
-        "narHash": "sha256-7b1HkuMQQgyuDGUsDSTVqzjz2wEZvCzyhmCoilNq/Wo=",
+        "lastModified": 1798095567,
+        "narHash": "sha256-fcw+xGL+Q6LqQ6BNOkwfai+AJPWFPxt8b24gB2DauzY=",
         "owner": "stubbedev",
         "repo": "xilo",
-        "rev": "2b95fa064ffe96cf106b80ad39d1d19a24123ecf",
+        "rev": "6689b1622ee4c06c35bf853248a0c8608ea26b4c",
         "type": "github"
       },
       "original": {
         "owner": "stubbedev",
-        "ref": "v2.0.6",
+        "ref": "v2.0.8",
         "repo": "xilo",
         "type": "github"
       }
@@ -1907,11 +1907,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798070494,
-        "narHash": "sha256-kL++s227tJdg7x/pz6OfDANA9kM/Ysgqd8ps+fnCHGg=",
+        "lastModified": 1798091420,
+        "narHash": "sha256-MH728Bgecfa14uO8Yx29T/C2mbCBAB8uaiDUQ5PBTMM=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "740861e0cf729d9cde7288bb9d2ab403ba21b989",
+        "rev": "d7fd4a6a95de1dace171ea732fd7a32f6d51f1fe",
         "type": "github"
       },
       "original": {

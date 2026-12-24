@@ -6,6 +6,22 @@
   ...
 }:
 let
+  beszelPort = config.services.beszel.hub.port;
+  beszelUrl = "http://${config.services.homepage-dashboard.publicHostName}:${toString beszelPort}";
+  beszelLocalUrl = "http://127.0.0.1:${toString beszelPort}";
+  beszelAgentHost = "127.0.0.1";
+  beszelAgentPort = 45876;
+  beszelHubPublicKey = "/etc/beszel/hub.pub";
+  beszelSystems = (pkgs.formats.yaml { }).generate "beszel-config.yml" {
+    # Beszel removes systems that are not in this list.
+    systems = [
+      {
+        name = "Mediastation";
+        host = beszelAgentHost;
+        port = beszelAgentPort;
+      }
+    ];
+  };
   primaryHermes = config.home-manager.users.dirk.services.hermes-agent;
   secendaryHermes = rec {
     user = "aline";
@@ -139,21 +155,42 @@ in
     virtualisation.podman.enable = true;
     systemd.units."podman-auto-update.timer".wantedBy = [ "timers.target" ];
 
-    services.cockpit = {
-      enable = true;
-      openFirewall = true;
-      plugins = [ pkgs.cockpit-podman ];
-      allowed-origins = [ "*" ];
-      settings.WebService.AllowUnencrypted = true;
+    services.beszel = {
+      hub = {
+        enable = true;
+        host = "0.0.0.0";
+        environment.APP_URL = beszelUrl;
+      };
+      agent = {
+        enable = true;
+        environment = {
+          KEY_FILE = beszelHubPublicKey;
+          LISTEN = "${beszelAgentHost}:${toString beszelAgentPort}";
+          DOCKER_HOST = "unix:///run/podman/podman.sock";
+        };
+      };
     };
 
-    systemd.services.cockpit.serviceConfig = {
-      ExecStartPre = [ "" ];
-      ExecStart = [
-        ""
-        "${pkgs.cockpit}/libexec/cockpit-tls --no-tls"
+    environment.etc."beszel/hub.pub".text = ''
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKfVxDThEZTQumrznJ+6XzC9HRRVxcqosSv068xw58m2
+    '';
+
+    # The module runs the database migrations first, creating beszel_data.
+    systemd.services.beszel-hub.serviceConfig.ExecStartPre = lib.mkAfter [
+      "${pkgs.coreutils}/bin/ln -sfnT ${beszelSystems} ${config.services.beszel.hub.dataDir}/beszel_data/config.yml"
+    ];
+    systemd.services.beszel-agent = {
+      after = [
+        "beszel-hub.service"
+        "podman.socket"
       ];
+      wants = [
+        "beszel-hub.service"
+        "podman.socket"
+      ];
+
     };
+    networking.firewall.allowedTCPPorts = [ beszelPort ];
 
     services.homepage-dashboard = {
       enable = true;
@@ -181,10 +218,11 @@ in
         {
           Administration = [
             {
-              Cockpit = {
-                href = "http://${config.services.homepage-dashboard.publicHostName}:9090";
-                description = "Host, services, logs and Podman";
-                icon = "cockpit";
+              Beszel = {
+                href = beszelUrl;
+                description = "Host and Podman monitoring";
+                icon = "beszel";
+                siteMonitor = beszelLocalUrl;
               };
             }
             {
