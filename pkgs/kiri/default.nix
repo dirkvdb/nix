@@ -65,6 +65,12 @@ rustPlatform.buildRustPackage rec {
     })
   ];
 
+  postPatch = ''
+    # The target directory disables self-updates; still use the installed settings path.
+    substituteInPlace src/settings.rs \
+      --replace-fail 'if dev() { "kiri-dev" } else { "kiri" }' '"kiri"'
+  '';
+
   postInstall = ''
     install -Dm644 src/icon.png "$out/share/icons/hicolor/512x512/apps/sh.kiri.Kiri.png"
   '';
