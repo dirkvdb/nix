@@ -51,11 +51,11 @@
         "nuschtos-search": "nuschtos-search"
       },
       "locked": {
-        "lastModified": 1798093116,
-        "narHash": "sha256-OAw2+0IHe50t2dq3zFERjTl5nXH1BiMZvmYHeEpv4h4=",
+        "lastModified": 1798107549,
+        "narHash": "sha256-/Gi8u+7BwUAGkIAmxGz7enUYCGYqcb/LAQd1NgGm5O4=",
         "owner": "aurora-silicon",
         "repo": "nixos-aurora",
-        "rev": "01a5c6641e67a653424cbfd64db5b87d2036f8d4",
+        "rev": "5c6dd87182dce49f21c7aba8dd32a9c0daec5e85",
         "type": "github"
       },
       "original": {
@@ -730,11 +730,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1798100959,
-        "narHash": "sha256-mJrOGS5zXZtntkLJnIohDtfiSNV+lxYqUQ74j+x/ch4=",
+        "lastModified": 1798110938,
+        "narHash": "sha256-g3S3liUwiSAlu739BBfNmZGZp7cRJ5s2gryifdGIGSM=",
         "owner": "dirkvdb",
         "repo": "map",
-        "rev": "52beae04e04d67f17592b3a59015ce424c080a74",
+        "rev": "822f3c65b42daaf03c190b16d9321e4b37f8490d",
         "type": "github"
       },
       "original": {
