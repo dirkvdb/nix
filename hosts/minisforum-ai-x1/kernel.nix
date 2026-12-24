@@ -11,7 +11,6 @@
           "ADFS_FS"
           "AFFS_FS"
           "BEFS_FS"
-          "BFS_FS"
           "BATTERY_DS2780"
           "BATTERY_DS2781"
           "ATM"
