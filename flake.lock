@@ -1883,16 +1883,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798095567,
-        "narHash": "sha256-fcw+xGL+Q6LqQ6BNOkwfai+AJPWFPxt8b24gB2DauzY=",
+        "lastModified": 1798123333,
+        "narHash": "sha256-EbQ6Bj5gbGGRtjgoyrNyvevvqedylyovEayMbAixa4c=",
         "owner": "stubbedev",
         "repo": "xilo",
-        "rev": "6689b1622ee4c06c35bf853248a0c8608ea26b4c",
+        "rev": "5bfc14b1dcfb864fc414fe1596ccf35adf16f13c",
         "type": "github"
       },
       "original": {
         "owner": "stubbedev",
-        "ref": "v2.0.8",
+        "ref": "v2.0.9",
         "repo": "xilo",
         "type": "github"
       }
