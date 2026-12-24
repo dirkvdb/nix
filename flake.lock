@@ -515,16 +515,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798111914,
-        "narHash": "sha256-LmqsKwFxNIZiDJ+gHfzCvNdiZinJzqd3ZOCpyyMOZn4=",
+        "lastModified": 1798129829,
+        "narHash": "sha256-I3bztk4s+jfkfCWYA+LsMDSC0OB6dy9weYOQbw6n/D8=",
         "owner": "thisisgm",
         "repo": "flea",
-        "rev": "2a990d27e664d3eff4bfda7d32f26b3ed7ac9298",
+        "rev": "a30ef4c045f45d9fee2cc8157919329b95d6ee8d",
         "type": "github"
       },
       "original": {
         "owner": "thisisgm",
-        "ref": "v0.6.0",
+        "ref": "v0.6.1",
         "repo": "flea",
         "type": "github"
       }
@@ -574,16 +574,16 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798052779,
-        "narHash": "sha256-pwum3rHXper8DN7gjFYY785/AhkPd4s9IbmiUmvjOrA=",
+        "lastModified": 1798140634,
+        "narHash": "sha256-bak/RxrGK/Kq12yJQ5s3ACrW9XU5UsEUtqtFP8Y/PLs=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "064c0c9df2d1df27a813b5978bcd11fd757dcb2d",
+        "rev": "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec",
         "type": "github"
       },
       "original": {
         "owner": "NousResearch",
-        "ref": "v1.1.0",
+        "ref": "v1.1.1",
         "repo": "hermes-agent",
         "type": "github"
       }
