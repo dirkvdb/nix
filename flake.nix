@@ -35,7 +35,7 @@
     };
 
     xilo = {
-      url = "github:stubbedev/xilo/v2.0.9";
+      url = "github:stubbedev/xilo/v2.0.10";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
@@ -123,7 +123,7 @@
     };
 
     flea = {
-      url = "github:thisisgm/flea/v0.6.0";
+      url = "github:thisisgm/flea/v0.6.1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
