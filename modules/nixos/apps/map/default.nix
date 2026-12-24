@@ -10,7 +10,20 @@ let
   useNvidiaOffload =
     lib.elem "nvidia" config.services.xserver.videoDrivers && offload.enableOffloadCmd;
   mapPackage =
-    if useNvidiaOffload then
+    if cfg.vulkanIcd != null then
+      pkgs.symlinkJoin {
+        name = "map-vulkan-icd";
+        paths = [ pkgs.map ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          rm "$out/bin/map" "$out/share/applications/map.desktop"
+          makeWrapper ${pkgs.map}/bin/map "$out/bin/map" \
+            --set VK_DRIVER_FILES ${lib.escapeShellArg cfg.vulkanIcd}
+          substitute ${pkgs.map}/share/applications/map.desktop "$out/share/applications/map.desktop" \
+            --replace-fail 'Exec=map %U' "Exec=$out/bin/map %U"
+        '';
+      }
+    else if useNvidiaOffload then
       pkgs.symlinkJoin {
         name = "map-nvidia-offload";
         paths = [ pkgs.map ];
@@ -37,7 +50,14 @@ let
   mapTheme = import ../../../../configs/themes/zed-to-gpui-kit.nix themeFamily;
 in
 {
-  options.local.apps.map.enable = lib.mkEnableOption "Map geospatial data viewer";
+  options.local.apps.map = {
+    enable = lib.mkEnableOption "Map geospatial data viewer";
+    vulkanIcd = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Vulkan ICD manifest to use only when launching Map.";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ mapPackage ];

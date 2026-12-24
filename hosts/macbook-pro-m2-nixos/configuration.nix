@@ -23,6 +23,10 @@ let
   # Reuse Aurora's checked Stage 2 build without importing its installer or desktop.
   aurora = inputs.aurora.nixosConfigurations;
   auroraPkgs = aurora.aurora-minimal.pkgs;
+  mapBorealis = import ./map-borealis.nix {
+    inherit lib;
+    mesa = config.hardware.graphics.package;
+  };
   stage2System =
     if config.aurora.hardware.edge then aurora.aurora-minimal-edge else aurora.aurora-minimal;
   stage2Config =
@@ -217,7 +221,10 @@ in
           keyfilePath = "${user.homeDir}/.local/share/desktop.key";
         };
         localsend.enable = true;
-        map.enable = true;
+        map = {
+          enable = true;
+          vulkanIcd = "${mapBorealis}/share/vulkan/icd.d/aurora_icd.aarch64.json";
+        };
         matrix.enable = true;
         mcp.dockhand.enable = true;
         moonlight.enable = true;
