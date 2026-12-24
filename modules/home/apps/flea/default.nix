@@ -3,6 +3,7 @@
   inputs,
   lib,
   mkHome,
+  options,
   pkgs,
   ...
 }:
@@ -153,7 +154,10 @@ let
     menuVersion = 1;
     stateVersion = 4;
     updates.autoCheck = false;
+    plugins."example.file-icons".enabled = true;
+    plugins."flea.airdrop".enabled = cfg.airdrop.enable;
     plugins."flea.dropbox".enabled = false;
+    plugins."flea.flux".enabled = false;
   };
 in
 {
@@ -163,31 +167,58 @@ in
     })
   ];
 
-  options.local.apps.flea.enable = lib.mkEnableOption "Flea file manager";
+  options.local.apps.flea = {
+    enable = lib.mkEnableOption "Flea file manager";
+    airdrop.enable = lib.mkEnableOption "Flea AirDrop and its on-demand NixOS system service";
+  };
 
   config =
     lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux && (config.local.desktop.enable or false))
-      (mkUserHome {
-        programs.flea = {
-          enable = true;
-          package = pkgs.flea;
-          portalEnable = true;
-          fileManager1Enable = true;
-        };
+      (
+        lib.mkMerge [
+          (mkUserHome {
+            programs.flea = {
+              enable = true;
+              package = pkgs.flea;
+              portalEnable = true;
+              fileManager1Enable = true;
+            };
 
-        home.packages = with pkgs; [
-          # Flea discovers supported image and video formats via .thumbnailer files.
-          ffmpegthumbnailer
-          glycin-thumbnailer
-          libarchive # Provides bsdtar for archive extraction.
-          localsend-cli
-        ];
+            home.packages = with pkgs; [
+              # Flea discovers supported image and video formats via .thumbnailer files.
+              ffmpegthumbnailer
+              glycin-thumbnailer
+              libarchive # Provides bsdtar for archive extraction.
+              localsend-cli
+            ];
 
-        # Flea writes its UI state here; copy instead of linking the generated settings from the store.
-        home.activation.fleaSettings = inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          run ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg stateDir}
-          run ${pkgs.coreutils}/bin/cp --remove-destination --no-preserve=mode ${settingsFile} ${lib.escapeShellArg "${stateDir}/ui.json"}
-          run ${pkgs.coreutils}/bin/chmod 600 ${lib.escapeShellArg "${stateDir}/ui.json"}
-        '';
-      });
+            # Flea writes its UI state here; copy instead of linking the generated settings from the store.
+            home.activation.fleaSettings = inputs.home-manager.lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              run ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg stateDir}
+              run ${pkgs.coreutils}/bin/cp --remove-destination --no-preserve=mode ${settingsFile} ${lib.escapeShellArg "${stateDir}/ui.json"}
+              run ${pkgs.coreutils}/bin/chmod 600 ${lib.escapeShellArg "${stateDir}/ui.json"}
+            '';
+          })
+          (lib.optionalAttrs (options ? systemd.packages) (
+            lib.mkIf cfg.airdrop.enable {
+              # The system bus starts the daemon on demand.
+              environment.systemPackages = [ pkgs.flea ];
+              environment.pathsToLink = [ "/share/polkit-1/actions" ];
+              services.dbus.packages = [ pkgs.flea ];
+              systemd.packages = [ pkgs.flea ];
+              security.polkit.enable = true;
+
+              networking.firewall.interfaces.awdl0 = {
+                allowedTCPPorts = [ 8770 ];
+                allowedUDPPorts = [ 5353 ];
+              };
+              environment.etc = {
+                "NetworkManager/conf.d/90-flea-airdrop-unmanaged.conf".source =
+                  "${pkgs.flea}/lib/NetworkManager/conf.d/90-flea-airdrop-unmanaged.conf";
+                "systemd/network/10-flea-awdl0.link".source = "${pkgs.flea}/lib/systemd/network/10-flea-awdl0.link";
+              };
+            }
+          ))
+        ]
+      );
 }
