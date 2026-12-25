@@ -37,7 +37,7 @@ in
 
       shellInit = ''
         set -g fish_greeting
-        set -gx DUA_STAY_ON_FILESYSTEM 1
+        set -gx DUA_STAY_ON_FILESYSTEM true
 
         # In TTY (TERM=linux) use a starship config with only glyphs the
         # console font supports (straight powerline arrows, basic box-drawing).
