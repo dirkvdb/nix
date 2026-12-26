@@ -586,9 +586,19 @@ in
         };
       };
 
+      downloadarr = {
+        qbittorrent.removeCompletedDownloads = true;
+        sabnzbd.removeCompletedDownloads = true;
+      };
+
       torrentClients.qbittorrent = {
         enable = true;
         password._secret = config.sops.secrets."arr/password".path;
+        # Stop after the seeding limit so the Arr apps can clean up after import.
+        serverConfig.BitTorrent.Session = {
+          GlobalMaxSeedingMinutes = 60;
+          ShareLimitAction = 0; # Stop
+        };
         serverConfig.Preferences.WebUI.Locale = "nl";
         serverConfig.Preferences.WebUI.Username = config.local.user.name;
         serverConfig.Preferences.WebUI.Password_PBKDF2 = "@ByteArray(GOT/oxX4EohRRMf1FOoGAA==:nNroSP4qegzAps3jIK/qQsWAXuC/F7slljkkN4UdVbbFO6/O7QYPhi36ZBqqE/k8Ra9BWFCaxiLs0Yq5XqjFhg==)";
