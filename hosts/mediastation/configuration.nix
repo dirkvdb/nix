@@ -357,7 +357,6 @@ in
       frigate.enable = true;
       homarr.enable = true;
       home-assistant.enable = false;
-      lgtv2mqtt.enable = true;
       music-assistant.enable = true;
       spottarr.enable = true;
       stromer2mqtt.enable = true;
