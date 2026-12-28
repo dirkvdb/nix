@@ -27,15 +27,15 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "stream-tube-desktop";
-  version = "1.2.0";
+  version = "1.2.5";
 
   src = fetchFromGitHub {
     owner = "Avaneesh-Inamdar";
     repo = "Stream-Tube-Desktop";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-i/chApd13XC+uAWy6owJ858miCLue8FGymC7iZ8NpOk=";
+    hash = "sha256-6xFYHK5OSptJy7tLZMEYbG2YT+ALE7V5JV5D5HvY/aM=";
   };
-  cargoHash = "sha256-/YHO2XmSGPwC4SlOhtqu8Owdrny7VJMVSLcIiQsrNoM=";
+  cargoHash = "sha256-4TMxbruVuD5FS5HET+TJd1WltyVc8Ry3use0aRMF5Bg=";
 
   nativeBuildInputs = [
     pkg-config
