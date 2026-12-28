@@ -7,7 +7,10 @@
 let
   inherit (nativePkgs) lib;
   buildPkgs = crossPkgs.buildPackages;
-  upstream = inputs.map.packages.${nativePkgs.stdenv.hostPlatform.system}.default;
+  upstream = import ../map.nix {
+    inherit inputs;
+    pkgs = nativePkgs;
+  };
   # Match upstream Map's Rust pin so gpui-fast can use std::mem::DropGuard.
   rustPkgs = nativePkgs.extend inputs.map.inputs.rust-overlay.overlays.default;
   rustToolchain = rustPkgs.rust-bin.stable."1.100.1".minimal.override {

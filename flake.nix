@@ -224,8 +224,9 @@
               buildInputs = (old.buildInputs or [ ]) ++ [ prev.sqlite ];
             });
         ram = inputs.ram.packages.${prev.stdenv.hostPlatform.system}.ram;
-        map = inputs.map.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs {
-          doCheck = false;
+        map = import ./pkgs/map.nix {
+          inherit inputs;
+          pkgs = prev;
         };
         tabulite = inputs.tabulite.packages.${prev.stdenv.hostPlatform.system}.default;
         topq = inputs.topq.packages.${prev.stdenv.hostPlatform.system}.default;
