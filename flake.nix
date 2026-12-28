@@ -114,7 +114,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.1";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.2";
 
     skwir = {
       url = "github:skwir-org/skwir/v0.11.0";
