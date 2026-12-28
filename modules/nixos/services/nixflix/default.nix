@@ -10,6 +10,113 @@ let
   qbittorrent = config.nixflix.torrentClients.qbittorrent;
   sabnzbd = config.nixflix.usenetClients.sabnzbd;
   jellyfin = config.nixflix.jellyfin;
+
+  kidsRadarrProfile = "a73d60118f1945129bba86e3707c4c67";
+  kidsSonarrFormat = "3443dc70085e4897af7cf1c05d281c2b";
+  kidsQualityProfile =
+    app:
+    let
+      radarr = app == "radarr";
+      remux = resolution: {
+        name = if radarr then "Remux-${resolution}" else "Bluray-${resolution} Remux";
+      };
+      web = resolution: {
+        name = "WEB ${resolution}";
+        qualities = [
+          "WEBRip-${resolution}"
+          "WEBDL-${resolution}"
+        ];
+      };
+    in
+    {
+      name = "Kids";
+      upgrade = {
+        allowed = true;
+        until_quality = "HDTV-1080p";
+      };
+      qualities = [
+        {
+          name = "Raw-HD";
+          enabled = false;
+        }
+      ]
+      ++ lib.optional radarr {
+        name = "BR-DISK";
+        enabled = false;
+      }
+      ++ [
+        (remux "2160p")
+        { name = "Bluray-2160p"; }
+        (web "2160p")
+        { name = "HDTV-2160p"; }
+        (remux "1080p")
+        { name = "Bluray-1080p"; }
+        (web "1080p")
+        { name = "HDTV-1080p"; }
+        { name = "Bluray-720p"; }
+        (web "720p")
+        {
+          name = "HDTV-720p";
+          enabled = false;
+        }
+        { name = "Unknown"; }
+      ];
+    }
+    // (
+      if radarr then
+        { trash_id = kidsRadarrProfile; }
+      else
+        {
+          # Sonarr requires Dutch audio via a custom format rather than a profile language.
+          min_format_score = 100;
+          min_upgrade_format_score = 100;
+          reset_unmatched_scores.enabled = true;
+        }
+    );
+
+  kidsRecyclarrGuide = pkgs.linkFarm "recyclarr-kids-guide" {
+    "metadata.json" = pkgs.writeText "metadata.json" (
+      builtins.toJSON {
+        json_paths = {
+          radarr.quality_profiles = [ "radarr/profiles" ];
+          sonarr.custom_formats = [ "sonarr/formats" ];
+        };
+      }
+    );
+    # Recyclarr 8.8.1 can set Radarr's language from a guide profile, not inline YAML.
+    "radarr/profiles/kids.json" = pkgs.writeText "kids.json" (
+      builtins.toJSON {
+        trash_id = kidsRadarrProfile;
+        name = "Kids";
+        language = "Dutch";
+        minUpgradeFormatScore = 1;
+      }
+    );
+    "sonarr/formats/dutch-audio.json" = pkgs.writeText "dutch-audio.json" (
+      builtins.toJSON {
+        trash_id = kidsSonarrFormat;
+        name = "Dutch Audio";
+        specifications = [
+          {
+            name = "Dutch";
+            implementation = "LanguageSpecification";
+            negate = false;
+            required = true;
+            fields.value = 7; # Servarr's Dutch language ID.
+          }
+        ];
+      }
+    );
+  };
+  recyclarrSettings = (pkgs.formats.yaml { }).generate "recyclarr-settings.yml" {
+    resource_providers = [
+      {
+        name = "local-kids";
+        type = "trash-guides";
+        path = toString kidsRecyclarrGuide;
+      }
+    ];
+  };
   jellyfinUrl =
     "http://${jellyfin.connectionAddress}:${toString jellyfin.network.internalHttpPort}"
     + lib.optionalString (jellyfin.network.baseUrl != "") "/${jellyfin.network.baseUrl}";
@@ -99,6 +206,9 @@ in
     systemd.services.bazarr.serviceConfig.SupplementaryGroups = [ "users" ];
 
     services.recyclarr.package = pkgs.recyclarr;
+    systemd.services.recyclarr.serviceConfig.BindReadOnlyPaths = [
+      "${recyclarrSettings}:/var/lib/recyclarr/settings.yml"
+    ];
     services.sonarr.package = pkgs.sonarr;
     services.radarr.package = pkgs.radarr;
     services.lidarr.package = pkgs.lidarr;
@@ -106,185 +216,56 @@ in
 
     services.jellyfin.package = pkgs.jellyfin;
     services.seerr.package = pkgs.jellyseerr;
-    services.bazarr.package = pkgs.bazarr;
 
-    # Bazarr: subtitle manager that integrates with Sonarr/Radarr.
-    # Runs as the shared `media` group so it can write subtitle
-    # files next to the media owned by the other *arr services.
+    # On a fresh install, select the Jellyfin libraries and create the Dutch (nl)
+    # default subtitle profile for movies and series in Bazarr. IDs are local to the install.
     services.bazarr = {
       enable = true;
+      package = pkgs.bazarr;
       group = "media";
-      settings.general.port = 6787;
-    };
-    users.users.bazarr.extraGroups = [ "media" ];
-
-    # Seed Bazarr's API integrations before each start without replacing
-    # its language profiles or other unrelated settings.
-    systemd.services.bazarr.after = [ "jellyfin-api-key.service" ];
-    systemd.services.bazarr.serviceConfig.ExecStartPre = [
-      (
-        "+"
-        + (pkgs.writeShellScript "bazarr-seed-config" ''
-          set -eu
-          umask 027
-          CONFIG_DIR="/var/lib/bazarr/config"
-          CONFIG_FILE="$CONFIG_DIR/config.yaml"
-          mkdir -p "$CONFIG_DIR"
-          [ -f "$CONFIG_FILE" ] || : > "$CONFIG_FILE"
-
-          BAZARR_APIKEY="$(cat ${config.sops.secrets."bazarr/api_key".path})"
-          SONARR_APIKEY="$(cat ${config.sops.secrets."sonarr/api_key".path})"
-          RADARR_APIKEY="$(cat ${config.sops.secrets."radarr/api_key".path})"
-          OS_USERNAME="$(cat ${config.sops.secrets."bazarr/opensubtitles_username".path})"
-          OS_PASSWORD="$(cat ${config.sops.secrets."bazarr/opensubtitles_password".path})"
-          SUBDL_APIKEY="$(cat ${config.sops.secrets."bazarr/subdl_api_key".path})"
-          JELLYFIN_APIKEY="$(cat ${config.sops.secrets."jellyfin/api_key".path})"
-          JELLYFIN_URL=${lib.escapeShellArg jellyfinUrl}
-          export BAZARR_APIKEY SONARR_APIKEY RADARR_APIKEY OS_USERNAME OS_PASSWORD SUBDL_APIKEY
-          export JELLYFIN_APIKEY JELLYFIN_URL
-
-          ${pkgs.yq-go}/bin/yq -i '
-            .auth.apikey = strenv(BAZARR_APIKEY)
-            | .auth.type = null
-            | .general.use_sonarr = true
-            | .general.use_radarr = true
-            | .general.use_jellyfin = true
-            | .jellyfin.url = strenv(JELLYFIN_URL)
-            | .jellyfin.apikey = strenv(JELLYFIN_APIKEY)
-            | .jellyfin.update_movie_library = true
-            | .jellyfin.update_series_library = true
-            | .general.enabled_providers = ["opensubtitlescom", "subdl"]
-            | .sonarr.ip = "127.0.0.1"
-            | .sonarr.port = 8989
-            | .sonarr.base_url = "/"
-            | .sonarr.ssl = false
-            | .sonarr.apikey = strenv(SONARR_APIKEY)
-            | .radarr.ip = "127.0.0.1"
-            | .radarr.port = 7878
-            | .radarr.base_url = "/"
-            | .radarr.ssl = false
-            | .radarr.apikey = strenv(RADARR_APIKEY)
-            | .opensubtitlescom.username = strenv(OS_USERNAME)
-            | .opensubtitlescom.password = strenv(OS_PASSWORD)
-            | .opensubtitlescom.use_hash = true
-            | .opensubtitlescom.include_ai_translated = false
-            | .opensubtitlescom.include_machine_translated = false
-            | .subdl.api_key = strenv(SUBDL_APIKEY)
-          ' "$CONFIG_FILE"
-
-          # Bazarr refreshes libraries by ID. Keep the saved selections if
-          # Jellyfin is temporarily unavailable rather than blocking startup.
-          if JELLYFIN_LIBRARIES="$(
-            printf 'X-Emby-Token: %s\n' "$JELLYFIN_APIKEY" \
-              | ${pkgs.curl}/bin/curl --fail --silent --show-error --max-time 5 \
-                  --header @- "$JELLYFIN_URL/Library/VirtualFolders" \
-              | ${pkgs.jq}/bin/jq -ce 'select(type == "array")'
-          )"; then
-            export JELLYFIN_LIBRARIES
-            ${pkgs.yq-go}/bin/yq -i '
-              (env(JELLYFIN_LIBRARIES) | map(select(.ItemId != null and .ItemId != ""))) as $libraries
-              | ($libraries | map(select(.CollectionType == "movies"))) as $movies
-              | ($libraries | map(select(.CollectionType == "tvshows"))) as $series
-              | .jellyfin.movie_library = ($movies | map(.Name))
-              | .jellyfin.movie_library_ids = ($movies | map(.ItemId))
-              | .jellyfin.series_library = ($series | map(.Name))
-              | .jellyfin.series_library_ids = ($series | map(.ItemId))
-            ' "$CONFIG_FILE"
-          else
-            echo "Could not discover Jellyfin libraries; keeping Bazarr's saved selections." >&2
-          fi
-
-          chown -R bazarr:media "$CONFIG_DIR"
-          chmod 0640 "$CONFIG_FILE"
-        '')
-      )
-    ];
-
-    # Idempotently create a "Dutch" language profile via Bazarr's REST API.
-    # The settings endpoint deletes any profile not present in the submitted
-    # list, so we GET the current profiles, append Dutch only if missing,
-    # and POST the merged list back. Enabled languages are merged the same way.
-    systemd.services.bazarr-language-profile = {
-      description = "Bootstrap Bazarr Dutch language profile";
-      after = [ "bazarr.service" ];
-      wants = [ "bazarr.service" ];
-      wantedBy = [ "multi-user.target" ];
-      path = [
-        pkgs.curl
-        pkgs.jq
-      ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = false;
+      settings = {
+        general = {
+          port = 6787;
+          use_sonarr = true;
+          use_radarr = true;
+          use_jellyfin = true;
+          enabled_providers = [
+            "opensubtitlescom"
+            "subdl"
+          ];
+        };
+        auth.apikey._secret = config.sops.secrets."bazarr/api_key".path;
+        sonarr = {
+          ip = config.nixflix.sonarr.connectionAddress;
+          port = config.nixflix.sonarr.config.hostConfig.port;
+          apikey._secret = config.sops.secrets."sonarr/api_key".path;
+        };
+        radarr = {
+          ip = config.nixflix.radarr.connectionAddress;
+          port = config.nixflix.radarr.config.hostConfig.port;
+          apikey._secret = config.sops.secrets."radarr/api_key".path;
+        };
+        jellyfin = {
+          url = jellyfinUrl;
+          apikey._secret = config.sops.secrets."jellyfin/api_key".path;
+          update_movie_library = true;
+          update_series_library = true;
+        };
+        opensubtitlescom = {
+          username._secret = config.sops.secrets."bazarr/opensubtitles_username".path;
+          password._secret = config.sops.secrets."bazarr/opensubtitles_password".path;
+          use_hash = true;
+          include_ai_translated = false;
+          include_machine_translated = false;
+        };
+        subdl.api_key._secret = config.sops.secrets."bazarr/subdl_api_key".path;
       };
-      script = ''
-        set -eu
-        API_KEY="$(cat ${config.sops.secrets."bazarr/api_key".path})"
-        BASE="http://127.0.0.1:6787"
-        AUTH=(-H "X-API-KEY: $API_KEY")
-
-        # Wait for Bazarr to be reachable (up to ~2 min).
-        for i in $(seq 1 60); do
-          if curl -sf "''${AUTH[@]}" "$BASE/api/system/status" >/dev/null; then
-            break
-          fi
-          sleep 2
-        done
-
-        PROFILES="$(curl -sf "''${AUTH[@]}" "$BASE/api/system/languages/profiles")"
-        if echo "$PROFILES" | jq -e '.[] | select(.name == "Dutch")' >/dev/null; then
-          echo "Dutch language profile already exists."
-        else
-          NEXT_ID="$(echo "$PROFILES" | jq '([.[].profileId] | max // 0) + 1')"
-          NEW_PROFILES="$(echo "$PROFILES" | jq --argjson id "$NEXT_ID" '. + [{
-            profileId: $id,
-            name: "Dutch",
-            cutoff: null,
-            items: [{
-              id: 1,
-              language: "nl",
-              audio_exclude: "False",
-              hi: "False",
-              forced: "False",
-              audio_only_include: "False"
-            }],
-            mustContain: [],
-            mustNotContain: [],
-            originalFormat: null,
-            tag: null
-          }]')"
-
-          # Merge "nl" into the currently enabled languages so the profile is usable.
-          ENABLED="$(curl -sf "''${AUTH[@]}" "$BASE/api/system/languages" \
-            | jq -r '.[] | select(.enabled == true) | .code2')"
-          ENABLED_WITH_NL="$(printf '%s\nnl\n' "$ENABLED" | sort -u | sed '/^$/d')"
-
-          ARGS=()
-          while IFS= read -r code; do
-            ARGS+=(--data-urlencode "languages-enabled=$code")
-          done <<< "$ENABLED_WITH_NL"
-          ARGS+=(--data-urlencode "languages-profiles=$NEW_PROFILES")
-
-          curl -sf -X POST "''${AUTH[@]}" "''${ARGS[@]}" "$BASE/api/system/settings"
-          echo "Created Dutch language profile (profileId=$NEXT_ID)."
-          PROFILES="$(curl -sf "''${AUTH[@]}" "$BASE/api/system/languages/profiles")"
-        fi
-
-        # Set Dutch as the default profile for new series and movies.
-        DUTCH_ID="$(echo "$PROFILES" | jq '.[] | select(.name == "Dutch") | .profileId')"
-        curl -sf -X POST "''${AUTH[@]}" \
-          --data-urlencode "settings-general-serie_default_enabled=true" \
-          --data-urlencode "settings-general-serie_default_profile=$DUTCH_ID" \
-          --data-urlencode "settings-general-movie_default_enabled=true" \
-          --data-urlencode "settings-general-movie_default_profile=$DUTCH_ID" \
-          "$BASE/api/system/settings"
-        echo "Set Dutch (profileId=$DUTCH_ID) as default profile for series and movies."
-      '';
     };
+    systemd.services.bazarr.after = [ "jellyfin-api-key.service" ];
 
     services.nginx.virtualHosts."bazarr.arr" = {
       locations."/" = {
-        proxyPass = "http://127.0.0.1:6787";
+        proxyPass = "http://127.0.0.1:${toString config.services.bazarr.settings.general.port}";
         recommendedProxySettings = true;
         proxyWebsockets = true;
         extraConfig = ''
@@ -375,10 +356,6 @@ in
         };
       };
 
-      # one-time UI step:
-      # - Radarr: configure the language for kids profile
-      # - Sonarr: Add a Custom Format with a single condition that requires the language to be Dutch, and set its score to 100 in the Kids profile. This way, only Dutch releases will meet the minimum score threshold for automatic upgrades in that profile.
-
       recyclarr = {
         enable = true;
         radarrQuality = "4K";
@@ -407,109 +384,23 @@ in
                   "Bluray-2160p"
                 ];
           };
-          quality_profiles = [
-            {
-              name = "Kids";
-              upgrade = {
-                allowed = true;
-                until_quality = "HDTV-1080p";
-              };
-              qualities = [
-                {
-                  name = "Raw-HD";
-                  enabled = false;
-                }
-                {
-                  name = "BR-DISK";
-                  enabled = false;
-                }
-                { name = "Remux-2160p"; }
-                { name = "Bluray-2160p"; }
-                {
-                  name = "WEB 2160p";
-                  qualities = [
-                    "WEBRip-2160p"
-                    "WEBDL-2160p"
-                  ];
-                }
-                { name = "HDTV-2160p"; }
-                { name = "Remux-1080p"; }
-                { name = "Bluray-1080p"; }
-                {
-                  name = "WEB 1080p";
-                  qualities = [
-                    "WEBRip-1080p"
-                    "WEBDL-1080p"
-                  ];
-                }
-                { name = "HDTV-1080p"; }
-                { name = "Bluray-720p"; }
-                {
-                  name = "WEB 720p";
-                  qualities = [
-                    "WEBRip-720p"
-                    "WEBDL-720p"
-                  ];
-                }
-                {
-                  name = "HDTV-720p";
-                  enabled = false;
-                }
-                { name = "Unknown"; }
-              ];
-            }
-          ];
+          quality_profiles = [ (kidsQualityProfile "radarr") ];
         };
         config.sonarr.sonarr = {
           base_url = "http://127.0.0.1:8989";
           api_key._secret = config.sops.secrets."sonarr/api_key".path;
-          quality_profiles = [
+          custom_formats = [
             {
-              name = "Kids";
-              upgrade = {
-                allowed = true;
-                until_quality = "HDTV-1080p";
-              };
-              qualities = [
+              trash_ids = [ kidsSonarrFormat ];
+              assign_scores_to = [
                 {
-                  name = "Raw-HD";
-                  enabled = false;
-                }
-                { name = "Bluray-2160p Remux"; }
-                { name = "Bluray-2160p"; }
-                {
-                  name = "WEB 2160p";
-                  qualities = [
-                    "WEBRip-2160p"
-                    "WEBDL-2160p"
-                  ];
-                }
-                { name = "HDTV-2160p"; }
-                { name = "Bluray-1080p Remux"; }
-                { name = "Bluray-1080p"; }
-                {
-                  name = "WEB 1080p";
-                  qualities = [
-                    "WEBRip-1080p"
-                    "WEBDL-1080p"
-                  ];
-                }
-                { name = "HDTV-1080p"; }
-                { name = "Bluray-720p"; }
-                {
-                  name = "WEB 720p";
-                  qualities = [
-                    "WEBRip-720p"
-                    "WEBDL-720p"
-                  ];
-                }
-                {
-                  name = "HDTV-720p";
-                  enabled = false;
+                  name = "Kids";
+                  score = 100;
                 }
               ];
             }
           ];
+          quality_profiles = [ (kidsQualityProfile "sonarr") ];
         };
       };
 
