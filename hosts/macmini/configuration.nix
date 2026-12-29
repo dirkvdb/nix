@@ -6,8 +6,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/import.nix
-    ../../modules/home/import.nix
 
     inputs.stylix.nixosModules.stylix
     inputs.nixos-hardware.nixosModules.apple-t2

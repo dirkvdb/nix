@@ -8,8 +8,6 @@
   imports = [
     ./hardware-configuration.nix
     ./kernel.nix
-    ../../modules/nixos/import.nix
-    ../../modules/home/import.nix
 
     inputs.stylix.nixosModules.stylix
     inputs.nixos-hardware.nixosModules.common-cpu-amd

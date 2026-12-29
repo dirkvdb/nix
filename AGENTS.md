@@ -1,9 +1,9 @@
 # Project layout
 - `hosts`: Machine specific configurations.
-- `modules/nixos`: Nixos specific modules
-- `modules/darwin`: Nix-darwin specific modules
-- `modules/common`: Modules shared between NixOS and Nix-darwin
-- `modules/home`: Home-manager modules
+- `modules/features`: Flake modules grouped by domain (`apps`, `desktop`, `services`, `system`, `user`). Keep platform variants together. Keep app modules in `apps/<name>.nix` and only data files in `apps/<name>/`. Other domains use `<name>.nix` or `<name>/default.nix` with adjacent assets. Put explicitly imported Nix helpers in `_helpers/` so import-tree skips them.
+- `modules/quadlets`: Container services.
+- `modules/systems`: Host builders and integrations.
+- `modules/features/packages.nix`: Package registration and overlays.
 - `pkgs`: custom Nix packages.
 
 # Building the config

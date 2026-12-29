@@ -14,12 +14,7 @@ in
     inputs.stylix.homeModules.stylix
     inputs.zen-browser.homeModules.default
 
-    ../../modules/common/options
-    ../../modules/common/theme
-    ../../modules/home/import.nix
   ];
-
-  disabledModules = [ ../../modules/home/apps/neovim/default.nix ];
 
   config = {
     home = {

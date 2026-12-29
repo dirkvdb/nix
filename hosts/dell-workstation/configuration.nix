@@ -9,8 +9,6 @@
   imports = [
     ./hardware-configuration.nix
     ./home-network-routing.nix
-    ../../modules/nixos/import.nix
-    ../../modules/home/import.nix
 
     inputs.stylix.nixosModules.stylix
 
@@ -106,7 +104,7 @@
     '';
 
     # LUKS SSD performance tuning (allowDiscards + bypassWorkqueues) is applied
-    # generically by modules/nixos/system/boot/disk-encryption to whichever
+    # generically by modules/features/system/disk-encryption.nix to whichever
     # `luks-*` mapper devices back the file systems / swap, so no UUIDs are
     # hardcoded here (they change on every reinstall).
 

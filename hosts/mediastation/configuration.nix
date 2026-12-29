@@ -33,8 +33,6 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/import.nix
-    ../../modules/home/import.nix
 
     inputs.hermes-agent.nixosModules.default
     inputs.stylix.nixosModules.stylix
@@ -148,7 +146,7 @@ in
             "cpu:1:default,gpu0:0:default,proc:0:default"
             ''show_gpu_info = "On"''
           ]
-          (builtins.readFile ../../modules/home/dotfiles/btop/btop.conf)
+          (builtins.readFile ../../modules/features/user/home/btop/btop.conf)
       )
     );
 

@@ -114,7 +114,7 @@ burniso: iso
     nix run nixpkgs#caligula -- burn -z none -s skip result/iso/nixos-*.iso
 
 secrets_edit:
-    sops modules/nixos/apps/sops/secrets.yaml
+    sops modules/features/system/sops/secrets.yaml
 
 # ===== Docker Testing for HPC Home-Manager Config =====
 

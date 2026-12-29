@@ -21,7 +21,7 @@ in
   doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
   patches = (old.patches or [ ]) ++ [
     # Render ```mermaid blocks in notebook Markdown cells and Jupyter Markdown outputs.
-    ../../modules/home/apps/zed/repl-mermaid-diagrams.patch
+    ../../modules/features/apps/zed/repl-mermaid-diagrams.patch
   ];
   # GPUI is a git dependency; patch the writable copy prepared by the Cargo setup hook.
   postPatch = (old.postPatch or "") + ''
@@ -32,7 +32,7 @@ in
     fi
     patch --batch --forward --fuzz=0 -p1 \
       --directory "''${gpuiLinuxDirs[0]}" \
-      --input ${../../modules/home/apps/zed/wayland-kinetic-scroll.patch}
+      --input ${../../modules/features/apps/zed/wayland-kinetic-scroll.patch}
   '';
   src = fetchFromGitHub {
     owner = "zed-industries";

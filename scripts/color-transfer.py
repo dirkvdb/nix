@@ -21,9 +21,9 @@ Usage:
 
 Example:
     uv run scripts/color-transfer.py \\
-        modules/common/theme/wallpapers/wallpaper3.jpg \\
-        modules/common/theme/wallpapers/wallpaper11.jpg \\
-        modules/common/theme/wallpapers/wallpaper11.jpg
+        modules/features/desktop/theme/wallpapers/wallpaper3.jpg \\
+        modules/features/desktop/theme/wallpapers/wallpaper11.jpg \\
+        modules/features/desktop/theme/wallpapers/wallpaper11.jpg
 """
 
 import argparse

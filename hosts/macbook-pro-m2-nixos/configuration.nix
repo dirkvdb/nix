@@ -37,8 +37,6 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/nixos/import.nix
-    ../../modules/home/import.nix
 
     # The hardware-only module omits SEP. Scope Aurora's patched packages to
     # its SEP module rather than overlaying the host's package set.

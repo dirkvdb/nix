@@ -14,7 +14,7 @@ Generate an auth key from the Tailscale account that owns both devices. Leave
 **Tags** and **Ephemeral** off, and enable **Reusable** to enroll both with one
 key. Use a short expiry; enrollment persists after the auth key expires.
 
-From the repo root, open `sops edit modules/nixos/apps/sops/secrets.yaml` and set
+From the repo root, open `sops edit modules/features/system/sops/secrets.yaml` and set
 `tailscale_personal_auth_key` to the new key. Leave `tailscale_client_secret`
 unchanged; other hosts still use it for tagged enrollment.
 
@@ -122,10 +122,50 @@ fprintd-verify -f right-index-finger dirk
 Run the fingerprint commands as `dirk`, not root. Enrollment stores a print;
 skip enrollment if the finger is already registered. See [Aurora's SEP documentation](https://github.com/aurora-silicon/nixos-aurora/blob/main/sep/README.md).
 
+# Dendritic configuration
+
+`flake.nix` uses `flake-parts` and `import-tree` to discover feature files in
+`modules/features/`, Quadlet `default.nix` files and `hosts/*/host.nix`.
+Git-add new files so Nix sees them. Discovery registers modules; it does not
+activate them on every machine.
+
+Keep related settings together, as in `modules/features/apps/ghostty.nix`.
+A feature can publish multiple modules, for example:
+
+```nix
+{
+  flake.modules.nixos.example = { pkgs, ... }: {
+    environment.systemPackages = [ pkgs.jq ];
+  };
+  flake.modules.darwin.example = { pkgs, ... }: {
+    environment.systemPackages = [ pkgs.jq ];
+  };
+}
+```
+
+Select `nixos.example` or `darwin.example` in a host's `features` list,
+or include it in a reusable group in `modules/features/bundles.nix`.
+Existing `local.*` switches still control optional settings within bundles.
+`modules/systems/default.nix` supplies the host builders and external integrations.
+
+Use `flake.modules.generic` for modules shared across classes, including
+those that read system options and configure the user via `mkHome`.
+Native Home Manager modules use `flake.modules.homeManager`: see `user/git.nix`,
+imported by `user/home-manager/default.nix` and directly by `hosts/hpc/host.nix`.
+The installer has its own module list.
+
+Group features by domain (`apps`, `desktop`, `services`, `system`, `user`),
+not by platform. Keep all app modules directly in `apps/<name>.nix` and
+reserve `apps/<name>/` for data files. Other domains can use `<name>.nix`
+or `<name>/default.nix` with adjacent assets.
+Keep private Nix helpers in `_helpers/` and import
+them explicitly: `import-tree` skips underscore-prefixed paths. Directory names
+do not determine module names or host selection.
+
 # Podman Quadlets
 
 Reusable Quadlet modules live in `modules/quadlets/<name>/default.nix` and are
-automatically discovered by `modules/nixos/import.nix`. Each is disabled by
+automatically discovered by `flake.nix`. Each is disabled by
 default. Enable them in a host configuration:
 
 ```nix
@@ -136,9 +176,9 @@ quadlets = {
 };
 ```
 
-To add a Quadlet, create `modules/quadlets/<name>/default.nix`, expose
+To add a Quadlet, define `flake.modules.nixos.<name>` in `modules/quadlets/<name>/default.nix`, expose
 `quadlets.<name>.enable`, and gate its configuration with `lib.mkIf`.
-No central import list needs updating. Use `generate-units.nix` to register the
+Include it in the `nixos.quadlets` bundle in `modules/features/bundles.nix`. Use `generate-units.nix` to register the
 build-time generated service through `systemd.packages`, and declare its
 `systemd.units."<service>.service".wantedBy`. This lets NixOS activation manage
 changes, removal, and SOPS-triggered restarts rather than relying only on

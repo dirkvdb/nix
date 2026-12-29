@@ -6,9 +6,6 @@
 }:
 {
   imports = [
-    ../../modules/nixos/import.nix
-    ../../modules/home/import.nix
-
     inputs.stylix.nixosModules.stylix
   ];
 
