@@ -426,14 +426,7 @@ in
           fallbackModels = [ "Qwen4-35B-A3B" ];
           lanAddress = "10.10.0.23";
           publicUrl = "https://hermes.hl.vandenboer.eu";
-          matrix = {
-            enable = true;
-            homeserver = "https://matrix.hl.vandenboer.eu";
-            userId = "@hermes:mediastation.fritz.box";
-            homeRoom = "!wImvChtRXfPULMyquIWMkNgFF7JSL8ZgrkXB8ceyMPI";
-            allowedUsers = [ "@dirk:mediastation.fritz.box" ];
-            e2ee.enable = true;
-          };
+          matrix.enable = false;
         };
         matrix = {
           enable = true;
