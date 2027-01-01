@@ -170,6 +170,7 @@ in
     modules.nixos.easynews
     modules.nixos.freshrss
     modules.nixos.frigate
+    modules.nixos.googletv2mqtt
     modules.nixos.homarr
     modules.nixos.home-assistant
     modules.nixos.music-assistant

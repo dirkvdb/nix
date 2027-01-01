@@ -353,6 +353,10 @@ in
       easynews.enable = true;
       freshrss.enable = true;
       frigate.enable = true;
+      googletv2mqtt = {
+        enable = true;
+        tvHost = "tv.lan";
+      };
       homarr.enable = true;
       home-assistant.enable = false;
       music-assistant.enable = true;
