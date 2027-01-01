@@ -130,9 +130,10 @@ in
     # Topq's aws-lc-sys requires a system AWS-LC for the Rust target.
     buildInputs = guiBuildInputs ++ [ armPkgs.aws-lc ];
     env = nativeZstdEnv;
+    # Make the hardware EGL fallback available when Vulkan cannot use the GPU.
     postFixup = ''
       wrapProgram $out/bin/topq \
-        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath linuxRuntimeDeps}
+        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath (linuxRuntimeDeps ++ [ armPkgs.libglvnd ])}
     '';
   };
 
