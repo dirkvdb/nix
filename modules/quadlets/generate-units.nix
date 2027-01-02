@@ -5,11 +5,19 @@
   source ? null,
   text ? null,
   serviceName ? name,
+  units ? null,
 }:
 pkgs.runCommand "${name}-quadlet-units"
   {
     QUADLET_UNIT_DIRS =
-      if source == null then
+      if units != null then
+        pkgs.linkFarm "${name}-quadlet-source" (
+          pkgs.lib.mapAttrsToList (unit: content: {
+            name = unit;
+            path = pkgs.writeText unit content;
+          }) units
+        )
+      else if source == null then
         pkgs.writeTextDir "${name}.container" text
       else
         pkgs.runCommand "${name}-quadlet-source" { } ''

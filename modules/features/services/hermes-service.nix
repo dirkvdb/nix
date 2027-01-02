@@ -62,6 +62,12 @@
           description = "Ordered fallback model IDs served by the same custom provider.";
         };
 
+        firecrawlUrl = lib.mkOption {
+          type = lib.types.nullOr lib.types.nonEmptyStr;
+          default = null;
+          description = "Base URL of a self-hosted Firecrawl API for web extraction.";
+        };
+
         mistral.enable = lib.mkEnableOption "Mistral AI as a selectable provider with an API key from SOPS";
 
         matrix = {
@@ -196,21 +202,24 @@
             };
 
             # Activation rewrites ~/.hermes/.env from these sources.
-            environment = lib.mkIf cfg.matrix.enable (
-              {
-                MATRIX_HOMESERVER = cfg.matrix.homeserver;
-                MATRIX_USER_ID = cfg.matrix.userId;
-              }
-              // lib.optionalAttrs (cfg.matrix.homeRoom != null) {
-                MATRIX_HOME_ROOM = cfg.matrix.homeRoom;
-              }
-              // lib.optionalAttrs (cfg.matrix.allowedUsers != [ ]) {
-                MATRIX_ALLOWED_USERS = lib.concatStringsSep "," cfg.matrix.allowedUsers;
-              }
-              // lib.optionalAttrs cfg.matrix.e2ee.enable {
-                MATRIX_E2EE_MODE = "required";
-              }
-            );
+            environment = lib.mkMerge [
+              (lib.mkIf (cfg.firecrawlUrl != null) { FIRECRAWL_API_URL = cfg.firecrawlUrl; })
+              (lib.mkIf cfg.matrix.enable (
+                {
+                  MATRIX_HOMESERVER = cfg.matrix.homeserver;
+                  MATRIX_USER_ID = cfg.matrix.userId;
+                }
+                // lib.optionalAttrs (cfg.matrix.homeRoom != null) {
+                  MATRIX_HOME_ROOM = cfg.matrix.homeRoom;
+                }
+                // lib.optionalAttrs (cfg.matrix.allowedUsers != [ ]) {
+                  MATRIX_ALLOWED_USERS = lib.concatStringsSep "," cfg.matrix.allowedUsers;
+                }
+                // lib.optionalAttrs cfg.matrix.e2ee.enable {
+                  MATRIX_E2EE_MODE = "required";
+                }
+              ))
+            ];
             environmentFiles = [
               config.sops.templates."hermes-home-assistant-env".path
               config.sops.templates."hermes-openobserve-env".path
@@ -220,6 +229,12 @@
 
             settings = {
               inherit webapp;
+              web = {
+                extract_backend = if cfg.firecrawlUrl == null then "keenable" else "firecrawl";
+              }
+              // lib.optionalAttrs (cfg.firecrawlUrl != null) {
+                keyless_fallback = false;
+              };
 
               model = {
                 provider = "custom";

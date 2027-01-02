@@ -95,8 +95,14 @@ in
       stateDir = "/var/lib/hermes-aline";
       backend.mode = "none";
       mcpServers = { };
+      environment = { inherit (primaryHermes.environment) FIRECRAWL_API_URL; };
       settings = {
-        inherit (primaryHermes.settings) model fallback_providers agent;
+        inherit (primaryHermes.settings)
+          model
+          fallback_providers
+          agent
+          web
+          ;
         webapp = {
           enabled = true;
           host = "127.0.0.1";
@@ -351,6 +357,7 @@ in
         mcp.enable = true;
       };
       easynews.enable = true;
+      firecrawl.enable = true;
       freshrss.enable = true;
       frigate.enable = true;
       googletv2mqtt = {
@@ -420,6 +427,7 @@ in
         fwupd.enable = true;
         hermes = {
           enable = true;
+          firecrawlUrl = config.quadlets.firecrawl.url;
           mistral.enable = true;
           model = "qwen4-dflash2-35b-a3b-FLM";
           contextLength = 131072;

@@ -168,6 +168,7 @@ in
     modules.nixos.daikin2mqtt
     modules.nixos.dockhand
     modules.nixos.easynews
+    modules.nixos.firecrawl
     modules.nixos.freshrss
     modules.nixos.frigate
     modules.nixos.googletv2mqtt
