@@ -125,6 +125,10 @@
                 sunshineApp = "Zelda Breath of the Wild";
               }
               {
+                name = "Mario Kart 8 Deluxe";
+                sunshineApp = "Mario Kart 8 Deluxe";
+              }
+              {
                 name = "Bluey";
                 sunshineApp = "Bluey";
               }

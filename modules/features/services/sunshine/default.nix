@@ -22,27 +22,37 @@
         text = builtins.readFile ./sunshine-remove-display.sh;
       };
 
-      sunshine-launch-esde = pkgs.writeShellApplication {
-        name = "sunshine-launch-esde";
-        runtimeInputs = [
-          pkgs.es-de
-          pkgs.hyprland
-        ];
-        text = ''
-          hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${pkgs.es-de}/bin/es-de"
-        '';
-      };
+      mkSunshineLauncher =
+        name: args:
+        let
+          command = "exec ${lib.escapeShellArgs args}";
+          # Workspace 11 is the streaming workspace bound to the SUNSHINE output.
+          dispatch = ''hl.dsp.exec_cmd(${
+            lib.generators.toLua { } command
+          }, { workspace = "11 silent", monitor = "SUNSHINE" })'';
+        in
+        pkgs.writeShellApplication {
+          inherit name;
+          runtimeInputs = [ pkgs.hyprland ];
+          text = ''
+            exec hyprctl dispatch ${lib.escapeShellArg dispatch}
+          '';
+        };
 
-      sunshine-launch-zelda-botw = pkgs.writeShellApplication {
-        name = "sunshine-launch-zelda-botw";
-        runtimeInputs = [
-          pkgs.eden
-          pkgs.hyprland
+      mkEdenLauncher =
+        name: rom:
+        mkSunshineLauncher name [
+          "${pkgs.eden}/bin/eden"
+          "-f"
+          "-input-profile"
+          "Moonlight"
+          "/nas/data/ROMs/switch/${rom}"
         ];
-        text = ''
-          hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${pkgs.eden}/bin/eden -f -input-profile Moonlight '/nas/arr/ROMs/switch/The Legend of Zelda Breath of the Wild.nsp'"
-        '';
-      };
+
+      sunshine-launch-esde = mkSunshineLauncher "sunshine-launch-esde" [ "${pkgs.es-de}/bin/es-de" ];
+      sunshine-launch-zelda-botw = mkEdenLauncher "sunshine-launch-zelda-botw" "The Legend of Zelda Breath of the Wild.nsp";
+      sunshine-launch-mario-kart = mkEdenLauncher "sunshine-launch-mario-kart" "Mario Kart 8 Deluxe [0100152000022000][v0] (6.77 GB).nsp";
+      sunshine-launch-bluey = mkEdenLauncher "sunshine-launch-bluey" "Bluey the Videogame [01008C2019598000][v0].nsp";
 
       sunshine-kill-eden = pkgs.writeShellApplication {
         name = "sunshine-kill-eden";
@@ -52,16 +62,6 @@
         '';
       };
 
-      sunshine-launch-bluey = pkgs.writeShellApplication {
-        name = "sunshine-launch-bluey";
-        runtimeInputs = [
-          pkgs.eden
-          pkgs.hyprland
-        ];
-        text = ''
-          hyprctl dispatch exec "[workspace name:sunshine silent; monitor SUNSHINE] ${pkgs.eden}/bin/eden -f -input-profile Moonlight '/nas/arr/ROMs/switch/Bluey the Videogame [01008C2019598000][v0].nsp'"
-        '';
-      };
     in
     {
       config = lib.mkIf cfg.enable {
@@ -98,7 +98,7 @@
           settings = {
             output_name = "SUNSHINE";
             origin_web_ui_allowed = "lan";
-            csrf_allowed_origins = "https://mini.fritz.box";
+            csrf_allowed_origins = "https://mini.lan";
             gamepad = "xone";
             capture = "wlr";
             encoder = "vaapi";
@@ -135,6 +135,22 @@
               name = "Zelda Breath of the Wild";
               image-path = "${./zelda-botw.png}";
               detached = [ "${sunshine-launch-zelda-botw}/bin/sunshine-launch-zelda-botw" ];
+              prep-cmd = [
+                {
+                  do = "${sunshine-create-display}/bin/sunshine-create-display";
+                  undo = "${sunshine-remove-display}/bin/sunshine-remove-display";
+                }
+                {
+                  do = "";
+                  undo = "${sunshine-kill-eden}/bin/sunshine-kill-eden";
+                }
+              ];
+              auto-detach = "true";
+            }
+            {
+              name = "Mario Kart 8 Deluxe";
+              image-path = "${./mario-kart.png}";
+              detached = [ "${sunshine-launch-mario-kart}/bin/sunshine-launch-mario-kart" ];
               prep-cmd = [
                 {
                   do = "${sunshine-create-display}/bin/sunshine-create-display";
